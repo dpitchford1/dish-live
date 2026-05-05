@@ -451,6 +451,45 @@ final class BookingRepository {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * Return all notification-relevant meta for a booking in a single call.
+	 *
+	 * Used by NotificationService::build_tokens() to avoid repeated direct
+	 * get_post_meta() calls outside the repository.
+	 *
+	 * @param int $booking_id dish_booking post ID.
+	 * @return array{
+	 *   class_id:       int,
+	 *   ticket_type_id: int,
+	 *   qty:            int,
+	 *   total_cents:    int,
+	 *   customer_name:  string,
+	 *   customer_email: string,
+	 *   customer_phone: string,
+	 * }|null  Null when the booking post does not exist.
+	 */
+	public static function get_meta_for_tokens( int $booking_id ): ?array {
+		$post = get_post( $booking_id );
+
+		if ( ! $post instanceof WP_Post || 'dish_booking' !== $post->post_type ) {
+			return null;
+		}
+
+		return [
+			'class_id'       => (int)    get_post_meta( $booking_id, 'dish_class_id',           true ),
+			'ticket_type_id' => (int)    get_post_meta( $booking_id, 'dish_ticket_type_id',     true ),
+			'qty'            => (int)    get_post_meta( $booking_id, 'dish_ticket_qty',          true ),
+			'total_cents'    => (int)    get_post_meta( $booking_id, 'dish_ticket_total_cents',  true ),
+			'customer_name'  => (string) get_post_meta( $booking_id, 'dish_customer_name',       true ),
+			'customer_email' => (string) get_post_meta( $booking_id, 'dish_customer_email',      true ),
+			'customer_phone' => (string) get_post_meta( $booking_id, 'dish_customer_phone',      true ),
+		];
+	}
+
+	// -------------------------------------------------------------------------
+	// Booking key helpers
+	// -------------------------------------------------------------------------
+
+	/**
 	 * Return (and lazily create) the URL-safe verification key for a booking.
 	 *
 	 * Stored as `dish_booking_key` post meta. Generated once on first call.

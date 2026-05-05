@@ -179,4 +179,38 @@ final class TicketTypeRepository {
 
 		return false !== $result;
 	}
+
+	/**
+	 * Fetch multiple ticket type rows by ID in a single DB query.
+	 *
+	 * Returns a map of id => stdClass row. IDs not found are absent.
+	 *
+	 * @param  int[] $ids dish_ticket_types.id values.
+	 * @return array<int, object>
+	 */
+	public static function get_batch( array $ids ): array {
+		if ( empty( $ids ) ) {
+			return [];
+		}
+
+		global $wpdb;
+
+		$ids          = array_values( array_unique( array_map( 'absint', $ids ) ) );
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT id, capacity, price_cents, name FROM {$wpdb->prefix}dish_ticket_types WHERE id IN ($placeholders)",
+				...$ids
+			)
+		);
+
+		$result = [];
+		foreach ( $rows as $row ) {
+			$result[ (int) $row->id ] = $row;
+		}
+
+		return $result;
+	}
 }

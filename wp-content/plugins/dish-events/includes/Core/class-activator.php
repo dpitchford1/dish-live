@@ -276,8 +276,29 @@ CREATE TABLE {$wpdb->prefix}dish_checkout_fields (
 
 	/**
 	 * Schedule the booking timer cleanup cron job if not already scheduled.
+	 *
+	 * The 'dish_every_15_minutes' interval is normally registered by the Loader
+	 * via Plugin::register_cron_schedules() on 'cron_schedules'. During plugin
+	 * activation that filter has not run yet, so we register the interval inline
+	 * here before calling wp_schedule_event() to prevent a silent failure.
 	 */
 	private static function schedule_cron(): void {
+		// Ensure the custom interval exists for this request so wp_schedule_event()
+		// can validate it. The runtime registration in Plugin::wire_hooks() takes
+		// over on all subsequent requests.
+		add_filter(
+			'cron_schedules',
+			static function ( array $schedules ): array {
+				if ( ! isset( $schedules['dish_every_15_minutes'] ) ) {
+					$schedules['dish_every_15_minutes'] = [
+						'interval' => 15 * MINUTE_IN_SECONDS,
+						'display'  => __( 'Every 15 minutes (Dish Events)', 'dish-events' ),
+					];
+				}
+				return $schedules;
+			}
+		);
+
 		if ( ! wp_next_scheduled( 'dish_cleanup_expired_bookings' ) ) {
 			wp_schedule_event( time(), 'dish_every_15_minutes', 'dish_cleanup_expired_bookings' );
 		}

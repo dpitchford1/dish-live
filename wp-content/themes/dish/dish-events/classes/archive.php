@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * Template: [dish_classes] archive — upcoming class instance grid.
  *

@@ -203,6 +203,72 @@ final class ClassRepository {
 		] );
 	}
 
+	/**
+	 * Return published dish_class posts within a UTC timestamp range.
+	 *
+	 * Used by the calendar REST endpoint to fetch instances for FullCalendar.
+	 * All parameters are optional — omitting them returns all published instances.
+	 *
+	 * @param int   $start_ts     Inclusive lower bound (Unix UTC). 0 = no lower bound.
+	 * @param int   $end_ts       Exclusive upper bound (Unix UTC). 0 = no upper bound.
+	 * @param int[] $template_ids Restrict to these dish_class_template IDs. Empty = all.
+	 * @param int   $limit        Maximum posts to return. Default 200.
+	 * @return \WP_Post[]
+	 */
+	public static function get_in_range(
+		int $start_ts = 0,
+		int $end_ts = 0,
+		array $template_ids = [],
+		int $limit = 200
+	): array {
+		$meta_query = [
+			'relation' => 'AND',
+			[
+				'key'     => 'dish_start_datetime',
+				'compare' => 'EXISTS',
+			],
+		];
+
+		if ( $start_ts > 0 ) {
+			$meta_query[] = [
+				'key'     => 'dish_start_datetime',
+				'value'   => $start_ts,
+				'compare' => '>=',
+				'type'    => 'NUMERIC',
+			];
+		}
+
+		if ( $end_ts > 0 ) {
+			$meta_query[] = [
+				'key'     => 'dish_start_datetime',
+				'value'   => $end_ts,
+				'compare' => '<',
+				'type'    => 'NUMERIC',
+			];
+		}
+
+		if ( ! empty( $template_ids ) ) {
+			$meta_query[] = [
+				'key'     => 'dish_template_id',
+				'value'   => array_values( array_map( 'absint', $template_ids ) ),
+				'compare' => 'IN',
+				'type'    => 'NUMERIC',
+			];
+		}
+
+		$posts = get_posts( [
+			'post_type'      => 'dish_class',
+			'post_status'    => 'publish',
+			'posts_per_page' => $limit,
+			'meta_key'       => 'dish_start_datetime',
+			'orderby'        => 'meta_value_num',
+			'order'          => 'ASC',
+			'meta_query'     => $meta_query,
+		] );
+
+		return is_array( $posts ) ? $posts : [];
+	}
+
 	// -------------------------------------------------------------------------
 	// Meta helpers
 	// -------------------------------------------------------------------------

@@ -103,10 +103,11 @@ final class BookingMetaBox {
 		$raw_checkout = get_post_meta( $post->ID, 'dish_checkout_fields', true ) ?: '[]';
 		$checkout     = (array) json_decode( (string) $raw_checkout, true );
 
-		// Format date.
-		$tz           = new \DateTimeZone( wp_timezone_string() );
-		$booked_dt    = ( new \DateTimeImmutable( $post->post_date ) )->setTimezone( $tz );
-		$booked_label = $booked_dt->format( 'D, M j Y, g:i a' );
+		// Format date using the site's configured date and time formats.
+		$booked_epoch = strtotime( $post->post_date_gmt . ' +0000' );
+		$booked_label = $booked_epoch
+			? (string) \Dish\Events\Helpers\DateHelper::to_display( $booked_epoch )
+			: $post->post_date;
 
 		// Linked class title.
 		$class_title  = $class_id ? get_the_title( $class_id ) : '—';

@@ -27,6 +27,7 @@ namespace Dish\Events\Notifications;
 
 use Dish\Events\Admin\Settings;
 use Dish\Events\Core\Loader;
+use Dish\Events\Data\BookingRepository;
 use Dish\Events\Data\ClassRepository;
 use Dish\Events\Data\TicketTypeRepository;
 use Dish\Events\Helpers\MoneyHelper;
@@ -55,17 +56,14 @@ final class NotificationService {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Fires when a new booking record is created (status: dish_pending, pre-payment).
-	 * Sends the studio notification immediately so they know a checkout started.
-	 /**
-	  * Fires immediately after a booking is created (dish_pending).
-	  * Sends the studio copy of the new-booking notification.
-	  *
-	  * @param int $booking_id  dish_booking post ID.
-	  * @param int $class_id    dish_class post ID.
-	  * @param int $qty         Number of tickets booked.
-	  * @param int $total_cents Total charged in integer cents.
-	  */
+	 * Fires immediately after a booking is created (dish_pending).
+	 * Sends the studio copy of the new-booking notification.
+	 *
+	 * @param int $booking_id  dish_booking post ID.
+	 * @param int $class_id    dish_class post ID.
+	 * @param int $qty         Number of tickets booked.
+	 * @param int $total_cents Total charged in integer cents.
+	 */
 	public function on_booking_created( int $booking_id, int $class_id = 0, int $qty = 0, int $total_cents = 0 ): void {
 		$this->dispatch( 'email_admin_new_booking', $booking_id );
 	}
@@ -179,19 +177,19 @@ final class NotificationService {
 	 * @return array<string,string>
 	 */
 	public function build_tokens( int $booking_id ): array {
-		$booking = get_post( $booking_id );
-		if ( ! $booking instanceof \WP_Post ) {
+		// --- Booking meta ---
+		$meta = BookingRepository::get_meta_for_tokens( $booking_id );
+		if ( $meta === null ) {
 			return [];
 		}
 
-		// --- Booking meta ---
-		$class_id        = (int)    get_post_meta( $booking_id, 'dish_class_id',           true );
-		$ticket_type_id  = (int)    get_post_meta( $booking_id, 'dish_ticket_type_id',      true );
-		$qty             = (int)    get_post_meta( $booking_id, 'dish_ticket_qty',           true );
-		$total_cents     = (int)    get_post_meta( $booking_id, 'dish_ticket_total_cents',   true );
-		$customer_name   = (string) get_post_meta( $booking_id, 'dish_customer_name',        true );
-		$customer_email  = (string) get_post_meta( $booking_id, 'dish_customer_email',       true );
-		$customer_phone  = (string) get_post_meta( $booking_id, 'dish_customer_phone',       true );
+		$class_id       = $meta['class_id'];
+		$ticket_type_id = $meta['ticket_type_id'];
+		$qty            = $meta['qty'];
+		$total_cents    = $meta['total_cents'];
+		$customer_name  = $meta['customer_name'];
+		$customer_email = $meta['customer_email'];
+		$customer_phone = $meta['customer_phone'];
 
 		// --- Class data ---
 		$class       = ClassRepository::get( $class_id );

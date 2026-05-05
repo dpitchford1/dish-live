@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * Template: [dish_chefs] archive — chef card grid.
  *

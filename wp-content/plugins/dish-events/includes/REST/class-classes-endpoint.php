@@ -38,6 +38,9 @@ namespace Dish\Events\REST;
 
 use Dish\Events\Core\Loader;
 use Dish\Events\Data\ClassRepository;
+use Dish\Events\Data\ClassTemplateRepository;
+use Dish\Events\Data\FormatRepository;
+use Dish\Events\Data\TicketTypeRepository;
 use Dish\Events\Admin\Settings;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -134,78 +137,23 @@ final class ClassesEndpoint {
 			return new WP_REST_Response( $cached, 200 );
 		}
 
-		// ── Build meta_query ──────────────────────────────────────────────────
-		$meta_query = [
-			'relation' => 'AND',
-			[
-				'key'     => 'dish_start_datetime',
-				'compare' => 'EXISTS',
-			],
-		];
+		// ── Resolve timestamps ────────────────────────────────────────────────
+		$start_ts = ( $start_str !== '' ) ? (int) strtotime( $start_str ) : 0;
+		$end_ts   = ( $end_str !== '' )   ? (int) strtotime( $end_str )   : 0;
 
-		if ( $start_str !== '' ) {
-			$start_ts = strtotime( $start_str );
-			if ( $start_ts ) {
-				$meta_query[] = [
-					'key'     => 'dish_start_datetime',
-					'value'   => $start_ts,
-					'compare' => '>=',
-					'type'    => 'NUMERIC',
-				];
-			}
-		}
-
-		if ( $end_str !== '' ) {
-			$end_ts = strtotime( $end_str );
-			if ( $end_ts ) {
-				$meta_query[] = [
-					'key'     => 'dish_start_datetime',
-					'value'   => $end_ts,
-					'compare' => '<',
-					'type'    => 'NUMERIC',
-				];
-			}
-		}
-
-		// ── Format filter — resolve template IDs for this format ──────────────
+		// ── Format filter — resolve template IDs ──────────────────────────────
+		$filter_template_ids = [];
 		if ( $format_id > 0 ) {
-			$template_ids = get_posts( [
-				'post_type'      => 'dish_class_template',
-				'post_status'    => 'publish',
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'meta_query'     => [
-					[
-						'key'   => 'dish_format_id',
-						'value' => $format_id,
-						'type'  => 'NUMERIC',
-					],
-				],
-			] );
+			$filter_template_ids = ClassTemplateRepository::get_ids_for_format( $format_id );
 
-			if ( empty( $template_ids ) ) {
+			if ( empty( $filter_template_ids ) ) {
 				wp_cache_set( $cache_key, [], 'dish_events', 5 * MINUTE_IN_SECONDS );
 				return new WP_REST_Response( [], 200 );
 			}
-
-			$meta_query[] = [
-				'key'     => 'dish_template_id',
-				'value'   => $template_ids,
-				'compare' => 'IN',
-				'type'    => 'NUMERIC',
-			];
 		}
 
-		// ── Fetch instances ───────────────────────────────────────────────────
-		$posts = get_posts( [
-			'post_type'      => 'dish_class',
-			'post_status'    => 'publish',
-			'posts_per_page' => 200,
-			'meta_key'       => 'dish_start_datetime',
-			'orderby'        => 'meta_value_num',
-			'order'          => 'ASC',
-			'meta_query'     => $meta_query,
-		] );
+		// ── Fetch class instances via repository ──────────────────────────────
+		$posts = ClassRepository::get_in_range( $start_ts, $end_ts, $filter_template_ids );
 
 		if ( empty( $posts ) ) {
 			wp_cache_set( $cache_key, [], 'dish_events', 5 * MINUTE_IN_SECONDS );
@@ -216,56 +164,20 @@ final class ClassesEndpoint {
 
 		// 1. Template IDs from each class instance.
 		$tpl_ids = array_values( array_unique( array_filter( array_map(
-			static fn( $p ) => (int) get_post_meta( $p->ID, 'dish_template_id', true ),
+			static fn( $p ) => (int) ClassRepository::get_meta( $p->ID, 'dish_template_id', 0 ),
 			$posts
 		) ) ) );
 
-		// 2. Load template posts + their format/ticket meta.
-		$templates = []; // [ template_id => [ 'post', 'format_id', 'ticket_id' ] ]
-		if ( ! empty( $tpl_ids ) ) {
-			$tpl_posts = get_posts( [
-				'post_type'      => 'dish_class_template',
-				'post_status'    => 'any',
-				'posts_per_page' => -1,
-				'post__in'       => $tpl_ids,
-			] );
-			foreach ( $tpl_posts as $tp ) {
-				$templates[ $tp->ID ] = [
-					'post'         => $tp,
-					'format_id'    => (int) get_post_meta( $tp->ID, 'dish_format_id',      true ),
-					'ticket_id'    => (int) get_post_meta( $tp->ID, 'dish_ticket_type_id', true ),
-					'booking_type' => (string) get_post_meta( $tp->ID, 'dish_booking_type', true ) ?: 'online',
-				];
-			}
-		}
+		// 2. Load template posts + their format/ticket meta via repository.
+		$templates = ClassTemplateRepository::get_batch( $tpl_ids );
 
-		// 3. Load format colours and private flag.
+		// 3. Load format colours and private flag via repository.
 		$fmt_ids = array_values( array_unique( array_filter( array_column( $templates, 'format_id' ) ) ) );
-		$formats = []; // [ format_id => [ 'id', 'title', 'color', 'is_private' ] ]
-		foreach ( $fmt_ids as $fid ) {
-			$fp = get_post( $fid );
-			$formats[ $fid ] = [
-				'id'         => $fid,
-				'title'      => $fp ? $fp->post_title : '',
-				'color'      => (string) get_post_meta( $fid, 'dish_format_color', true ) ?: self::DEFAULT_COLOR,
-				'is_private' => (bool) get_post_meta( $fid, 'dish_format_is_private', true ),
-			];
-		}
+		$formats = FormatRepository::get_batch( $fmt_ids );
 
-		// 4. Load ticket capacities in a single DB query.
+		// 4. Load ticket capacities in a single DB query via repository.
 		$tkt_ids = array_values( array_unique( array_filter( array_column( $templates, 'ticket_id' ) ) ) );
-		$tickets = []; // [ ticket_id => stdClass ]
-		if ( ! empty( $tkt_ids ) ) {
-			global $wpdb;
-			$placeholders = implode( ',', array_fill( 0, count( $tkt_ids ), '%d' ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-			$rows = $wpdb->get_results(
-				$wpdb->prepare( "SELECT id, capacity, price_cents FROM {$wpdb->prefix}dish_ticket_types WHERE id IN ($placeholders)", ...$tkt_ids )
-			);
-			foreach ( $rows as $row ) {
-				$tickets[ (int) $row->id ] = $row;
-			}
-		}
+		$tickets = TicketTypeRepository::get_batch( $tkt_ids );
 
 		// 5. Batch-load booked counts — one query for all class IDs.
 		$class_ids     = array_map( static fn( $p ) => $p->ID, $posts );
@@ -275,30 +187,32 @@ final class ClassesEndpoint {
 		$booking_page_id  = (int) Settings::get( 'booking_page', 0 );
 		$booking_page_url = $booking_page_id ? (string) get_permalink( $booking_page_id ) : '';
 
-			// 7. Enquiry page URL (used for by-request classes).
-			$enquiry_page_id  = (int) Settings::get( 'enquiry_page', 0 );
-			$enquiry_page_url = $enquiry_page_id
-				? (string) get_permalink( $enquiry_page_id )
-				: 'mailto:' . Settings::get( 'studio_email', (string) get_bloginfo( 'admin_email' ) );
+		// 7. Enquiry page URL (used for by-request classes).
+		$enquiry_page_id  = (int) Settings::get( 'enquiry_page', 0 );
+		$enquiry_page_url = $enquiry_page_id
+			? (string) get_permalink( $enquiry_page_id )
+			: 'mailto:' . Settings::get( 'studio_email', (string) get_bloginfo( 'admin_email' ) );
 
 		$site_tz = wp_timezone();
+		$events  = [];
 
 		foreach ( $posts as $post ) {
-			$start_ts   = (int) get_post_meta( $post->ID, 'dish_start_datetime', true );
-			$end_ts     = (int) get_post_meta( $post->ID, 'dish_end_datetime',   true );
+			$start_ts_post = (int) ClassRepository::get_meta( $post->ID, 'dish_start_datetime', 0 );
+			$end_ts_post   = (int) ClassRepository::get_meta( $post->ID, 'dish_end_datetime',   0 );
 
-			$tpl_id  = (int) get_post_meta( $post->ID, 'dish_template_id', true );
+			$tpl_id  = (int) ClassRepository::get_meta( $post->ID, 'dish_template_id', 0 );
 			$tpl     = $templates[ $tpl_id ] ?? null;
 			$fmt_id  = $tpl ? $tpl['format_id'] : 0;
 			$format  = $formats[ $fmt_id ] ?? null;
 			$tkt_id  = $tpl ? $tpl['ticket_id'] : 0;
 			$ticket  = $tickets[ $tkt_id ] ?? null;
 
-			$is_private = (bool) get_post_meta( $post->ID, 'dish_is_private', true )
-						|| get_post_meta( $post->ID, 'dish_class_type', true ) === 'private'
+			$is_private = (bool) ClassRepository::get_meta( $post->ID, 'dish_is_private', false )
+						|| ClassRepository::get_meta( $post->ID, 'dish_class_type', '' ) === 'private'
 						|| ( $format && ! empty( $format['is_private'] ) );
 
-			$title = $tpl && $tpl['post'] ? $tpl['post']->post_title : $post->post_title;
+			$tpl_post = $tpl ? $tpl['post'] : null;
+			$title    = $tpl_post ? $tpl_post->post_title : $post->post_title;
 
 			$capacity  = $ticket ? (int) $ticket->capacity : 0;
 			$booked    = $booked_counts[ $post->ID ] ?? 0;
@@ -309,7 +223,9 @@ final class ClassesEndpoint {
 			// Output timestamps with site timezone offset so FullCalendar
 			// displays the correct local time regardless of browser timezone.
 			$fmt_ts = static function ( int $ts ) use ( $site_tz ): ?string {
-				if ( $ts <= 0 ) { return null; }
+				if ( $ts <= 0 ) {
+					return null;
+				}
 				return ( new \DateTimeImmutable( '@' . $ts ) )
 					->setTimezone( $site_tz )
 					->format( 'c' );
@@ -317,20 +233,22 @@ final class ClassesEndpoint {
 
 			// Use the template's public permalink + class_id so the template page
 			// can surface specific date/spots and a direct Book Now button.
-			$tpl_post  = $tpl['post'] ?? null;
 			$event_url = ( ! $is_private && $tpl_post )
 				? add_query_arg( 'class_id', $post->ID, get_permalink( $tpl_post->ID ) )
 				: '';
 
 			$events[] = [
 				'id'              => $post->ID,
-				'title'           => $title,
-				'start'           => $fmt_ts( $start_ts ),
-				'end'             => $fmt_ts( $end_ts ),
+				'title'           => $is_private ? __( 'Private Event', 'dish-events' ) : $title,
+				'start'           => $fmt_ts( $start_ts_post ),
+				'end'             => $fmt_ts( $end_ts_post ),
+				'url'             => ( ! $is_private && $event_url ) ? $event_url : null,
 				'backgroundColor' => $color,
 				'borderColor'     => $color,
 				'extendedProps'   => [
-					'is_private'      => $is_private,				'is_past'         => $start_ts > 0 && $start_ts < time(),					'format'          => $format,
+					'is_private'      => $is_private,
+					'is_past'         => $start_ts_post > 0 && $start_ts_post < time(),
+					'format'          => $format,
 					'spots_remaining' => $remaining,
 					'price_cents'     => $ticket ? (int) $ticket->price_cents : 0,
 					'booking_url'     => ( ! $is_private && $booking_page_url && ( $tpl['booking_type'] ?? 'online' ) !== 'enquiry' )

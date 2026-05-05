@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * Template: dish_class_template single page.
  *
@@ -438,6 +439,7 @@ if ( document.readyState === "loading" ) {
 </main>
 
 <?php
+declare( strict_types=1 );
 /**
  * Fires after the main class template content.
  * dish-recipes hooks in here to render related recipes when active.

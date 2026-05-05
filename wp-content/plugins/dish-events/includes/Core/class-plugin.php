@@ -98,6 +98,11 @@ final class Plugin {
 		// Phase 2 — CPTs, Taxonomy, Post Statuses
 		// -------------------------------------------------------------------------
 
+		// dish_class_format taxonomy — must register before CPTs so the
+		// object-type associations are in place when CPTs are registered.
+		$format_taxonomy = new \Dish\Events\Taxonomy\FormatTaxonomy();
+		$format_taxonomy->register_hooks( $this->loader );
+
 		$class_post = new \Dish\Events\CPT\ClassPost();
 		$this->loader->add_action( 'init', $class_post, 'register' );
 

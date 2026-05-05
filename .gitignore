@@ -61,6 +61,7 @@ wp-config.php
 /wp-content/plugins/wp-sweep/
 /wp-content/plugins/faqs/
 /wp-content/plugins/_dish-events/
+/wp-content/plugins/index-wp-mysql-for-speed/
 
 # Uploads
 /wp-content/uploads/

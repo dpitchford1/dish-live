@@ -48,4 +48,35 @@ final class FormatRepository {
 
 		return is_array( $posts ) ? $posts : [];
 	}
+
+	/**
+	 * Fetch multiple dish_format posts by ID with their colour and privacy meta.
+	 *
+	 * Returns a map of format_id => [ 'id', 'title', 'color', 'is_private' ]
+	 * for all requested IDs. IDs not found are absent from the returned array.
+	 *
+	 * @param  int[] $ids dish_format post IDs.
+	 * @return array<int, array{id: int, title: string, color: string, is_private: bool}>
+	 */
+	public static function get_batch( array $ids ): array {
+		if ( empty( $ids ) ) {
+			return [];
+		}
+
+		$result = [];
+		foreach ( array_unique( array_map( 'absint', $ids ) ) as $fid ) {
+			$post = get_post( $fid );
+			if ( ! $post ) {
+				continue;
+			}
+			$result[ $fid ] = [
+				'id'         => $fid,
+				'title'      => $post->post_title,
+				'color'      => (string) get_post_meta( $fid, 'dish_format_color',      true ) ?: '#c0392b',
+				'is_private' => (bool)   get_post_meta( $fid, 'dish_format_is_private', true ),
+			];
+		}
+
+		return $result;
+	}
 }

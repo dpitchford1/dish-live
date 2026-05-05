@@ -113,6 +113,68 @@ final class ClassTemplateRepository {
 		] );
 	}
 
+	/**
+	 * Return IDs of published templates assigned to a specific dish_format post.
+	 *
+	 * @param int $format_id dish_format post ID.
+	 * @return int[]
+	 */
+	public static function get_ids_for_format( int $format_id ): array {
+		$q = new WP_Query( [
+			'post_type'      => 'dish_class_template',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_query'     => [
+				[
+					'key'     => 'dish_format_id',
+					'value'   => $format_id,
+					'compare' => '=',
+					'type'    => 'NUMERIC',
+				],
+			],
+		] );
+
+		return array_map( 'absint', $q->posts );
+	}
+
+	/**
+	 * Fetch multiple dish_class_template posts by ID, with their key meta preloaded.
+	 *
+	 * Returns a map of template_id => [ 'post', 'format_id', 'ticket_type_id', 'booking_type' ]
+	 * for all requested IDs. IDs not found are absent from the returned array.
+	 *
+	 * @param  int[] $ids dish_class_template post IDs.
+	 * @return array<int, array{post: WP_Post, format_id: int, ticket_type_id: int, booking_type: string}>
+	 */
+	public static function get_batch( array $ids ): array {
+		if ( empty( $ids ) ) {
+			return [];
+		}
+
+		$ids  = array_values( array_unique( array_map( 'absint', $ids ) ) );
+		$posts = get_posts( [
+			'post_type'      => 'dish_class_template',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'post__in'       => $ids,
+			'no_found_rows'  => true,
+		] );
+
+		$result = [];
+		foreach ( $posts as $post ) {
+			$result[ $post->ID ] = [
+				'post'         => $post,
+				'format_id'    => (int) get_post_meta( $post->ID, 'dish_format_id',      true ),
+				'ticket_id'    => (int) get_post_meta( $post->ID, 'dish_ticket_type_id', true ),
+				'booking_type' => (string) get_post_meta( $post->ID, 'dish_booking_type', true ) ?: 'online',
+			];
+		}
+
+		return $result;
+	}
+
 	// -------------------------------------------------------------------------
 	// Meta helpers
 	// -------------------------------------------------------------------------
