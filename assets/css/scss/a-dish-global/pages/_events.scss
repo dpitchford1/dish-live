@@ -1,6 +1,15 @@
 
  /* $ Events / Classes Plugin 
 ====================================================================== */
+
+/* Details panels (what's included, bring, requirements, dietary) */
+.class-details-panel {
+	padding: 1.25rem;
+	background: var( --dish-input-bg );
+	border: 1px solid var( --dish-border );
+	border-radius: var( --dish-radius );
+}
+
 // Dietary flags and disclaimers block with content
 .dietary--flags{
     border-top: 1px solid #eee;
@@ -53,48 +62,93 @@
     }
 }
 
-.mini-list--chef{
-    display: flex;
+/* ==========================================================================
+   Archive Wrappers
+   ========================================================================== */
+
+.dish-archive {
+	padding: 2rem 0;
+}
+
+.dish-no-results {
+	color: var( --dish-muted );
+	font-style: italic;
+}
+
+
+/* ── Gallery Swiper ─────────────────────────────────────────────────────────── */
+
+.dish-template-gallery {
+	padding-top: 0;
+	padding-bottom: 3rem;
+}
+
+.dish-template-swiper {
+	width: 100%;
+	overflow: hidden;
+}
+
+.dish-template-swiper .swiper-slide {
+	display: flex;
 	align-items: center;
-	gap: .75rem;
-	padding: .625rem .875rem;
-	border: 1px solid var( --dish-border );
-	background: var( --dish-card-bg );
+	justify-content: center;
 }
 
+.dish-template-swiper__item {
+	margin: 0;
+	width: 100%;
+	line-height: 0;
+}
 
-.recipe-ingredient-section, .recipe-single__method{
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var( --dish-border );
-    // .section--title{
-    //     font-size: 1.125rem;
-    //     font-weight: 600;
-    //     margin-bottom: .75rem;
-    // }
+.dish-template-swiper__item a {
+	display: block;
+	width: 100%;
 }
-.ingredient--qty-unit{
-    // font-size: .875rem;
-    color: var( --dish-secondary );
-    min-width: 5rem;
-    text-align: right;
-    margin-right: 1.2rem;
+
+.dish-template-swiper__item img {
+	width: 100%;
+	height: 60vh;
+	max-height: 640px;
+	object-fit: cover;
+	display: block;
 }
-// .ingredient--qty-unit:empty{
-//     display: none;
-// }
-.ingredient--note{
-    font-size: .875rem;
-    font-style: normal;
-    margin-top: .25rem;
+
+/* Navigation — reset <button> defaults, let Swiper handle icon/sizing */
+.dish-template-swiper .swiper-button-prev,
+.dish-template-swiper .swiper-button-next {
+	appearance: none;
+	border: none;
+	background: rgba( 0, 0, 0, 0.4 );
+	color: #fff;
+	cursor: pointer;
+	padding: 0;
+	border-radius: 50%;
+	width: 44px;
+	height: 44px;
 }
-.card--category{
-    display: inline-block;
-    font-size: .75rem;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    font-weight: 600;
-    color: var( --dish-primary );
+
+.dish-template-swiper .swiper-button-prev:hover,
+.dish-template-swiper .swiper-button-next:hover {
+	background: rgba( 0, 0, 0, 0.65 );
+}
+
+.dish-template-swiper .swiper-button-prev::after,
+.dish-template-swiper .swiper-button-next::after {
+	font-size: 1.1rem;
+}
+
+/* Pagination bullets */
+.dish-template-swiper .swiper-pagination {
+	bottom: 14px;
+}
+
+.dish-template-swiper .swiper-pagination-bullet {
+	background: #fff;
+	opacity: 0.55;
+}
+
+.dish-template-swiper .swiper-pagination-bullet-active {
+	opacity: 1;
 }
 
 

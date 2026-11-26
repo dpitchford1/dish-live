@@ -1,10 +1,51 @@
 
  /* $ Card layouts 
 ====================================================================== */
+
+// Mini styled list items - used for compact list displays with an image and text, border and hover effect -- typically for user avatars and roles in the aside
+.styled-list--mini {
+    display: flex;
+	align-items: center;
+	gap: .75rem;
+	text-decoration: none;
+	color: inherit;
+	padding: .625rem .875rem;
+	border: 1px solid var( --dish-border );
+	border-radius: 6px;
+	transition: border-color .15s;
+    margin-bottom: .75rem;
+
+    .styled-list--mini-img {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+}
+.styled-list--mini:hover {
+	border-color: var( --dish-primary );
+}
+.styled-list--mini-title {
+    font-size: 1rem;
+    display: block;
+}
+.styled-list--mini-role {
+	display: block;
+	font-size: .875rem;
+	color: var( --dish-muted );
+    font-style: italic;
+}
+.styled-list--mini:last-child{
+    margin-bottom: 0;
+}
+
+// mini cards -- compact card layout with image and content -- homepage
 .mini-card {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    margin-bottom: 1.3rem;
 }
 .mini-card--image{
     width: 200px;
@@ -12,7 +53,6 @@
     margin: 0 auto;
 }
 .mini-card--content{
-    //width: auto;
     padding-top: .5rem;
 }
 .mini-card--title{
@@ -24,10 +64,9 @@
 }
 
 .simple--mini{
-    border-bottom: 1px dotted #bbb;
-    //background-color: #ddd;
-    padding: 0 .5rem 1rem;
-    margin-bottom: .8rem;
+    border-bottom: 1px dotted var( --dish-border );
+    padding: 0 .5rem .5rem;
+    margin-bottom: .4rem;
 
     .card--title{
         margin: 0;
@@ -37,7 +76,7 @@
         font-size: .875rem;
         margin: 0;
         font-style: italic;
-        color: #ccc;
+        color: var( --dish-muted );
     }
 }
 .simple--mini:last-child{
@@ -79,11 +118,11 @@
         //     z-index: 1;
         //     display: block;
         // }
-        .card-title{
+        .card--title{
             position: relative;
             padding-left: 1.15rem;
         }
-        .card-title:before{
+        .card--title:before{
             background-color: var( --format-color, #c0392b );
             height: .4em;
             content: "";
@@ -97,6 +136,45 @@
         }
     }
 }
+/* ==========================================================================
+   Format Pill — coloured label used on cards, breadcrumbs, singles
+   ========================================================================== */
+
+.dish-format-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: .3rem;
+	padding: .2rem .65rem;
+	border-radius: 2rem;
+	background: color-mix( in srgb, var( --format-color, #c0392b ) 15%, transparent );
+	color: var( --format-color, #c0392b );
+	font-size: .75rem;
+	font-weight: 600;
+	letter-spacing: .02em;
+	text-transform: uppercase;
+	text-decoration: none;
+	line-height: 1.4;
+	transition: background .15s;
+}
+
+.dish-format-pill:hover {
+	background: color-mix( in srgb, var( --format-color, #c0392b ) 25%, transparent );
+	text-decoration: none;
+}
+
+/* When used standalone as a non-link span */
+span.dish-format-pill {
+	pointer-events: none;
+}
+
+/* Format card — top colour bar */
+.dish-format-card {
+	border-top: 4px solid var( --format-color, #c0392b );
+}
+
+
+
+
 
 .full--card {
 	display: flex;
@@ -116,7 +194,6 @@
         flex: 1;
         padding: .5rem 1rem 1rem;
         gap: .5rem;
-        // justify-content: space-between;
     }
     .card--date {
         display: block;
@@ -126,7 +203,7 @@
         text-transform: uppercase;
         letter-spacing: .04em;
     }
-    .card-title{
+    .card--title{
         margin-bottom: 0;
     }
     .card--meta {
@@ -174,18 +251,18 @@
     }
 }
 
-/* Card excerpt */
-.dish-card__excerpt {
-	color: var( --dish-muted );
-	font-size: .9rem;
-	margin: 0;
-	flex: 1;
-	-webkit-line-clamp: 3;
-    line-clamp: 3;
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
+// /* Card excerpt */
+// .dish-card__excerpt {
+// 	color: var( --dish-muted );
+// 	font-size: .9rem;
+// 	margin: 0;
+// 	flex: 1;
+// 	-webkit-line-clamp: 3;
+//     line-clamp: 3;
+// 	display: -webkit-box;
+// 	-webkit-box-orient: vertical;
+// 	overflow: hidden;
+// }
 
 
 /* List card layout -- Simple card layout with square image on left and content on right
@@ -216,7 +293,7 @@
     }
 }
 
-/* List card layout -- Card layout with 1/3 2/3 split content on right
+/* List card layout -- Card layout with 1/3 2/3 split content on right (upcoming and class menus)
 ====================================================================== */
 .dish--menus {
 	display: flex;
@@ -242,7 +319,6 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            // transition: transform 0.3s ease;
         }
     }
 
@@ -288,10 +364,10 @@
         margin-bottom: .4rem;
     }
 }
-.card-title.has--icon{
+.card--title.has--icon{
     margin-bottom: .5rem;
 }
-.card-title.has--icon::before{
+.card--title.has--icon::before{
     top: .35em;
 }
 
@@ -380,7 +456,7 @@
     .full--card {
         border: 1px solid #eee;
 
-        .card-title{
+        .card--title{
             margin-bottom: 1rem;
         }
 
@@ -396,6 +472,26 @@
 @mixin bp-1280() { 
     // min-width: 80em
 
+    .simple--mini{
+
+        display: flex;
+        align-items: center;
+
+        img{
+            width: 100px;
+            margin-right: 1rem;
+            height: auto;
+        }
+
+        .card--title{
+             margin: .9rem 0;
+        }
+    }
+    .simple--mini:last-child{
+        border-bottom: 0 none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+    }
     
 }
 

@@ -37,23 +37,40 @@ use Dish\Events\Helpers\DateHelper;
  * Builds a schema.org BreadcrumbList trail from the Classes archive root
  * down to the current page. Supported trails:
  *
+ *   dish_chef           → Chefs › [Current Chef]
  *   dish_format         → Classes › [Current Format]
  *   dish_class_template → Classes › [Format] › [Current Template]
  *   dish_class          → Classes › [Format] › [Template] › [Current Date]
  *
+ * @param array<int, array{url: string|null, label: string, color?: string, current?: bool}>|null $crumbs Optional prebuilt crumbs.
  * @return void
  */
-function dish_the_breadcrumb(): void {
+function dish_the_breadcrumb( ?array $crumbs = null ): void {
 
 	$post_type   = get_post_type();
 	$archive_url = (string) get_post_type_archive_link( 'dish_format' );
 
-	/** @var array<int, array{url: string|null, label: string, color?: string, current?: bool}> $crumbs */
-	$crumbs = [];
+	if ( null !== $crumbs ) {
+		$crumbs = array_values( array_filter( $crumbs, static fn ( $crumb ) => ! empty( $crumb['label'] ) ) );
+		foreach ( $crumbs as $position => &$crumb ) {
+			$crumb['current'] = null === ( $crumb['url'] ?? null ) || count( $crumbs ) === $position + 1;
+		}
+		unset( $crumb );
+	} else {
+		$crumbs = [];
+	}
 
+	if ( empty( $crumbs ) ) {
 	switch ( $post_type ) {
 
-		case 'dish_format':
+	case 'dish_chef':
+		$crumbs = [
+			[ 'url' => (string) get_post_type_archive_link( 'dish_chef' ), 'label' => __( 'Chefs', 'dish-events' ) ],
+			[ 'url' => null, 'label' => get_the_title(), 'current' => true ],
+		];
+		break;
+
+	case 'dish_format':
 			$format_color = (string) FormatRepository::get_meta( get_the_ID(), 'dish_format_color' );
 			$crumbs       = [
 				[ 'url' => $archive_url, 'label' => __( 'Class Formats', 'dish-events' ) ],
@@ -124,6 +141,7 @@ function dish_the_breadcrumb(): void {
 		default:
 			return;
 	}
+	}
 
 	?>
 <nav class="breadcrumb-global content--utility" aria-label="<?php esc_attr_e( 'Breadcrumb', 'dish-events' ); ?>">
@@ -177,7 +195,7 @@ function dish_the_menu( int $template_id ): void {
 	$friendly_labels = MenuMetaBox::FRIENDLY_FOR;
 	?>
 	<!-- <section class="dish-class-menus dish-containers" aria-label="<?php esc_attr_e( 'Class menu', 'dish-events' ); ?>"> -->
-		<h3 class="has--icon ico--menu card-title"><?php esc_html_e( 'The Menu', 'dish-events' ); ?></h3>
+		<h3 class="has--icon ico--menu card--title"><?php esc_html_e( 'The Menu', 'dish-events' ); ?></h3>
 
 		<?php if ( $menu_items ) :
 			$items = array_filter( array_map( 'trim', explode( "\n", $menu_items ) ) );

@@ -47,6 +47,27 @@ h1, h2, h3, h4, h5, h6 {
     font-weight: normal;
 }
 
+/* ==========================================================================
+   Design Tokens
+   ========================================================================== */
+:root {
+	--dish-radius:        6px;
+	--dish-radius-lg:     10px;
+	--dish-gap:           1.5rem;
+	--dish-card-bg:       #ffffff;
+	--dish-card-shadow:   0 1px 3px rgba(0, 0, 0, .08), 0 4px 12px rgba(0, 0, 0, .06);
+	--dish-primary:       #ff7824;
+	--dish-primary-hover: #ed5c01;
+	--dish-text:          #1d1d1d;
+	--dish-muted:         #6b7280;
+	--dish-border:        #e5e7eb;
+	--dish-warn:          #d97706;
+	--dish-danger:        #dc2626;
+	--dish-success:       #16a34a;
+	--dish-input-bg:      #f9fafb;
+	--dish-input-border:  #e4e5e6;
+}
+
 /* Root the things - Overall Document Setup
 ====================================================================== */
 :where(:root) {

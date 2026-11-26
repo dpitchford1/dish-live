@@ -13,9 +13,12 @@
 @use 'pages/events';
 @use 'pages/calendar';
 @use 'pages/checkout';
+@use 'pages/chefs';
+@use 'pages/recipes';
 
 @use 'components/carousels';
 @use 'plugins/swiper';
+@use 'plugins/cookie-consent';
 
 
 @mixin all() {

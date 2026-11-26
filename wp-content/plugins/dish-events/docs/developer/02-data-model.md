@@ -27,7 +27,7 @@ The dated, teachable session. Thin record — all rich content resolves via `dis
 | `dish_chef_ids` | `JSON int[]` | `dish_chef` post IDs assigned to this instance |
 | `dish_booking_opens` | `int` | UTC timestamp — per-instance booking open override. NULL = use ticket type rule. |
 | `dish_recurrence` | `JSON object` | Recurrence rule (see Recurrence section below) |
-| `dish_recurrence_parent_id` | `int` | Post ID of the parent recurring instance |
+| `dish_recurrence_parent_id` | `int` | Post ID of the parent recurring instance; remapped after a WordPress WXR import |
 | `dish_is_featured` | `bool` | Featured flag |
 | `dish_class_type` | `string` | `public` or `corporate` |
 | `dish_min_attendees` | `int` | Minimum booking size (corporate) |

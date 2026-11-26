@@ -28,7 +28,7 @@ use Dish\Events\Frontend\Frontend;
     ?>
     <?php if ( ! empty( $faqs ) ) : ?>
     <section class="aside-section aside-faqs">
-        <h3 class="card-title"><?php esc_html_e( 'FAQs', 'basecamp' ); ?></h3>
+        <h3 class="aside-heading"><?php esc_html_e( 'FAQs', 'basecamp' ); ?></h3>
         <?php foreach ( $faqs as $faq ) : ?>
             <details class="aside-faq">
                 <summary><?php echo esc_html( $faq->post_title ); ?></summary>

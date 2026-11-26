@@ -115,7 +115,7 @@ $promo_pages = array_filter( [
             <?php if ( $excerpt ) : ?>
                 <p><?php echo esc_html( $excerpt ); ?></p>
             <?php endif; ?>
-                <a href="<?php echo esc_url( get_permalink( $promo_page->ID ) ); ?>" class=""><?php esc_html_e( 'More about our', 'basecamp' ); ?> <?php echo esc_html( get_the_title( $promo_page->ID ) ); ?></a>
+                <a href="<?php echo esc_url( get_permalink( $promo_page->ID ) ); ?>" class="button button--secondary"><?php esc_html_e( 'Buy', 'basecamp' ); ?> <?php echo esc_html( get_the_title( $promo_page->ID ) ); ?></a>
             </div>
         </div>
         <?php endforeach; ?>

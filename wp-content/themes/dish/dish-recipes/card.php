@@ -50,7 +50,7 @@ $cat_name   = ( is_array( $categories ) && ! empty( $categories ) ) ? $categorie
 			<span class="card--category"><?php echo esc_html( $cat_name ); ?></span>
 		<?php endif; ?>
 
-		<h3 class="card-title">
+		<h3 class="card--title">
 			<a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>">
 				<?php echo esc_html( $recipe->post_title ); ?>
 			</a>

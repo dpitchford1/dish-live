@@ -34,6 +34,7 @@ final class RemoveBloat {
 		add_filter( 'xmlrpc_enabled',         '__return_false' );
 		add_filter( 'bloginfo_url',           [ __CLASS__, 'remove_pingback_url' ], 11, 2 );
 		add_filter( 'wp_img_tag_add_auto_sizes', '__return_false' );
+		add_filter( 'wp_theme_json_data_theme', [ __CLASS__, 'disable_inter_font' ], 100 );
 
 		// Contact Form 7: dequeue its scripts/styles on pages that don't contain a CF7 shortcode.
 		// Prevents wp-i18n and wp-hooks from loading globally on every page.
@@ -81,6 +82,36 @@ final class RemoveBloat {
 	 */
 	public static function stop_heartbeat(): void {
 		wp_deregister_script( 'heartbeat' );
+	}
+
+	/**
+	 * Remove WooCommerce's bundled fonts from the theme JSON data.
+	 *
+	 * @param mixed $theme_json Theme JSON data object.
+	 * @return mixed
+	 */
+	public static function disable_inter_font( $theme_json ) {
+		$theme_data = $theme_json->get_data();
+		$font_data  = $theme_data['settings']['typography']['fontFamilies']['theme'] ?? [];
+		$font_names = [ 'Inter', 'Cardo' ];
+
+		$font_data = array_values( array_filter(
+			$font_data,
+			static fn ( array $font ): bool => ! isset( $font['name'] ) || ! in_array( $font['name'], $font_names, true )
+		) );
+
+		$theme_json->update_with( [
+			'version'  => 1,
+			'settings' => [
+				'typography' => [
+					'fontFamilies' => [
+						'theme' => $font_data,
+					],
+				],
+			],
+		] );
+
+		return $theme_json;
 	}
 
 	/**
@@ -138,11 +169,14 @@ final class RemoveBloat {
 
         wp_dequeue_style( 'quick-and-easy-faqs' );
 
-        // wp_deregister_style( 'dish-events' );
-        // wp_dequeue_style( 'dish-events' );
+        wp_deregister_style( 'woocommerce-coming-soon' );
+        wp_dequeue_style( 'woocommerce-coming-soon' );
 
-        // wp_deregister_style( 'dish-calendar' );
-        // wp_dequeue_style( 'dish-calendar' );
+        wp_deregister_style( 'dish-events' );
+        wp_dequeue_style( 'dish-events' );
+
+        wp_deregister_style( 'dish-calendar' );
+        wp_dequeue_style( 'dish-calendar' );
 	}
 
 	/**
@@ -205,6 +239,9 @@ final class RemoveBloat {
 		wp_deregister_script( 'swv' );
 		wp_dequeue_style( 'contact-form-7' );
 		wp_deregister_style( 'contact-form-7' );
+
+        wp_dequeue_style( 'cf7apps-honeypot-frontend' );
+		wp_deregister_style( 'cf7apps-honeypot-frontend' );
 	}
 }
 

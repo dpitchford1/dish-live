@@ -66,8 +66,9 @@ final class TicketTypeAdmin {
 			return;
 		}
 
-		$action = sanitize_key( $_GET['action'] ?? '' );
-		$id     = absint( $_GET['id'] ?? 0 );
+		$request_action = $_REQUEST['action'] ?? '';
+		$action         = is_string( $request_action ) ? sanitize_key( wp_unslash( $request_action ) ) : '';
+		$id             = absint( $_GET['id'] ?? 0 );
 
 		// POST — add/edit form submission or import.
 		if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {

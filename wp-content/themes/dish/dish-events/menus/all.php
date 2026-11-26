@@ -85,7 +85,7 @@ $_friendly_labels = MenuMetaBox::FRIENDLY_FOR;
 			$_items = array_filter( array_map( 'trim', explode( "\n", $entry['menu_items'] ) ) );
 		?>
 			<div class="menu--is">
-				<h3 class="has--icon ico--menu card-title"><?php esc_html_e( 'Menu', 'dish-events' ); ?></h3>
+				<h3 class="has--icon ico--menu card--title"><?php esc_html_e( 'Menu', 'dish-events' ); ?></h3>
 				<ul class="menu--list">
 					<?php foreach ( $_items as $_item ) : ?>
 						<li><?php echo esc_html( $_item ); ?></li>

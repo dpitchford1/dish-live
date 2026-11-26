@@ -229,9 +229,9 @@ if ( document.readyState === "loading" ) { document.addEventListener( "DOMConten
     <section class="grid-general grid--4col tight--grid">
 
     <?php if ( ! empty( $whats_included ) ) : ?>
-        <div class="dish-details-panel">
-            <h4 class="dish-details-panel__title"><?php esc_html_e( "What's Included", 'dish-events' ); ?></h4>
-            <ul class="dish-details-panel__list">
+        <div class="class-details-panel">
+            <h4 class="content--title"><?php esc_html_e( "What's Included", 'dish-events' ); ?></h4>
+            <ul class="general--list">
                 <?php foreach ( $whats_included as $item ) : ?>
                     <li><?php echo esc_html( $item['label'] ); ?></li>
                 <?php endforeach; ?>
@@ -240,9 +240,9 @@ if ( document.readyState === "loading" ) { document.addEventListener( "DOMConten
     <?php endif; ?>
 
     <?php if ( ! empty( $what_to_bring ) ) : ?>
-        <div class="dish-details-panel">
-            <h4 class="dish-details-panel__title"><?php esc_html_e( 'What to Bring', 'dish-events' ); ?></h4>
-            <ul class="dish-details-panel__list">
+        <div class="class-details-panel">
+            <h4 class="content--title"><?php esc_html_e( 'What to Bring', 'dish-events' ); ?></h4>
+            <ul class="general--list">
                 <?php foreach ( $what_to_bring as $item ) : ?>
                     <li><?php echo esc_html( $item['label'] ); ?></li>
                 <?php endforeach; ?>
@@ -251,9 +251,9 @@ if ( document.readyState === "loading" ) { document.addEventListener( "DOMConten
     <?php endif; ?>
 
     <?php if ( ! empty( $requirements ) ) : ?>
-        <div class="dish-details-panel">
-            <h4 class="dish-details-panel__title"><?php esc_html_e( 'Class Requirements', 'dish-events' ); ?></h4>
-            <ul class="dish-details-panel__list">
+        <div class="class-details-panel">
+            <h4 class="content--title"><?php esc_html_e( 'Class Requirements', 'dish-events' ); ?></h4>
+            <ul class="general--list">
                 <?php foreach ( $requirements as $item ) : ?>
                     <li><?php echo esc_html( $item['label'] ); ?></li>
                 <?php endforeach; ?>
@@ -262,9 +262,9 @@ if ( document.readyState === "loading" ) { document.addEventListener( "DOMConten
     <?php endif; ?>
 
     <?php if ( ! empty( $dietary_flags ) ) : ?>
-        <div class="dish-details-panel">
-            <h4 class="dish-details-panel__title"><?php esc_html_e( 'Dietary Information', 'dish-events' ); ?></h4>
-            <ul class="dish-details-panel__list">
+        <div class="class-details-panel">
+            <h4 class="content--title"><?php esc_html_e( 'Dietary Information', 'dish-events' ); ?></h4>
+            <ul class="general--list">
                 <?php foreach ( $dietary_flags as $item ) : ?>
                     <li><?php echo esc_html( $item['label'] ); ?></li>
                 <?php endforeach; ?>
@@ -277,7 +277,7 @@ if ( document.readyState === "loading" ) { document.addEventListener( "DOMConten
 </main>
 
 <aside class="aside class--aside">
-    <h3 class="card-title"><?php esc_html_e( 'Class Details', 'dish-events' ); ?></h3>
+    <h3 class="section-subtitle"><?php esc_html_e( 'Class Details', 'dish-events' ); ?></h3>
     
 <?php /* ── Class Meta ─────────────────────────────────────────── */ ?>
 <?php if ( ! $display_class && ( ( ! $is_enquiry && $price_cents ) || $capacity ) ) : ?>
@@ -338,7 +338,7 @@ if ( $display_class ) :
 ?>
 
 <div class="class--instance-panel aside-section">
-    <h4 class="card-title"><?php echo $_is_past ? esc_html__( 'Previous Class', 'dish-events' ) : esc_html__( 'Next Class', 'dish-events' ); ?></h4>
+    <h4 class="card--title"><?php echo $_is_past ? esc_html__( 'Previous Class', 'dish-events' ) : esc_html__( 'Next Class:', 'dish-events' ); ?></h4>
     <ul class="icon-list--default" aria-label="<?php esc_attr_e( 'Next class details', 'dish-events' ); ?>">
     <?php if ( $_date_label ) : ?>
         <li class="ico--date"><?php echo esc_html( $_date_label ); ?></li>
@@ -382,8 +382,8 @@ if ( $display_class ) :
 
 <?php /* ── Chefs ─────────────────────────────────────────── */ ?>
 <?php if ( $is_guest_chef && $guest_chef_name ) : ?>
-<div class="dish-template-chefs dish-container">
-    <h4 class="dish-template-chefs__heading"><?php esc_html_e( 'Our Guest Chef', 'dish-events' ); ?></h4>
+<div class="aside-section">
+    <h4 class="aside-heading"><?php esc_html_e( 'Our Guest Chef', 'dish-events' ); ?></h4>
     <div class="dish-chef-mini-list">
         <div class="dish-chef-mini">
             <div class="dish-chef-mini__info">
@@ -396,27 +396,27 @@ if ( $display_class ) :
     </div>
 </div>
 <?php elseif ( ! $is_guest_chef && ! empty( $chefs ) ) : ?>
-<div class="dish-template-chefs dish-container">
-    <h4 class="dish-template-chefs__heading">
+<div class="aside-section">
+    <h4 class="aside-heading">
         <?php echo esc_html( _n( 'Class Chef', 'Class Chefs', count( $chefs ), 'dish-events' ) ); ?>
     </h4>
-    <div class="mini-list--chef">
-        <?php foreach ( $chefs as $chef ) :
-            $chef_role = (string) get_post_meta( $chef->ID, 'dish_chef_role', true );
-        ?>
-            <a href="<?php echo esc_url( get_permalink( $chef->ID ) ); ?>" class="dish-chef-mini">
-                <?php if ( has_post_thumbnail( $chef->ID ) ) : ?>
-                <?php echo wp_get_attachment_image( get_post_thumbnail_id( $chef->ID ), 'thumbnail', false, [ 'class' => 'dish-chef-mini__photo', 'loading' => 'lazy' ] ); ?>
+    
+    <?php foreach ( $chefs as $chef ) :
+        $chef_role = (string) get_post_meta( $chef->ID, 'dish_chef_role', true );
+    ?>
+        <a href="<?php echo esc_url( get_permalink( $chef->ID ) ); ?>" class="styled-list--mini">
+            <?php if ( has_post_thumbnail( $chef->ID ) ) : ?>
+            <?php echo wp_get_attachment_image( get_post_thumbnail_id( $chef->ID ), 'thumbnail', false, [ 'class' => 'styled-list--mini-img', 'loading' => 'lazy' ] ); ?>
+            <?php endif; ?>
+            <div class="styled-list--mini-body">
+                <h5 class="styled-list--mini-title"><?php echo esc_html( $chef->post_title ); ?></h5>
+                <?php if ( $chef_role ) : ?>
+                    <span class="styled-list--mini-role"><?php echo esc_html( $chef_role ); ?></span>
                 <?php endif; ?>
-                <div class="dish-chef-mini__info">
-                    <h5><?php echo esc_html( $chef->post_title ); ?></h5>
-                    <?php if ( $chef_role ) : ?>
-                        <span class="dish-chef-mini__role"><?php echo esc_html( $chef_role ); ?></span>
-                    <?php endif; ?>
-                </div>
-            </a>
-        <?php endforeach; ?>
-    </div>
+            </div>
+        </a>
+    <?php endforeach; ?>
+    
 </div>
 <?php endif; ?>
 <?php if ( $attendee_note ) : ?>

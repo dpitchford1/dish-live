@@ -38,6 +38,9 @@ final class RecurrenceManager {
 
 	private const MAX_OCCURRENCES = 365;
 
+	/** @var array<int,bool> Recurrence groups currently being deleted. */
+	private static array $deleting_series = [];
+
 	// -------------------------------------------------------------------------
 	// Public API
 	// -------------------------------------------------------------------------
@@ -178,12 +181,33 @@ final class RecurrenceManager {
 	 * @param int $parent_id Parent post ID.
 	 */
 	public function delete_series( int $parent_id ): void {
-		$rule      = json_decode( (string) get_post_meta( $parent_id, 'dish_recurrence', true ), true );
-		$child_ids = is_array( $rule['child_ids'] ?? null ) ? array_map( 'intval', $rule['child_ids'] ) : [];
+		if ( ! empty( self::$deleting_series ) ) {
+			return;
+		}
+		if ( 'dish_class' !== get_post_type( $parent_id ) ) {
+			return;
+		}
 
-		foreach ( $child_ids as $child_id ) {
+		$rule      = json_decode( (string) get_post_meta( $parent_id, 'dish_recurrence', true ), true );
+		$child_ids = is_array( $rule['child_ids'] ?? null ) ? array_map( 'absint', $rule['child_ids'] ) : [];
+		if ( empty( $child_ids ) ) {
+			return;
+		}
+
+		self::$deleting_series[ $parent_id ] = true;
+
+		foreach ( array_unique( $child_ids ) as $child_id ) {
+			if (
+				$child_id === $parent_id
+				|| 'dish_class' !== get_post_type( $child_id )
+				|| 'trash' === get_post_status( $child_id )
+			) {
+				continue;
+			}
 			wp_trash_post( $child_id );
 		}
+
+		unset( self::$deleting_series[ $parent_id ] );
 	}
 
 	// -------------------------------------------------------------------------
@@ -467,6 +491,7 @@ final class RecurrenceManager {
 			'post_status'  => $parent->post_status,
 			'post_type'    => 'dish_class',
 			'post_author'  => $parent->post_author,
+			'post_parent'  => $parent_id,
 		] );
 
 		if ( is_wp_error( $child_id ) || $child_id === 0 ) {

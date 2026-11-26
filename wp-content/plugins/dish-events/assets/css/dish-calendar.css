@@ -14,7 +14,7 @@
    Design Tokens
    ========================================================================== */
 
-:root {
+/* :root {
 	--dish-radius:        6px;
 	--dish-radius-lg:     10px;
 	--dish-gap:           1.5rem;
@@ -30,7 +30,7 @@
 	--dish-success:       #16a34a;
 	--dish-input-bg:      #f9fafb;
 	--dish-input-border:  #e4e5e6;
-}
+} */
 
 /* ==========================================================================
    Calendar — FullCalendar wrapper & filter bar

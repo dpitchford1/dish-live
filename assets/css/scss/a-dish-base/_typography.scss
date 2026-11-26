@@ -33,14 +33,10 @@
     letter-spacing: -.07ch;
     line-height: 1.2;
     margin-bottom: 1.5rem;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid var( --dish-border );
 }
 
-.aside-heading {
-    line-height: 1.2;
-    margin-bottom: 0.5em;
-}
-.card-title {
+.card--title, .aside-heading {
     font-size: clamp(1rem, calc(1.5rem + 1vw), 1.6rem);
     letter-spacing: -.06rem;
     line-height: 1.2;
@@ -48,6 +44,16 @@
     font-weight: normal;
     position: relative;
 }
+
+.content--title{
+    font-size: 1.2rem;
+    line-height: 1.2;
+}
+// .aside-section{
+//     .aside-heading {
+        
+//     }
+// }
 
 .txt--sm{
     font-size: .875rem;

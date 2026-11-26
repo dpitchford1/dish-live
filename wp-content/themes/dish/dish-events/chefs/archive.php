@@ -20,6 +20,7 @@ if ( ! isset( $chefs ) || ! is_array( $chefs ) ) {
 	$chefs = [];
 }
 ?>
+
 <div class="">
 
 <?php if ( empty( $chefs ) ) : ?>

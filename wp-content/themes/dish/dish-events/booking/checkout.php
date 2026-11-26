@@ -484,7 +484,7 @@ get_header();
 </main>
 <?php /* ── Class summary (sidebar) ──────────────────────────────── */ ?>
 <aside class="checkout--summary"> 
-    <h2 class="card-title"><?php esc_html_e( 'Your booking', 'dish-events' ); ?></h2>
+    <h2 class="card--title"><?php esc_html_e( 'Your booking', 'dish-events' ); ?></h2>
 
     <?php if ( $template && has_post_thumbnail( $template_id ) ) : ?>
         <div class="dish-checkout__summary-image">

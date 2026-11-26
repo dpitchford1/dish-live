@@ -160,8 +160,8 @@ if ( in_array( $_SERVER['REMOTE_ADDR'], [ '127.0.0.1', '::1' ] ) ) {
 }
 
 // ---------------------------------------------------------------------------
-// Ecommerce — WooCommerce (toggle: uncomment to activate)
+// Ecommerce — WooCommerce
 // Requires WooCommerce plugin. The file handles activation checks internally.
 // ---------------------------------------------------------------------------
 
-// require_once __DIR__ . '/inc/woocommerce/woocommerce-functions.php';
+require_once __DIR__ . '/inc/woocommerce/woocommerce-functions.php';

@@ -5,28 +5,31 @@
 <?php /* Mobile */ ?>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php /* service worker - uncomment if using */ ?>
-<script>if (navigator && navigator.serviceWorker) { navigator.serviceWorker.register('/worker.min.js'); }</script>  
+<script>if (navigator && navigator.serviceWorker) { navigator.serviceWorker.register('/worker.min.js'); }</script>
 
 <script>var doc = window.document; doc.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + 'has-js enhanced';</script>
 
 <?php /* inject critical css inline */ ?>
 <?php Basecamp_Frontend::output_critical_css( ABSPATH . 'assets/css/build/critical-css.min.css' ); ?>
 
-<?php // dev > ?>
+<?php /* dev > */ ?>
 <link rel="stylesheet" href="/assets/css/build/a-dish-base.min.css" media="screen">
-<link rel="stylesheet" href="/assets/css/build/a-dish-global.min.css" media="screen">
 
 <?php /* css files here when ready */ ?>
+<link rel="stylesheet" href="/assets/css/build/a-dish-global.min.css" media="print" onload="this.onload=null;this.removeAttribute('media');" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/build/a-dish-events.min.css" media="print" onload="this.onload=null;this.removeAttribute('media');" fetchpriority="high">
 
 <?php /* favicon */ ?>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<!-- <link rel="icon" href="/assets/img/icon/safari-pinned-tab.svg" type="image/svg+xml">
+
+<?php /* Theme 
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/icon/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/icon/favicon-16x16.png">
-<link rel="mask-icon" href="/assets/img/icon/safari-pinned-tab.svg" color="#12034a"> -->
-<?php /* Theme */ ?>
-<!-- <link rel="apple-touch-icon" href="/assets/img/icon/apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/icon/apple-touch-icon.png"> -->
+<link rel="icon" href="/assets/img/icon/safari-pinned-tab.svg" type="image/svg+xml">
+<link rel="mask-icon" href="/assets/img/icon/safari-pinned-tab.svg" color="#12034a">
+<link rel="apple-touch-icon" href="/assets/img/icon/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/icon/apple-touch-icon.png">
+*/ ?>
 
 <?php /* APPLE SPECIFIC */ ?>
 <meta name="apple-mobile-web-app-capable" content="yes">

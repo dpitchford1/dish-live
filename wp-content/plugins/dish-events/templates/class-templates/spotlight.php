@@ -36,9 +36,26 @@ $price_label  = $ticket_type ? MoneyHelper::cents_to_display( (int) $ticket_type
 $booking_type = (string) get_post_meta( $template->ID, 'dish_booking_type', true ) ?: 'online';
 $is_enquiry   = ( $booking_type === 'enquiry' );
 
-// Gallery IDs.
-$gallery_ids = ClassTemplateRepository::get_gallery_ids( $template->ID );
-$has_gallery = ! empty( $gallery_ids );
+// Prepare renderable gallery images. Imported attachment IDs can reference
+// media whose custom image sizes have not been generated yet.
+$gallery_ids    = ClassTemplateRepository::get_gallery_ids( $template->ID );
+$gallery_images = [];
+foreach ( $gallery_ids as $gallery_id ) {
+	$alt      = (string) get_post_meta( $gallery_id, '_wp_attachment_image_alt', true );
+	$img_html = wp_get_attachment_image( $gallery_id, 'basecamp-img-m', false, [ 'alt' => $alt, 'loading' => 'lazy' ] );
+	if ( ! $img_html ) {
+		$img_html = wp_get_attachment_image( $gallery_id, 'full', false, [ 'alt' => $alt, 'loading' => 'lazy' ] );
+	}
+	if ( $img_html ) {
+		$gallery_images[] = $img_html;
+	}
+}
+$has_gallery = ! empty( $gallery_images );
+
+$featured_image = wp_get_attachment_image( get_post_thumbnail_id( $template->ID ), 'basecamp-img-m', false, [ 'loading' => 'lazy' ] );
+if ( ! $featured_image ) {
+	$featured_image = wp_get_attachment_image( get_post_thumbnail_id( $template->ID ), 'full', false, [ 'loading' => 'lazy' ] );
+}
 
 // Lazy-enqueue Swiper only when a gallery is present.
 if ( $has_gallery ) {
@@ -112,12 +129,10 @@ if ( ! empty( $next_class ) ) {
 		<?php if ( $has_gallery ) : ?>
         <div class="swiper dish-template-swiper">
             <div class="swiper-wrapper">
-            <?php foreach ( $gallery_ids as $gid ) :
-                $alt = (string) get_post_meta( $gid, '_wp_attachment_image_alt', true );
-            ?>
+            <?php foreach ( $gallery_images as $image_html ) : ?>
                 <div class="swiper-slide">
                     <figure class="dish-template-swiper__item">
-                        <?php echo wp_get_attachment_image( $gid, 'basecamp-img-m', false, [ 'alt' => $alt, 'loading' => 'lazy' ] ); ?>
+                        <?php echo $image_html; // Escaped by wp_get_attachment_image. ?>
                     </figure>
                 </div>
             <?php endforeach; ?>
@@ -126,9 +141,9 @@ if ( ! empty( $next_class ) ) {
             <button type="button" class="swiper-button-prev" aria-label="<?php esc_attr_e( 'Previous image', 'dish-events' ); ?>"></button>
             <button type="button" class="swiper-button-next" aria-label="<?php esc_attr_e( 'Next image', 'dish-events' ); ?>"></button>
         </div>
-		<?php elseif ( has_post_thumbnail( $template->ID ) ) : ?>
+		<?php elseif ( $featured_image ) : ?>
 		<div class="dish-spotlight__image">
-			<a href="<?php echo esc_url( $card_url ); ?>" tabindex="-1" aria-hidden="true"><?php echo wp_get_attachment_image( get_post_thumbnail_id( $template->ID ), 'basecamp-img-m', false, [ 'loading' => 'lazy' ] ); ?></a>
+			<a href="<?php echo esc_url( $card_url ); ?>" tabindex="-1" aria-hidden="true"><?php echo $featured_image; // Escaped by wp_get_attachment_image. ?></a>
 		</div>
 		<?php endif; ?>
 

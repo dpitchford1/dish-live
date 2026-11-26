@@ -114,7 +114,7 @@ if ( $next_class_id && $capacity > 0 ) {
 			<?php dish_the_format_pill( $format_post, $format_color ); ?>
 		<?php endif; ?>
 
-		<h3 class="card-title"><a href="<?php echo esc_url( $card_url ); ?>"><?php echo esc_html( $template->post_title ); ?></a></h3>
+		<h3 class="card--title"><a href="<?php echo esc_url( $card_url ); ?>"><?php echo esc_html( $template->post_title ); ?></a></h3>
 
 		<?php if ( $template->post_excerpt ) : ?>
 			<p class="card--excerpt"><?php echo esc_html( $template->post_excerpt ); ?></p>

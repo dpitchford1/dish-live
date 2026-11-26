@@ -110,7 +110,7 @@ if ( $is_private ) {
 			<time class="card--date" datetime="<?php echo esc_attr( $start ? DateHelper::format( $start, 'c' ) : '' ); ?>"><?php echo esc_html( $date_label ); ?></time>
 		<?php endif; ?>
 
-		<h3 class="card-title"><a href="<?php echo esc_url( $card_url ); ?>"><?php echo esc_html( $title ); ?></a></h3>
+		<h3 class="card--title"><a href="<?php echo esc_url( $card_url ); ?>"><?php echo esc_html( $title ); ?></a></h3>
 
 		<div class="card--meta">
 			<?php if ( ! $is_past ) : ?>

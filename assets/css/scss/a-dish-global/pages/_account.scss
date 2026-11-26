@@ -1,6 +1,206 @@
 
  /* $ Account Pages 
 ====================================================================== */
+ .dish-account {
+	max-width: 480px;
+	margin: 2rem auto;
+	padding: 0 1rem;
+}
+
+.dish-account__intro {
+	color: var( --dish-muted );
+	margin-bottom: 1.5rem;
+}
+
+.dish-account__notice {
+	padding: 1rem 1.25rem;
+	background: var( --dish-input-bg );
+	border: 1px solid var( --dish-border );
+	border-radius: var( --dish-radius );
+}
+
+.dish-account__errors {
+	padding: .875rem 1.25rem;
+	background: #fef2f2;
+	border: 1px solid #fecaca;
+	border-radius: var( --dish-radius );
+	color: var( --dish-danger );
+	margin-bottom: 1.25rem;
+}
+
+.dish-account__errors ul {
+	margin: 0;
+	padding-left: 1.25rem;
+}
+
+/* WP core login form overrides */
+#dish-login-form {
+	border: 1px solid var( --dish-border );
+	border-radius: var( --dish-radius );
+	padding: 1.5rem;
+	background: var( --dish-card-bg );
+	box-shadow: var( --dish-card-shadow );
+}
+
+#dish-login-form p { margin-bottom: 1rem; }
+
+#dish-login-form label {
+	display: block;
+	font-weight: 600;
+	font-size: .875rem;
+	margin-bottom: .35rem;
+}
+
+#dish-login-form input[type="text"],
+#dish-login-form input[type="password"] {
+	width: 100%;
+	padding: .5rem .75rem;
+	border: 1px solid var( --dish-input-border );
+	border-radius: var( --dish-radius );
+	background: var( --dish-input-bg );
+	font-size: 1rem;
+	box-sizing: border-box;
+}
+
+#dish-login-form input[type="submit"] {
+	width: 100%;
+	padding: .625rem 1.25rem;
+	background: var( --dish-primary );
+	color: #fff;
+	border: none;
+	border-radius: var( --dish-radius );
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background .15s;
+}
+
+#dish-login-form input[type="submit"]:hover {
+	background: var( --dish-primary-hover );
+}
+
+/* Custom registration form */
+.dish-account__form {
+	border: 1px solid var( --dish-border );
+	border-radius: var( --dish-radius );
+	padding: 1.5rem;
+	background: var( --dish-card-bg );
+	box-shadow: var( --dish-card-shadow );
+}
+
+.dish-form-field {
+	margin-bottom: 1rem;
+}
+
+.dish-form-field label {
+	display: block;
+	font-weight: 600;
+	font-size: .875rem;
+	margin-bottom: .35rem;
+}
+
+.dish-form-field input {
+	width: 100%;
+	padding: .5rem .75rem;
+	border: 1px solid var( --dish-input-border );
+	border-radius: var( --dish-radius );
+	background: var( --dish-input-bg );
+	font-size: 1rem;
+	box-sizing: border-box;
+}
+
+.dish-account__legal {
+	font-size: .8125rem;
+	color: var( --dish-muted );
+	margin: .75rem 0 0;
+}
+
+.dish-account__switch,
+.dish-account__forgot {
+	margin-top: 1rem;
+	font-size: .9rem;
+}
+
+.dish-account__logout {
+	margin-top: 2rem;
+	font-size: .9rem;
+}
+
+/* ==========================================================================
+   Profile — Booking List
+   ========================================================================== */
+
+.dish-profile-bookings__heading {
+	font-size: 1.25rem;
+	margin: 0 0 1rem;
+}
+
+.dish-booking-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: .75rem;
+}
+
+.dish-booking-list__item {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	flex-wrap: wrap;
+	padding: .875rem 1rem;
+	background: var( --dish-input-bg );
+	border: 1px solid var( --dish-border );
+	border-radius: var( --dish-radius );
+}
+
+.dish-booking-list__date {
+	font-size: .875rem;
+	color: var( --dish-muted );
+}
+
+.dish-booking-list__status {
+	font-size: .75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	padding: .2rem .6rem;
+	border-radius: 999px;
+	background: var( --dish-border );
+	color: var( --dish-muted );
+}
+
+.dish-booking-status--dish-booking-confirmed { background: #dcfce7; color: var( --dish-success ); }
+.dish-booking-status--dish-booking-pending   { background: #fef9c3; color: #92400e; }
+.dish-booking-status--dish-booking-cancelled { background: #fee2e2; color: var( --dish-danger ); }
+
+/* Status keys use dish_ prefix with underscores */
+.dish-booking-status--dish_completed { background: #dcfce7; color: var( --dish-success ); }
+.dish-booking-status--dish_pending   { background: #fef9c3; color: #92400e; }
+.dish-booking-status--dish_cancelled { background: #fee2e2; color: var( --dish-danger ); }
+.dish-booking-status--dish_failed    { background: #fee2e2; color: var( --dish-danger ); }
+.dish-booking-status--dish_refunded  { background: #f0f0f0; color: var( --dish-muted ); }
+
+.dish-booking-list__qty,
+.dish-booking-list__total {
+	font-size: .875rem;
+	color: var( --dish-muted );
+	white-space: nowrap;
+}
+
+.dish-booking-list__details-link {
+	font-size: .875rem;
+	font-weight: 600;
+	color: var( --dish-primary );
+	text-decoration: none;
+	white-space: nowrap;
+	margin-left: auto;
+}
+
+.dish-booking-list__details-link:hover {
+	text-decoration: underline;
+}
 
 
 /* Min width 480px

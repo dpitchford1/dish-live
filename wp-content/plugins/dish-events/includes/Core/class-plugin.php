@@ -132,6 +132,11 @@ final class Plugin {
 		$this->loader->add_filter( 'post_type_link', $ct_permalink, 'filter_post_type_link', 10, 2 );
 
 		// -------------------------------------------------------------------------
+		// Preserve ID-based relationships during WordPress WXR imports.
+		$import_compatibility = new \Dish\Events\Import\ImportCompatibility();
+		$import_compatibility->register_hooks( $this->loader );
+
+		// -------------------------------------------------------------------------
 		// Phase 2.5 — Frontend template loader
 		// -------------------------------------------------------------------------
 		$frontend = new \Dish\Events\Frontend\Frontend();

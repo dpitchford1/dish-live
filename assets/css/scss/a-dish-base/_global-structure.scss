@@ -53,7 +53,7 @@
 }
 
 .has--aside, .event--region{
-    padding-top: 4vh;
+    padding-top: 5vh;
 
     // move to bp-1024
     .aside{
@@ -116,7 +116,7 @@ body .breadcrumb + .has--aside, body .breadcrumb + .event--region{
             flex-shrink: 1;
             align-self: auto;
             flex-basis: 75%;
-            padding-right: 3%;
+            padding-right: 5%;
         }
         .aside{
             order: 0;

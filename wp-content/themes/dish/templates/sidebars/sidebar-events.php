@@ -19,13 +19,13 @@ use Dish\Events\Frontend\Frontend;
     <?php $chefs = ChefRepository::query( [ 'exclude_team' => true, 'limit' => 4 ] ); ?>
     <?php if ( ! empty( $chefs ) ) : ?>
     <section class="aside-section aside-chefs">
-        <h3 class="aside-section__title"><?php esc_html_e( 'Meet the Chefs', 'dish-events' ); ?></h3>
-        <div class="grid-general grid--2col">
+        <h3 class="aside-heading"><?php esc_html_e( 'Meet the Chefs', 'dish-events' ); ?></h3>
+        <div class="content-wrapper">
             <?php foreach ( $chefs as $chef ) : ?>
-                <?php include Frontend::locate( 'chefs/card.php' ); ?>
+                <?php include Frontend::locate( 'chefs/mini-card.php' ); ?>
             <?php endforeach; ?>
         </div>
-        <p><a href="<?php echo esc_url( get_post_type_archive_link( 'dish_chef' ) ); ?>" class="button button--primary"><?php esc_html_e( 'All Chefs', 'dish-events' ); ?></a></p>
+        <p class="text--right"><a href="<?php echo esc_url( get_post_type_archive_link( 'dish_chef' ) ); ?>"><?php esc_html_e( 'Meet the Team &raquo;', 'dish-events' ); ?></a></p>
     </section>
     <?php endif; ?>
 
@@ -41,13 +41,12 @@ use Dish\Events\Frontend\Frontend;
     ?>
     <?php if ( ! empty( $formats ) ) : ?>
     <section class="aside-section aside-formats">
-        <h3 class="aside-section__title"><?php esc_html_e( 'Class Formats', 'dish-events' ); ?></h3>
-        <div class="grid-general grid--2col">
+        <h3 class="aside-heading"><?php esc_html_e( 'Class Formats', 'dish-events' ); ?></h3>
+        
             <?php foreach ( $formats as $format ) : ?>
-                <?php include Frontend::locate( 'formats/card.php' ); ?>
+                <?php include Frontend::locate( 'formats/card-mini.php' ); ?>
             <?php endforeach; ?>
-        </div>
-        <p><a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>" class="button button--primary"><?php esc_html_e( 'All Formats', 'dish-events' ); ?></a></p>
+        <!-- <p><a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>" class="button button--primary"><?php esc_html_e( 'All Formats', 'dish-events' ); ?></a></p> -->
     </section>
     <?php endif; ?>
 

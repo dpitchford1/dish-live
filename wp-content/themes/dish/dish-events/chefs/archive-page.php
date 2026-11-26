@@ -20,19 +20,48 @@ use Dish\Events\Data\ChefRepository;
 
 get_header();
 
+$chefs_page_id = (int) \Dish\Events\Admin\Settings::get( 'chefs_page' );
+$chefs_page    = $chefs_page_id ? get_post( $chefs_page_id ) : null;
+
 $chefs = ChefRepository::query( [ 'exclude_team' => true ] );
 $team  = ChefRepository::query( [ 'team_only'    => true ] );
 ?>
-
-<main id="main-content" class="main--content fluid">
+<?php /* ── Hero ─────────────────────────────────────────── */ ?>
+<section class="global--hero">
+    <?php if ( $chefs_page && has_post_thumbnail( $chefs_page ) ) : ?>
+        <?php Basecamp_Frontend::picture( get_post_thumbnail_id( $chefs_page ), [
+        'landscape_size' => 'basecamp-img-xl',
+        'loading'        => 'eager',
+        'fetchpriority'  => 'high',
+        'img_class'      => 'hero--img size-basecamp-img-xl',
+    ] ); ?>
+    <?php endif; ?>
+    <div class="hero--wrapper">
+        <div class="hero--text-block">
+            <div class="hero--cta">
+                <div class="hero--content">
+                    <?php if ( $chefs_page ) : ?>
+                        <h1 class="hero--heading"><?php echo esc_html( get_the_title( $chefs_page ) ); ?></h1>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<main id="main-content" class="main--content fluid-content">
 
     <h2 class="page-heading">
         <?php esc_html_e( 'Meet the Team', 'dish-events' ); ?>
     </h2>
-    <?php if ( get_the_archive_description() ) : ?>
-        <div class="archive-description">
-            <?php the_archive_description(); ?>
+    <?php if ( $chefs_page ) : ?>
+        <div class="archive-description entry--content">
+            <?php echo wp_kses_post( apply_filters( 'the_content', get_post_field( 'post_content', $chefs_page ) ) ); ?>
         </div>
+        <?php if ( has_excerpt( $chefs_page ) ) : ?>
+            <div class="archive-excerpt">
+                <p><?php echo esc_html( get_the_excerpt( $chefs_page ) ); ?></p>
+            </div>
+        <?php endif; ?>
     <?php endif; ?>
 
 

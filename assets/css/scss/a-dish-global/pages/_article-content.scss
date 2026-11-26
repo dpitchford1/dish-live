@@ -50,7 +50,10 @@
 
 // Article Images.
 .entry--content{ 
-
+    img{
+        border: 1px solid #e5e7eb;
+        padding: 2px;
+    }
     .alignleft{
         max-width: 100%;
         height: auto;

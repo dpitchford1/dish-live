@@ -12,44 +12,44 @@
    Shared Layout Helper
    ========================================================================== */
 
-.dish-container {
+/* .dish-container {
 	max-width: 1140px;
 	margin-left: auto;
 	margin-right: auto;
 	padding-left: 1.25rem;
 	padding-right: 1.25rem;
-}
+} */
 
 /* ==========================================================================
    Card Grid
    ========================================================================== */
 
-.dish-card-grid {
+/* .dish-card-grid {
 	display: grid;
 	grid-template-columns: repeat( auto-fill, minmax( 280px, 1fr ) );
 	gap: var( --dish-gap );
 	list-style: none;
 	margin: 0;
 	padding: 0;
-}
+} */
 
 /* Narrower grid for chef cards — photos work better at a fixed width */
-.dish-chef-grid {
+/* .dish-chef-grid {
 	grid-template-columns: repeat( auto-fill, minmax( 220px, 1fr ) );
-}
+} */
 
 /* ==========================================================================
    Base Card
    ========================================================================== */
 
 .dish-card {
-	background: var( --dish-card-bg );
+	/* background: var( --dish-card-bg );
 	border: 1px solid var( --dish-border );
 	border-radius: var( --dish-radius );
 	box-shadow: var( --dish-card-shadow );
 	display: flex;
 	flex-direction: column;
-	overflow: hidden;
+	overflow: hidden; */
 	/* transition: box-shadow .18s ease, transform .18s ease; */
 }
 
@@ -59,7 +59,7 @@
 } */
 
 /* Card image */
-.dish-card__image-link {
+/* .dish-card__image-link {
 	display: block;
 	overflow: hidden;
 	aspect-ratio: 16 / 9;
@@ -76,29 +76,29 @@
 
 .dish-card:hover .dish-card__image-link img {
 	transform: scale( 1.03 );
-}
+} */
 
 /* Card body */
-.dish-card__body {
+/* .dish-card__body {
 	display: flex;
 	flex-direction: column;
 	flex: 1;
 	padding: 1.25rem;
 	gap: .5rem;
-}
+} */
 
 /* Card date */
-.dish-card__date {
+/* .dish-card__date {
 	display: block;
 	color: var( --dish-primary );
 	font-size: .8125rem;
 	font-weight: 600;
 	text-transform: uppercase;
 	letter-spacing: .04em;
-}
+} */
 
 /* Card meta row */
-.dish-card__meta {
+/* .dish-card__meta {
 	display: flex;
 	align-items: center;
 	gap: .75rem;
@@ -117,10 +117,10 @@
 }
 
 .dish-card__spots--low      { color: var( --dish-warn );   }
-.dish-card__spots--sold-out { color: var( --dish-danger );  font-weight: 600; }
+.dish-card__spots--sold-out { color: var( --dish-danger );  font-weight: 600; } */
 
 /* Card excerpt */
-.dish-card__excerpt {
+/* .dish-card__excerpt {
 	color: var( --dish-muted );
 	font-size: .9rem;
 	margin: 0;
@@ -129,7 +129,7 @@
 	display: -webkit-box;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
-}
+} */
 
 /* Card link — pushed to the bottom */
 /* .dish-card__link {
@@ -138,7 +138,7 @@
 } */
 
 /* Chef card photo — rounded */
-.dish-chef-card .dish-card__image-link {
+/* .dish-chef-card .dish-card__image-link {
 	aspect-ratio: 1 / 1;
 }
 
@@ -147,7 +147,7 @@
 	font-size: .875rem;
 	margin: 0;
 	font-style: italic;
-}
+} */
 
 /* ==========================================================================
    Buttons
@@ -231,20 +231,20 @@
    Archive Wrappers
    ========================================================================== */
 
-.dish-archive {
+/* .dish-archive {
 	padding: 2rem 0;
 }
 
 .dish-no-results {
 	color: var( --dish-muted );
 	font-style: italic;
-}
+} */
 
 /* ==========================================================================
    Breadcrumb
    ========================================================================== */
 
-.dish-breadcrumb {
+/* .dish-breadcrumb {
 	display: flex;
 	align-items: center;
 	gap: .35rem;
@@ -262,13 +262,13 @@
 .dish-breadcrumb a:hover {
 	color: var( --dish-primary );
 	text-decoration: underline;
-}
+} */
 
 /* ==========================================================================
    Single Page — Shared
    ========================================================================== */
 
-.dish-page {
+/* .dish-page {
 	padding-bottom: 4rem;
 }
 
@@ -283,7 +283,7 @@
 	max-height: 480px;
 	object-fit: cover;
 	display: block;
-}
+} */
 
 /* ==========================================================================
    Class Single Page
@@ -335,7 +335,7 @@
 }
 
 /* Chef attribution */
-.dish-class-chefs {
+/* .dish-class-chefs {
 	display: flex;
 	align-items: center;
 	gap: .5rem;
@@ -370,7 +370,7 @@
 
 .dish-class-chefs__list a:hover {
 	color: var( --dish-primary );
-}
+} */
 
 /* Booking CTA section */
 .dish-class-booking {
@@ -404,7 +404,7 @@
    Chef Single Page
    ========================================================================== */
 
-.dish-chef-header {
+/* .dish-chef-header {
 	display: flex;
 	gap: 2rem;
 	align-items: flex-start;
@@ -433,10 +433,10 @@
 	color: var( --dish-muted );
 	font-style: italic;
 	margin: 0 0 .75rem;
-}
+} */
 
 /* Social links */
-.dish-chef-social {
+/* .dish-chef-social {
 	display: flex;
 	gap: .75rem;
 	flex-wrap: wrap;
@@ -472,10 +472,10 @@
 .dish-chef-upcoming__heading {
 	font-size: 1.375rem;
 	margin: 0 0 1.25rem;
-}
+} */
 
 /* Responsive: stack chef header on narrow screens */
-@media ( max-width: 640px ) {
+/* @media ( max-width: 640px ) {
 	.dish-chef-header {
 		flex-direction: column;
 		align-items: center;
@@ -485,13 +485,13 @@
 	.dish-chef-social {
 		justify-content: center;
 	}
-}
+} */
 
 /* ==========================================================================
    Format & Template Pages
    ========================================================================== */
 
-.dish-format-header,
+/* .dish-format-header,
 .dish-template-header {
 	padding: 2rem 1.25rem 1rem;
 	max-width: 1140px;
@@ -503,10 +503,10 @@
 	color: var( --dish-muted );
 	margin: .5rem 0 1rem;
 	max-width: 640px;
-}
+} */
 
 /* Meta bar: price / duration / capacity */
-.dish-template-meta {
+/* .dish-template-meta {
 	display: flex;
 	flex-wrap: wrap;
 	gap: .5rem 1.5rem;
@@ -532,10 +532,10 @@
 .dish-template-meta__value {
 	font-size: 1.0625rem;
 	font-weight: 700;
-}
+} */
 
 /* Chefs section */
-.dish-template-chefs {
+/* .dish-template-chefs {
 	max-width: 1140px;
 	margin: 0 auto;
 	padding: 0 1.25rem 2rem;
@@ -545,9 +545,9 @@
 	font-size: 1.25rem;
 	font-weight: 700;
 	margin: 0 0 1rem;
-}
+} */
 
-.dish-chef-mini-list {
+/* .dish-chef-mini-list {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 1rem;
@@ -588,46 +588,46 @@
 	display: block;
 	font-size: .8125rem;
 	color: var( --dish-muted );
-}
+} */
 
 /* Details panels (what's included, bring, requirements, dietary) */
-.dish-template-details {
+/* .dish-template-details {
 	max-width: 1140px;
 	margin: 0 auto;
 	padding: 0 1.25rem 2rem;
-}
+} */
 
-.dish-details-grid {
+/* .dish-details-grid {
 	display: grid;
 	grid-template-columns: repeat( auto-fill, minmax( 240px, 1fr ) );
 	gap: 1.25rem;
-}
+} */
 
-.dish-details-panel {
+/* .dish-details-panel {
 	padding: 1.25rem;
 	background: var( --dish-input-bg );
 	border: 1px solid var( --dish-border );
 	border-radius: var( --dish-radius );
-}
+} */
 
-.dish-details-panel__list {
+/* .dish-details-panel__list {
 	margin: 0;
 	padding-left: 1.25rem;
 	font-size: .9375rem;
 	line-height: 1.6;
-}
+} */
 
-.dish-template-listing {
+/* .dish-template-listing {
 	max-width: 1140px;
 	margin: 0 auto;
 	padding: 1rem 1.25rem 3rem;
-}
+} */
 
-.dish-template-grid {
+/* .dish-template-grid {
 	display: grid;
 	grid-template-columns: repeat( auto-fill, minmax( 280px, 1fr ) );
 	gap: var( --dish-gap );
-}
+} */
 
 /* ==========================================================================
    Account Pages
@@ -838,7 +838,7 @@
    Shared Content Area
    ========================================================================== */
 
-.dish-content {
+/* .dish-content {
 	max-width: 760px;
 	margin: 0 auto;
 	padding: 1.5rem 1.25rem 2rem;
@@ -851,13 +851,13 @@
 .dish-content h2 { font-size: 1.5rem; font-weight: 700; }
 .dish-content h3 { font-size: 1.25rem; font-weight: 600; }
 .dish-content ul { padding-left: 1.5rem; }
-.dish-content a  { color: var( --dish-primary ); }
+.dish-content a  { color: var( --dish-primary ); } */
 
 /* ==========================================================================
    Format Pill — coloured label used on cards, breadcrumbs, singles
    ========================================================================== */
 
-.dish-format-pill {
+/* .dish-format-pill {
 	display: inline-flex;
 	align-items: center;
 	gap: .3rem;
@@ -872,22 +872,22 @@
 	text-decoration: none;
 	line-height: 1.4;
 	transition: background .15s;
-}
+} */
 
-.dish-format-pill:hover {
+/* .dish-format-pill:hover {
 	background: color-mix( in srgb, var( --format-color, #c0392b ) 25%, transparent );
 	text-decoration: none;
-}
+} */
 
 /* When used standalone as a non-link span */
-span.dish-format-pill {
+/* span.dish-format-pill {
 	pointer-events: none;
-}
+} */
 
 /* Format card — top colour bar */
-.dish-format-card {
+/* .dish-format-card {
 	border-top: 4px solid var( --format-color, #c0392b );
-}
+} */
 
 /* ==========================================================================
    Booking Confirmation Page
@@ -1615,7 +1615,7 @@ span.dish-format-pill {
 
 /* ── Gallery Swiper ─────────────────────────────────────────────────────────── */
 
-.dish-template-gallery {
+/* .dish-template-gallery {
 	padding-top: 0;
 	padding-bottom: 3rem;
 }
@@ -1648,10 +1648,10 @@ span.dish-format-pill {
 	max-height: 640px;
 	object-fit: cover;
 	display: block;
-}
+} */
 
 /* Navigation — reset <button> defaults, let Swiper handle icon/sizing */
-.dish-template-swiper .swiper-button-prev,
+/* .dish-template-swiper .swiper-button-prev,
 .dish-template-swiper .swiper-button-next {
 	appearance: none;
 	border: none;
@@ -1672,10 +1672,10 @@ span.dish-format-pill {
 .dish-template-swiper .swiper-button-prev::after,
 .dish-template-swiper .swiper-button-next::after {
 	font-size: 1.1rem;
-}
+} */
 
 /* Pagination bullets */
-.dish-template-swiper .swiper-pagination {
+/* .dish-template-swiper .swiper-pagination {
 	bottom: 14px;
 }
 
@@ -1686,19 +1686,19 @@ span.dish-format-pill {
 
 .dish-template-swiper .swiper-pagination-bullet-active {
 	opacity: 1;
-}
+} */
 
 /* ── Menus catalogue [dish_menus] ───────────────────────────────────────────── */
 
-.dish-menus {
+/* .dish-menus {
 	display: flex;
 	flex-direction: column;
 	gap: 2.5rem;
 	max-width: 1140px;
 	margin: 0 auto;
-}
+} */
 
-.dish-menu-entry {
+/* .dish-menu-entry {
 	display: grid;
 	grid-template-columns: 280px 1fr;
 	gap: 0;
@@ -1706,28 +1706,28 @@ span.dish-format-pill {
 	border-radius: var( --dish-card-radius, 6px );
 	box-shadow: var( --dish-card-shadow );
 	overflow: hidden;
-}
+} */
 
 /* Image column */
-.dish-menu-entry__image-link {
+/* .dish-menu-entry__image-link {
 	display: block;
 	overflow: hidden;
-}
+} */
 
-.dish-menu-entry__img {
+/* .dish-menu-entry__img {
 	display: block;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 	transition: transform 0.3s ease;
-}
+} */
 
-.dish-menu-entry:hover .dish-menu-entry__img {
+/* .dish-menu-entry:hover .dish-menu-entry__img {
 	transform: scale( 1.03 );
-}
+} */
 
 /* Text column */
-.dish-menu-entry__body {
+/* .dish-menu-entry__body {
 	padding: 1.75rem 2rem;
 	display: flex;
 	flex-direction: column;
@@ -1803,11 +1803,11 @@ span.dish-format-pill {
 .dish-menu-entry__disclaimer {
 	font-style: italic;
 	color: #999;
-}
+} */
 
 /* Narrow: stack image above text */
 @media ( max-width: 640px ) {
-	.dish-menu-entry {
+	/* .dish-menu-entry {
 		grid-template-columns: 1fr;
 	}
 
@@ -1818,14 +1818,14 @@ span.dish-format-pill {
 
 	.dish-menu-entry__body {
 		padding: 1.25rem 1.25rem;
-	}
+	} */
 }
 
 /* ==========================================================================
    Class in the Spotlight
    ========================================================================== */
 
-.dish-spotlight {
+/* .dish-spotlight {
 	padding-block: 3rem;
 }
 
@@ -1864,5 +1864,5 @@ span.dish-format-pill {
 .dish-spotlight__image:hover img {
 	transform: scale( 1.03 );
 	transition: transform 0.3s ease;
-}
+} */
 

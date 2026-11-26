@@ -31,7 +31,7 @@ $card_color  = (string) get_post_meta( $format->ID, 'dish_format_color', true ) 
 	<?php endif; ?>
 
 	<div class="card--body">
-		<h3 class="card-title"><a href="<?php echo esc_url( $card_url ); ?>"><?php echo esc_html( $card_title ); ?></a></h3>
+		<h3 class="card--title"><a href="<?php echo esc_url( $card_url ); ?>"><?php echo esc_html( $card_title ); ?></a></h3>
 
 		<?php if ( $format->post_excerpt ) : ?>
 			<p class="card--excerpt"><?php echo esc_html( $format->post_excerpt ); ?></p>
