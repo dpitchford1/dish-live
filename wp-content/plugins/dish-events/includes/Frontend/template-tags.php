@@ -53,7 +53,11 @@ function dish_the_breadcrumb( ?array $crumbs = null ): void {
 	if ( null !== $crumbs ) {
 		$crumbs = array_values( array_filter( $crumbs, static fn ( $crumb ) => ! empty( $crumb['label'] ) ) );
 		foreach ( $crumbs as $position => &$crumb ) {
-			$crumb['current'] = null === ( $crumb['url'] ?? null ) || count( $crumbs ) === $position + 1;
+			$is_last = count( $crumbs ) === $position + 1;
+			if ( $is_last ) {
+				$crumb['url'] = null;
+			}
+			$crumb['current'] = null === ( $crumb['url'] ?? null ) || $is_last;
 		}
 		unset( $crumb );
 	} else {

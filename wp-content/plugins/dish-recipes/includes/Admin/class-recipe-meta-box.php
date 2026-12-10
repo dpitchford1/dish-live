@@ -61,6 +61,8 @@ final class RecipeMetaBox {
 		],
 		'Count / Other' => [
 			''        => '(none)',
+			'dash'    => 'dash',
+			'dashes'  => 'dashes',
 			'pinch'   => 'pinch',
 			'handful' => 'handful',
 			'bunch'   => 'bunch',

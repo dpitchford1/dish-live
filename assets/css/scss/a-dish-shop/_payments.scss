@@ -1,0 +1,133 @@
+
+ /* $ Shop - Payments - Specifics for payments 
+====================================================================== */
+
+.woocommerce-checkout #payment {
+	background: var(--dish-secondary);
+	border-radius: 4px;
+	margin-top: 1rem;
+}
+.woocommerce-checkout-payment{
+
+    .woocommerce-info{
+        background-color: #fff;
+    }
+}
+
+.woocommerce-checkout #payment ul.payment_methods {
+	border-bottom: 1px solid color-mix(in srgb, var(--dish-text) 18%, transparent);
+	list-style: none;
+	margin: 0;
+	padding: 1rem 1rem 0;
+}
+
+.woocommerce-checkout #payment ul.payment_methods li {
+	line-height: 1.5;
+	list-style: none;
+	margin: 0 0 1rem;
+	padding: 0;
+}
+
+.woocommerce-checkout #payment ul.payment_methods li input {
+	margin-right: .35rem;
+}
+
+.woocommerce-checkout #payment ul.payment_methods li img {
+	height: auto;
+	max-height: 2rem;
+	vertical-align: middle;
+}
+
+.woocommerce-checkout #payment div.payment_box {
+	background: color-mix(in srgb, var(--dish-text) 6%, transparent);
+	border-radius: 4px;
+	margin: .75rem 0 0;
+	padding: 1rem;
+}
+
+.woocommerce-checkout #payment div.payment_box p:last-child {
+	margin-bottom: 0;
+}
+
+.woocommerce-checkout #payment .place-order {
+	padding: 1rem;
+}
+
+.woocommerce-checkout #payment .woocommerce-terms-and-conditions-wrapper {
+	font-size: .875rem;
+	margin-bottom: 1rem;
+}
+
+.woocommerce-checkout #payment .place-order #place_order {
+	width: 100%;
+}
+
+.woocommerce-checkout #payment .woocommerce-privacy-policy-text {
+	font-size: .875rem;
+}
+
+
+/* Min width 480px
+---------------------------------------------- */
+@mixin bp-480() { 
+
+}
+
+/* Min width 600px
+---------------------------------------------- */
+@mixin bp-600() {
+	.woocommerce-checkout #payment ul.payment_methods {
+		padding: 1.5rem 1.5rem 0;
+	}
+
+	.woocommerce-checkout #payment .place-order {
+		padding: 1.5rem;
+	}
+}
+
+/* Min width 768px
+---------------------------------------------- */
+@mixin bp-768() { 
+    // min-width: 48em
+
+}
+
+/* Min width 920px
+---------------------------------------------- */
+@mixin bp-920() { 
+    // min-width: 57.5em
+
+}
+
+/* Min width 1024px
+---------------------------------------------- */
+@mixin bp-1024() { 
+
+}
+
+/* Min width 1280px
+---------------------------------------------- */
+@mixin bp-1280() { 
+    // min-width: 80em
+
+}
+
+/* Min width 1440px
+---------------------------------------------- */
+@mixin bp-1440() { 
+
+}
+
+/* Min width 1600px
+---------------------------------------------- */
+@mixin bp-1600() { 
+
+}
+
+/* Min width 2100px
+---------------------------------------------- */
+@mixin bp-2100() { 
+    // min-width: 131.25em
+
+}
+

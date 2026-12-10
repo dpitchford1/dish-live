@@ -6,6 +6,11 @@
     // because the browser's CSS parser treats the BOM bytes as literal content.
     "liveSassCompile.settings.formats": [
         {
+            "format": "expanded",
+            "extensionName": ".css",
+            "savePath": "/assets/css/core"
+        },
+        {
             "format": "compressed",
             "extensionName": ".min.css",
             "savePath": "/assets/css/build"

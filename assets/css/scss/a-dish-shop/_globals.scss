@@ -1,0 +1,219 @@
+
+ /* $ Shop Plugin 
+====================================================================== */
+
+@keyframes spin {
+    100% {
+        transform: rotate(360deg)
+    }
+}
+
+.button, #respond input#submit{
+
+    &.loading {
+        opacity: 0.75;
+        padding-right: 2.618em;
+
+        &::after {
+            --size: .5px;
+            border: calc(5 * var(--size)) solid #fff;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            animation: rotation .5s linear infinite;
+            @keyframes rotation {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+            content: " ";
+            position: absolute;
+            top: 0.618em;
+            margin-right: 9px;
+            width: 20px;
+            height: 20px;
+        }
+    }
+}
+
+/* ── Notices, messages, and validation  ─────────────────────────────────────────────────────────── */
+.woocommerce-notices-wrapper:empty {
+	display: none;
+}
+
+.woocommerce-message,
+.woocommerce-error,
+.woocommerce-info,
+.woocommerce-notice {
+	background-color: var(--dish-input-bg);
+	border-top: 3px solid var(--dish-primary);
+	color: var(--dish-text);
+	list-style: none outside;
+	margin: 1rem 0;
+	padding: 1rem 1rem 1rem 3rem;
+	position: relative;
+	// width: auto;
+	// word-wrap: break-word;
+
+	&::after {
+		clear: both;
+		content: "";
+		display: table;
+	}
+
+	&::before {
+		color: var(--dish-primary);
+		content: "\e028";
+		display: inline-block;
+		font-family: WooCommerce;
+		font-style: normal;
+		font-variant: normal;
+		font-weight: 400;
+		left: 1rem;
+		line-height: 1;
+		position: absolute;
+		text-transform: none;
+		top: 1.05rem;
+	}
+
+	.button {
+		float: right;
+		margin-left: 1rem;
+	}
+
+	li {
+		list-style: none;
+		margin: 0 0 .3rem;
+		padding: 0;
+	}
+}
+
+.woocommerce-message {
+	border-top-color: var(--wc-green, #8fae1b);
+
+	&::before {
+		color: var(--wc-green, #8fae1b);
+		content: "\e015";
+	}
+}
+
+.woocommerce-info {
+	border-top-color: var(--dish-primary);
+}
+
+.woocommerce-error {
+	border-top-color: var(--dish-danger);
+
+	&::before {
+		color: var(--dish-danger);
+		content: "\e016";
+	}
+}
+
+.woocommerce form .required,
+.woocommerce-checkout .checkout-inline-error-message,
+.woocommerce form.checkout_coupon .coupon-error-notice,
+.woocommerce-cart table.cart td.actions .coupon .coupon-error-notice {
+	color: var(--dish-danger);
+}
+
+.woocommerce form .required {
+	border: 0;
+	text-decoration: none;
+}
+
+.woocommerce-checkout .checkout-inline-error-message,
+.woocommerce form.checkout_coupon .coupon-error-notice,
+.woocommerce-cart table.cart td.actions .coupon .coupon-error-notice {
+	display: block;
+	font-size: .875rem;
+	margin-top: .5rem;
+}
+
+.woocommerce form .form-row.woocommerce-invalid label,
+.woocommerce form .form-row.woocommerce-invalid label .required {
+	color: var(--dish-danger);
+}
+
+.woocommerce form .form-row.woocommerce-invalid .input-text,
+.woocommerce form .form-row.woocommerce-invalid select,
+.woocommerce form .form-row.woocommerce-invalid textarea {
+	border-color: var(--dish-danger);
+}
+
+.woocommerce form .form-row.woocommerce-validated .input-text,
+.woocommerce form .form-row.woocommerce-validated select {
+	border-color: var(--dish-success);
+}
+
+.woocommerce form.checkout_coupon .input-text.has-error:focus,
+.woocommerce-cart table.cart td.actions .coupon .input-text.has-error:focus {
+	border-color: var(--dish-danger);
+}
+
+.woocommerce-invalid #terms {
+	outline: 2px solid var(--dish-danger);
+	outline-offset: 2px;
+}
+
+/* Min width 480px
+---------------------------------------------- */
+@mixin bp-480() { 
+
+}
+
+/* Min width 600px
+---------------------------------------------- */
+@mixin bp-600() { 
+    // min-width: 37.5em
+    
+}
+
+/* Min width 768px
+---------------------------------------------- */
+@mixin bp-768() { 
+    // min-width: 48em
+
+}
+
+/* Min width 920px
+---------------------------------------------- */
+@mixin bp-920() { 
+    // min-width: 57.5em
+
+}
+
+/* Min width 1024px
+---------------------------------------------- */
+@mixin bp-1024() { 
+
+}
+
+/* Min width 1280px
+---------------------------------------------- */
+@mixin bp-1280() { 
+    // min-width: 80em
+
+}
+
+/* Min width 1440px
+---------------------------------------------- */
+@mixin bp-1440() { 
+
+}
+
+/* Min width 1600px
+---------------------------------------------- */
+@mixin bp-1600() { 
+
+}
+
+/* Min width 2100px
+---------------------------------------------- */
+@mixin bp-2100() { 
+    // min-width: 131.25em
+
+}
+

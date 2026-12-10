@@ -34,6 +34,8 @@ $difficulty_label = [ 'easy' => 'Easy', 'medium' => 'Medium', 'advanced' => 'Adv
 
 $categories = get_the_terms( $recipe->ID, 'dish_recipe_category' );
 $cat_name   = ( is_array( $categories ) && ! empty( $categories ) ) ? $categories[0]->name : '';
+$tags       = get_the_terms( $recipe->ID, 'dish_recipe_tag' );
+$tags       = is_array( $tags ) ? $tags : [];
 ?>
 
 <article class="recipe-card">
@@ -58,6 +60,14 @@ $cat_name   = ( is_array( $categories ) && ! empty( $categories ) ) ? $categorie
 
 		<?php if ( $recipe->post_excerpt ) : ?>
 			<p class="recipe-card__excerpt"><?php echo esc_html( wp_trim_words( $recipe->post_excerpt, 20 ) ); ?></p>
+		<?php endif; ?>
+
+		<?php if ( ! empty( $tags ) ) : ?>
+			<ul class="recipe-tags recipe-card__tags" aria-label="<?php esc_attr_e( 'Recipe tags', 'dish-recipes' ); ?>">
+				<?php foreach ( $tags as $tag ) : ?>
+					<li><a href="<?php echo esc_url( get_term_link( $tag ) ); ?>" class="recipe-tag">#<?php echo esc_html( $tag->name ); ?></a></li>
+				<?php endforeach; ?>
+			</ul>
 		<?php endif; ?>
 
 		<div class="recipe-card__meta">

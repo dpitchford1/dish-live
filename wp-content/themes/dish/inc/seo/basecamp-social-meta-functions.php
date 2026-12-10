@@ -145,8 +145,9 @@ final class SocialMeta {
 			$title .= ' - ' . $site_name;
 		}
 
-		// Allow extensions to override the final OG title (e.g. breadcrumb-style CPT titles).
+		// Allow integrations to supply context-specific social metadata.
 		$title = apply_filters( 'basecamp_og_title', $title );
+		$image = apply_filters( 'basecamp_og_image', $image );
 
 		echo '<meta property="og:title" content="' . esc_attr($title) . '">' . PHP_EOL;
 		echo '<meta property="og:url" content="' . esc_url($url) . '">' . PHP_EOL;

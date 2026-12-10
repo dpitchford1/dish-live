@@ -9,6 +9,7 @@
  * Meta keys managed:
  *   dish_class_id           int    — dish_class post ID
  *   dish_customer_name      str
+ *   dish_customer_contact   str    — optional contact person for company booking
  *   dish_customer_email     str
  *   dish_customer_phone     str
  *   dish_customer_user_id   int    — WP user ID (0 = guest)
@@ -17,6 +18,7 @@
  *   dish_ticket_total_cents int
  *   dish_transaction_id     str    — payment gateway reference
  *   dish_gateway            str    — 'paypal'|'manual'|…
+ *   dish_booking_source     str    — 'checkout'|'private_event'|…
  *   dish_attendees          json   — array of {name,email,…}
  *   dish_booking_notes      json   — array of {note,author,date}
  *
@@ -161,6 +163,7 @@ final class BookingRepository {
 	 *   class_id:           int,
 	 *   customer_name:      string,
 	 *   customer_email:     string,
+	 *   customer_contact?:  string,
 	 *   customer_phone?:    string,
 	 *   customer_user_id?:  int,
 	 *   ticket_type_id:     int,
@@ -168,6 +171,7 @@ final class BookingRepository {
 	 *   total_cents:        int,
 	 *   transaction_id?:    string,
 	 *   gateway?:           string,
+	 *   booking_source?:    string,
 	 *   attendees?:         array,
 	 *   status?:            string,
 	 * } $data
@@ -180,7 +184,7 @@ final class BookingRepository {
 		$post_id = wp_insert_post( [
 			'post_type'   => 'dish_booking',
 			'post_title'  => $cust_name ?: __( 'Booking', 'dish-events' ),
-			'post_status' => $status,
+			'post_status' => 'dish_pending',
 			'post_author' => 0,
 		], true );
 
@@ -191,6 +195,7 @@ final class BookingRepository {
 		$meta = [
 			'dish_class_id'           => absint( $data['class_id']          ?? 0 ),
 			'dish_customer_name'      => $cust_name,
+			'dish_customer_contact'   => sanitize_text_field( $data['customer_contact'] ?? '' ),
 			'dish_customer_email'     => sanitize_email( $data['customer_email']    ?? '' ),
 			'dish_customer_phone'     => sanitize_text_field( $data['customer_phone']    ?? '' ),
 			'dish_customer_user_id'   => absint( $data['customer_user_id']  ?? 0 ),
@@ -199,12 +204,18 @@ final class BookingRepository {
 			'dish_ticket_total_cents' => absint( $data['total_cents']       ?? 0 ),
 			'dish_transaction_id'     => sanitize_text_field( $data['transaction_id']    ?? '' ),
 			'dish_gateway'            => sanitize_key( $data['gateway']             ?? '' ),
+			'dish_booking_source'     => sanitize_key( $data['booking_source']      ?? 'checkout' ),
 			'dish_attendees'          => wp_json_encode( $data['attendees'] ?? [] ),
 			'dish_booking_notes'      => '[]',
 		];
 
 		foreach ( $meta as $key => $value ) {
 			update_post_meta( $post_id, $key, $value );
+		}
+
+		if ( 'dish_pending' !== $status && ! self::update_status( $post_id, $status ) ) {
+			wp_delete_post( $post_id, true );
+			return null;
 		}
 
 		return $post_id;
@@ -226,7 +237,27 @@ final class BookingRepository {
 			'post_status' => $new_status,
 		] );
 
-		return ! is_wp_error( $result ) && $result > 0;
+		if ( is_wp_error( $result ) || ! $result ) {
+			return false;
+		}
+
+		if ( 'private_event' === (string) get_post_meta( $post_id, 'dish_booking_source', true ) ) {
+			$class_id = (int) get_post_meta( $post_id, 'dish_class_id', true );
+			$class    = $class_id ? get_post( $class_id ) : null;
+			$link_id  = $class_id ? (int) get_post_meta( $class_id, 'dish_private_booking_id', true ) : 0;
+
+			if ( $post_id === $link_id && $class instanceof WP_Post && 'dish_class' === $class->post_type ) {
+				$class_status = in_array( $new_status, [ 'dish_cancelled', 'dish_refunded' ], true )
+					? 'dish_cancelled'
+					: 'publish';
+				wp_update_post( [
+					'ID'          => $class_id,
+					'post_status' => $class_status,
+				] );
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -323,7 +354,7 @@ final class BookingRepository {
 	public static function get_customer_seat_count( int $class_id, string $email, ?int $user_id = null ): int {
 		global $wpdb;
 
-		$active_statuses = [ 'dish_pending', 'dish_completed', 'dish_refunded' ];
+		$active_statuses = [ 'dish_pending', 'dish_completed' ];
 		$status_in       = implode( ',', array_fill( 0, count( $active_statuses ), '%s' ) );
 
 		$uid_join        = '';
@@ -441,6 +472,7 @@ final class BookingRepository {
 
 		foreach ( $all_ids as $booking_id ) {
 			update_post_meta( $booking_id, 'dish_customer_name',    '' );
+			update_post_meta( $booking_id, 'dish_customer_contact', '' );
 			update_post_meta( $booking_id, 'dish_customer_phone',   '' );
 			update_post_meta( $booking_id, 'dish_customer_user_id', 0  );
 		}

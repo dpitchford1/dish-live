@@ -68,8 +68,15 @@ function the_subnav(): void {
 	}
 
 	?>
-	<nav class="subnav fluid-content content--utility" aria-label="<?php echo esc_attr( get_the_title( $parent ) ); ?> navigation">
-		<ul class="subnav-list is--flex-list">
+	<nav class="subnav--global fluid-content" aria-label="<?php echo esc_attr( get_the_title( $parent ) ); ?> navigation">
+        <input type="checkbox" id="dropdown" class="subnav--checkbox" />
+        <label for="dropdown" class="dropdown-btn">
+            <span>Filter By:</span>
+            <span class="arrow"></span>
+        </label>
+        <span class="filter-label">Filter By: </span>
+
+		<ul class="subnav--menu">
 			<?php
 			$parent_is_current = ( (int) $parent->ID === $current_id );
 			?>

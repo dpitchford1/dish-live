@@ -20,9 +20,9 @@ if ( empty( $menu_items ) ) {
 	return;
 }
 ?>
-<section class="complete-menu">
-	<h2 class="section-heading"><?php esc_html_e( 'Complete the Menu', 'dish-recipes' ); ?></h2>
-	<div class="grid-general grid--4col tight--grid">
+<section class="complete-menu content-region spotlight-wrapper fluid-content">
+	<h2 class="section-heading text--centered"><?php esc_html_e( 'Complete the Menu', 'dish-recipes' ); ?></h2>
+	<div class="grid-general grid--5col">
 		<?php foreach ( $menu_items as $item ) : ?>
 			<div class="complete-menu__category">
 				<!-- <h3 class="complete-menu__category-name"><?php echo esc_html( $item['term']->name ); ?></h3> -->

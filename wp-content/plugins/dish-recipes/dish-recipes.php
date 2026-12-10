@@ -3,7 +3,7 @@
  * Plugin Name:       Dish Recipes
  * Plugin URI:        https://dishcookingstudio.com
  * Description:       Structured recipe content with Schema.org output for Dish Cooking Studio.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            Kaneism Design
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Constants
 // ---------------------------------------------------------------------------
 
-define( 'DISH_RECIPES_VERSION', '1.0.0' );
+define( 'DISH_RECIPES_VERSION', '1.1.0' );
 define( 'DISH_RECIPES_FILE',    __FILE__ );
 define( 'DISH_RECIPES_PATH',    plugin_dir_path( __FILE__ ) );
 define( 'DISH_RECIPES_URL',     plugin_dir_url( __FILE__ ) );

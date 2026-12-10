@@ -126,6 +126,21 @@ final class TitleManager {
 		add_filter( 'wp_title',               [ __CLASS__, 'filter_wp_title' ], 1, 2 );
 	}
 
+	/**
+	 * Register a context-specific title extension.
+	 *
+	 * Extensions may belong to theme modules or integrations and are evaluated
+	 * before Basecamp_Title_Core::maybe_title().
+	 *
+	 * @param string $extension Fully qualified class name.
+	 * @return void
+	 */
+	public static function register_extension( string $extension ): void {
+		if ( ! in_array( $extension, self::$extensions, true ) ) {
+			self::$extensions[] = $extension;
+		}
+	}
+
 	public static function filter_title( $title ) {
 		foreach ( self::$extensions as $ext ) {
 			if ( class_exists( $ext ) && is_callable( [ $ext, 'maybe_title' ] ) ) {

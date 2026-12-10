@@ -253,6 +253,20 @@ final class Frontend {
 			}
 		}
 
+		/**
+		 * Allow component-specific integrations to mark the active menu item.
+		 *
+		 * This keeps generic route logic in Basecamp while WooCommerce and other
+		 * integrations can supply context that WP menu classes cannot infer.
+		 */
+		$is_active = (bool) apply_filters(
+			'basecamp_menu_is_selected',
+			$is_active,
+			$item,
+			$args,
+			$depth
+		);
+
 		if ( ! isset( $atts['class'] ) ) {
 			$atts['class'] = '';
 		}

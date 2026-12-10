@@ -22,7 +22,7 @@ namespace Dish\Events\Data;
 final class ReportsRepository {
 
 	// Active booking statuses considered real revenue/attendance.
-	private const ACTIVE = [ 'dish_pending', 'dish_completed', 'dish_refunded' ];
+	private const ACTIVE = [ 'dish_pending', 'dish_completed' ];
 
 	// -------------------------------------------------------------------------
 	// Stat totals
@@ -57,6 +57,10 @@ final class ReportsRepository {
 				    COALESCE( SUM( pm_total.meta_value + 0 ), 0 ) AS total_revenue,
 				    COALESCE( SUM( pm_qty.meta_value   + 0 ), 0 ) AS total_tickets
 				  FROM {$wpdb->posts} p
+				  JOIN {$wpdb->postmeta} pm_filter_class
+				       ON pm_filter_class.post_id = p.ID AND pm_filter_class.meta_key = 'dish_class_id'
+				  JOIN {$wpdb->postmeta} pm_filter_start
+				       ON pm_filter_start.post_id = pm_filter_class.meta_value AND pm_filter_start.meta_key = 'dish_start_datetime'
 				  JOIN {$wpdb->postmeta} pm_total
 				       ON pm_total.post_id = p.ID AND pm_total.meta_key = 'dish_ticket_total_cents'
 				  JOIN {$wpdb->postmeta} pm_qty
@@ -130,6 +134,10 @@ final class ReportsRepository {
 		$total = (int) $wpdb->get_var(
 			"SELECT COUNT( DISTINCT p.ID )
 			   FROM {$wpdb->posts} p
+			   JOIN {$wpdb->postmeta} pm_filter_class
+			        ON pm_filter_class.post_id = p.ID AND pm_filter_class.meta_key = 'dish_class_id'
+			   JOIN {$wpdb->postmeta} pm_filter_start
+			        ON pm_filter_start.post_id = pm_filter_class.meta_value AND pm_filter_start.meta_key = 'dish_start_datetime'
 			   {$search_join}
 			  WHERE p.post_type = 'dish_booking'
 			    {$where}
@@ -143,6 +151,7 @@ final class ReportsRepository {
 			      p.ID,
 			      p.post_status,
 			      p.post_date,
+			      pm_filter_start.meta_value AS event_start,
 			      pm_name.meta_value   AS customer_name,
 			      pm_email.meta_value  AS customer_email,
 			      pm_phone.meta_value  AS customer_phone,
@@ -152,6 +161,10 @@ final class ReportsRepository {
 			      pm_tid.meta_value    AS transaction_id,
 			      pm_gw.meta_value     AS gateway
 			   FROM {$wpdb->posts} p
+			   JOIN {$wpdb->postmeta} pm_filter_class
+			        ON pm_filter_class.post_id = p.ID AND pm_filter_class.meta_key = 'dish_class_id'
+			   JOIN {$wpdb->postmeta} pm_filter_start
+			        ON pm_filter_start.post_id = pm_filter_class.meta_value AND pm_filter_start.meta_key = 'dish_start_datetime'
 			   LEFT JOIN {$wpdb->postmeta} pm_name  ON pm_name.post_id  = p.ID AND pm_name.meta_key  = 'dish_customer_name'
 			   LEFT JOIN {$wpdb->postmeta} pm_email ON pm_email.post_id = p.ID AND pm_email.meta_key = 'dish_customer_email'
 			   LEFT JOIN {$wpdb->postmeta} pm_phone ON pm_phone.post_id = p.ID AND pm_phone.meta_key = 'dish_customer_phone'
@@ -207,6 +220,8 @@ final class ReportsRepository {
 			      COALESCE( SUM( pm_total.meta_value + 0 ), 0) AS revenue
 			   FROM {$wpdb->posts} p
 			   JOIN {$wpdb->postmeta} pm_class ON pm_class.post_id = p.ID AND pm_class.meta_key = 'dish_class_id'
+			   JOIN {$wpdb->postmeta} pm_filter_start
+			        ON pm_filter_start.post_id = pm_class.meta_value AND pm_filter_start.meta_key = 'dish_start_datetime'
 			   JOIN {$wpdb->postmeta} pm_total ON pm_total.post_id = p.ID AND pm_total.meta_key = 'dish_ticket_total_cents'
 			   JOIN {$wpdb->postmeta} pm_qty   ON pm_qty.post_id   = p.ID AND pm_qty.meta_key   = 'dish_ticket_qty'
 			  WHERE p.post_type = 'dish_booking'
@@ -310,7 +325,7 @@ final class ReportsRepository {
 
 		$out = [ [
 			__( 'Booking ID',   'dish-events' ),
-			__( 'Date',         'dish-events' ),
+			__( 'Event Date',   'dish-events' ),
 			__( 'Status',       'dish-events' ),
 			__( 'Class',        'dish-events' ),
 			__( 'Name',         'dish-events' ),
@@ -329,7 +344,7 @@ final class ReportsRepository {
 
 			$out[] = [
 				(string) $row['ID'],
-				(string) $row['post_date'],
+				wp_date( 'Y-m-d H:i:s', (int) ( $row['event_start'] ?? 0 ) ),
 				(string) $row['post_status'],
 				$class_title,
 				(string) $row['customer_name'],
@@ -435,12 +450,18 @@ final class ReportsRepository {
 			$clauses[] = $wpdb->prepare( "AND p.post_status IN ({$in})", ...$statuses ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
 
-		// Date bounds — post_date is stored in site-local time.
+		// Date bounds apply to the class/event date, not when the booking was made.
 		if ( '' !== $date_from ) {
-			$clauses[] = $wpdb->prepare( 'AND DATE( p.post_date ) >= %s', $date_from );
+			$from = \DateTimeImmutable::createFromFormat( '!Y-m-d', $date_from, wp_timezone() );
+			if ( $from && $from->format( 'Y-m-d' ) === $date_from ) {
+				$clauses[] = $wpdb->prepare( 'AND pm_filter_start.meta_value >= %d', $from->getTimestamp() );
+			}
 		}
 		if ( '' !== $date_to ) {
-			$clauses[] = $wpdb->prepare( 'AND DATE( p.post_date ) <= %s', $date_to );
+			$to = \DateTimeImmutable::createFromFormat( '!Y-m-d', $date_to, wp_timezone() );
+			if ( $to && $to->format( 'Y-m-d' ) === $date_to ) {
+				$clauses[] = $wpdb->prepare( 'AND pm_filter_start.meta_value < %d', $to->modify( '+1 day' )->getTimestamp() );
+			}
 		}
 
 		return implode( ' ', $clauses );

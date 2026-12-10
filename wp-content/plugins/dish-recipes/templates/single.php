@@ -43,6 +43,8 @@ while ( have_posts() ) :
 	$computed_total = $total_time ?: ( $prep_time + $cook_time );
 
 	$difficulty_labels = [ 'easy' => 'Easy', 'medium' => 'Medium', 'advanced' => 'Advanced' ];
+	$recipe_tags       = get_the_terms( $recipe_id, 'dish_recipe_tag' );
+	$recipe_tags       = is_array( $recipe_tags ) ? $recipe_tags : [];
 	?>
 
 	<article id="recipe-<?php echo (int) $recipe_id; ?>" <?php post_class( 'recipe-single' ); ?>>
@@ -113,6 +115,19 @@ while ( have_posts() ) :
 				</div>
 			<?php endif; ?>
 		</div>
+
+		<?php if ( ! empty( $recipe_tags ) ) : ?>
+			<nav class="recipe-single__tags" aria-label="<?php esc_attr_e( 'Recipe tags', 'dish-recipes' ); ?>">
+				<span class="recipe-tags__label"><?php esc_html_e( 'Tags:', 'dish-recipes' ); ?></span>
+				<ul class="recipe-tags">
+					<?php foreach ( $recipe_tags as $recipe_tag ) : ?>
+						<li>
+							<a href="<?php echo esc_url( get_term_link( $recipe_tag ) ); ?>" class="recipe-tag">#<?php echo esc_html( $recipe_tag->name ); ?></a>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</nav>
+		<?php endif; ?>
 
 		<?php /* ----------------------------------------------------------------
 		 * Dietary flags

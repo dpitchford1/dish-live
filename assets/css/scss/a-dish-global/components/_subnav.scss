@@ -1,30 +1,98 @@
 
  /* $ Inner pages subnav 
 ====================================================================== */
-.subnav{
+
+/* new subnav styles */
+
+.subnav--global {
     background-color: #f9fafb;
     border-bottom: 1px solid #ddd;
-    // line-height: normal;
+    overflow: visible;
+    //margin: .5rem 0 0;
+    //width: 60%;
+    //z-index: 4;
+}
+  
+.subnav--global .dropdown-btn {
+    background-color: #f9fafb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7em 0.5em .7em 1em;
+    z-index: 3;
+    position: relative;
+    width: 100%;
+}
+  
+.subnav--global .arrow {
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 9px solid;
+    border-top-color: #333;
+    transition: transform ease-in-out 0.3s;
+}
+  
+.subnav--menu {
+    background-color: #f9fafb;
+    list-style: none;
+    position: absolute;
+    top: 3rem;
+    width: 90%;
+    visibility: hidden;
+    transform: rotateX(-90deg) translateY(-70%);
+    transform-origin: top center;
+    //opacity: 0.1;
+    transition: 280ms all ease-out;
+    z-index: 2;
+    padding: 0;
+    margin: 0;
+    li{
+        margin: 0;
+    }
+}
+  
+.subnav--global .subnav--checkbox:checked ~ .subnav--menu {
+    //opacity: .9;
+    transform: rotateX(0) translateY(0%);
+    visibility: visible;
+}
+  
+.subnav--global .subnav--checkbox:checked + label > .arrow {
+    transform: rotate(180deg);
+}
+  
+.subnav--global .subnav--checkbox {
+    opacity: 0;
+    position: absolute;
+}
+  
+.subnav--global .subnav--checkbox:focus + label {
+    box-shadow: 0 0 2px rgb(83, 83, 83);
+}
 
-    li:after{
-        content: "|";
-        margin-left: 0.5rem;
+
+.subnav--global a {
+    display: block;
+    padding: 0.7em 0.5em;
+    margin: 0.1em 0;
+    text-decoration: none;
+    background-color: #f9fafb;
+
+    &:hover,
+    &:focus {
+        background-color: #e5e7eb;
+    }
+    &.menu--selected {
+        background-color: #e5e7eb;
+    }
+    &.menu--selected:hover {
         color: #999;
     }
-    li:last-child:after{
-        content: "";
-        margin-left: 0;
-        color: #999;
-    }
-    a{
-        text-decoration: none;
-        &:hover{
-            text-decoration: underline;
-        }
-    }
-    .menu--selected:hover{
-        color: #999;
-    }
+}
+
+
+.filter-label{
+    display: none;
 }
 
 /* Min width 480px
@@ -37,7 +105,7 @@
 ---------------------------------------------- */
 @mixin bp-600() { 
     // min-width: 37.5em
-    
+
 }
 
 /* Min width 768px
@@ -45,19 +113,92 @@
 @mixin bp-768() { 
     // min-width: 48em
 
+    .subnav--global .dropdown-btn, .subnav--checkbox{
+        display: none;
+    }
+
+    .subnav--global {
+        display: flex;
+        align-items: center;
+        width:auto;
+        //margin: 0 0 3vh;
+        padding-top: 1.2rem;
+        padding-bottom: 0.8rem;
+        z-index: 0;
+        line-height: normal;
+    }
+
+    .subnav--menu{
+        transform: unset;
+        position: relative;
+        visibility: visible;
+        opacity: 1;
+        transform-origin: unset;
+        transition: unset;
+        top: unset;
+        width: auto;
+        //background-color: transparent;
+        display: flex;
+        //list-style: none;
+        margin: 0;
+        padding: 0;
+
+        li{
+            display: inherit;
+            margin-left: 10px;
+        }
+        a{
+            margin: 0 5px 0 0;
+            padding: 0;
+        }
+    }
+    // .subnav--menu a{
+    //     padding: .35rem .6rem;
+    //     margin-right: .5rem;
+    // }
+    
+    .filter-label{
+        display: inline;
+        margin-right: 1rem;
+    }
+
+    .subnav--global{
+
+        li:after{
+            content: "|";
+            margin-left: 0.5rem;
+            color: #999;
+        }
+        li:last-child:after{
+            content: "";
+            margin-left: 0;
+            color: #999;
+        }
+        a, a.menu--selected{
+            text-decoration: none;
+            background-color: transparent;
+            &:hover{
+                text-decoration: underline;
+                background-color: transparent;
+            }
+        }
+        a.menu--selected:hover{
+            color: #999;
+        }
+    }
 }
 
 /* Min width 920px
 ---------------------------------------------- */
 @mixin bp-920() { 
-    // min-width: 57.5em
-
+    
 }
 
 /* Min width 1024px
 ---------------------------------------------- */
 @mixin bp-1024() { 
-
+    // min-width: 57.5em
+    
 }
 
 /* Min width 1280px

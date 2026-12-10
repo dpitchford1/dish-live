@@ -32,30 +32,30 @@
 /* ── Countdown Timer Strip ─────────────────────────────────────────── */
 
 .dish-checkout__timer {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: .5rem;
-        padding: .625rem 1.25rem;
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        font-size: .9rem;
-        font-weight: 600;
-        color: #92400e;
-        margin-bottom: 1.75rem;
-        text-align: center;
+    // display: flex;
+    // align-items: center;
+    // justify-content: center;
+    // gap: .5rem;
+    padding: .625rem 1.25rem;
+    background: var( --dish-primary);
+    // border: 1px solid #fde68a;
+    font-size: .9rem;
+    font-weight: 600;
+    // color: #92400e;
+    margin-bottom: 1.75rem;
+    text-align: center;
 }
 
 .dish-checkout__timer-icon {
-        font-size: 1rem;
-        line-height: 1;
-        flex-shrink: 0;
+    font-size: 1rem;
+    line-height: 1;
+    flex-shrink: 0;
 }
 
 .dish-checkout__timer-countdown {
-        font-variant-numeric: tabular-nums;
-        font-weight: 700;
-        color: var( --dish-danger );
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    // color: var( --dish-danger );
 }
 
 /* ── Summary Sidebar ───────────────────────────────────────────────── */
@@ -369,19 +369,19 @@
    Booking Confirmation Page
    ========================================================================== */
 
-.dish-confirmation-page {
-        padding: 3rem 0 5rem;
-}
+// .dish-confirmation-page {
+//         padding: 3rem 0 5rem;
+// }
 
-.dish-confirmation {
-        max-width: 600px;
-}
+// .dish-confirmation {
+//         max-width: 600px;
+// }
 
 /* -- Hero / success header ------------------------------------------------- */
 
-.dish-confirmation__hero {
-        text-align: center;
-        padding: 2rem 0 2.5rem;
+.dish-confirmation--hero {
+    text-align: center;
+    padding: 2rem 0 2.5rem;
 }
 
 .dish-confirmation__icon {
@@ -401,8 +401,7 @@
 
 /* -- Booking card ---------------------------------------------------------- */
 
-.dish-confirmation__card {
-    background: var( --dish-card-bg );
+.dish-confirmation--card {
     border: 1px solid var( --dish-border );
     border-radius: var( --dish-radius-lg );
     box-shadow: var( --dish-card-shadow );
@@ -410,7 +409,7 @@
     margin-bottom: 1.75rem;
 }
 
-.dish-confirmation__ref {
+.dish-confirmation--ref {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -419,27 +418,27 @@
     border-bottom: 1px solid var( --dish-border );
 }
 
-.dish-confirmation__ref-label {
+.dish-confirmation--ref-label {
     font-size: .875rem;
     text-transform: uppercase;
     letter-spacing: .06em;
     font-weight: 600;
 }
 
-.dish-confirmation__ref-value {
+.dish-confirmation--ref-value {
     font-weight: 700;
     color: var( --dish-primary );
 }
 
-.dish-confirmation__class-name {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin: 0 0 1.25rem;
-}
+// .dish-confirmation__class-name {
+//     font-size: 1.25rem;
+//     font-weight: 700;
+//     margin: 0 0 1.25rem;
+// }
 
 /* -- Meta list (date / time / chef / venue / tickets) ---------------------- */
 
-.dish-confirmation__payment-note {
+.dish-confirmation--payment-note {
     font-size: .875rem;
     font-style: italic;
     margin: 0;
@@ -449,63 +448,24 @@
 
 /* -- Add to calendar ------------------------------------------------------- */
 
-.dish-confirmation__calendar {
-    background: var( --dish-card-bg );
+.dish-confirmation--calendar {
     border: 1px solid var( --dish-border );
     border-radius: var( --dish-radius-lg );
-    box-shadow: var( --dish-card-shadow );
     padding: 1.5rem 2rem;
-    margin-bottom: 1.75rem;
+    margin-top: 1.75rem;
     text-align: center;
 }
 
-.dish-confirmation__calendar-title {
-    font-weight: 600;
-    margin: 0 0 1rem;
-}
-
-.dish-confirmation__calendar-actions {
+.dish-confirmation--calendar-actions {
     display: flex;
     justify-content: center;
     gap: .75rem;
     flex-wrap: wrap;
 }
 
-.dish-confirmation__cal-link.button {
-    font-size: .875rem;
-}
-
-/* -- What happens next ----------------------------------------------------- */
-
-.dish-confirmation__next-steps {
-    background: var( --dish-input-bg );
-    border: 1px solid var( --dish-border );
-    border-radius: var( --dish-radius-lg );
-    padding: 1.5rem 2rem;
-    margin-bottom: 2rem;
-}
-
-.dish-confirmation__next-title {
-    font-weight: 700;
-    margin: 0 0 .875rem;
-    color: var( --dish-text );
-}
-
-.dish-confirmation__steps {
-    margin: 0;
-    padding: 0 0 0 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: .5rem;
-}
-
-.dish-confirmation__steps li {
-    padding-left: .25rem;
-}
-
 /* -- CTA ------------------------------------------------------------------- */
 
-.dish-confirmation__cta {
+.dish-confirmation--cta {
         text-align: center;
 }
 

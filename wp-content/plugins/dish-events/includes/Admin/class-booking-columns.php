@@ -53,6 +53,9 @@ final class BookingColumns {
 		$loader->add_action( 'pre_get_posts',                            $this, 'handle_sort_and_filter' );
 		$loader->add_action( 'restrict_manage_posts',                    $this, 'render_status_filter' );
 		$loader->add_filter( 'post_row_actions',                         $this, 'simplify_row_actions', 10, 2 );
+		$loader->add_filter( 'bulk_actions-edit-dish_booking',          $this, 'filter_bulk_actions' );
+		$loader->add_action( 'wp_trash_post',                             $this, 'cancel_private_event_on_trash' );
+		$loader->add_action( 'untrashed_post',                            $this, 'restore_private_event_on_untrash', 10, 2 );
 		// Remove the native "Published" view link — bookings should never have publish status.
 		$loader->add_filter( 'views_edit-dish_booking',                  $this, 'filter_list_views' );
 	}
@@ -136,6 +139,11 @@ final class BookingColumns {
 				} else {
 					echo '<span style="color:#999">—</span>';
 				}
+				break;
+
+			case 'dish_bk_total':
+				$total_cents = (int) BookingRepository::get_meta( $post_id, 'dish_ticket_total_cents', 0 );
+				echo esc_html( MoneyHelper::cents_to_display( $total_cents ) );
 				break;
 
 			case 'dish_bk_status':
@@ -281,8 +289,66 @@ final class BookingColumns {
 		if ( $post->post_type !== 'dish_booking' ) {
 			return $actions;
 		}
-		// Keep only the edit link; everything else is noise for a read-mostly record.
+		// Private event bookings must use status actions so their linked calendar event stays in sync.
+		$source = (string) BookingRepository::get_meta( $post->ID, 'dish_booking_source' );
+		if ( 'private_event' === $source ) {
+			unset( $actions['trash'] );
+			return array_intersect_key( $actions, [ 'edit' => true ] );
+		}
+
+		// Keep only existing management actions for checkout-created records.
 		return array_intersect_key( $actions, [ 'edit' => true, 'trash' => true ] );
+	}
+
+	/**
+	 * Keep a linked private calendar event from surviving a direct booking trash.
+	 */
+	public function cancel_private_event_on_trash( int $post_id ): void {
+		if ( 'dish_booking' !== get_post_type( $post_id ) ) {
+			return;
+		}
+
+		if ( 'private_event' !== (string) BookingRepository::get_meta( $post_id, 'dish_booking_source' ) ) {
+			return;
+		}
+
+		$class_id = (int) BookingRepository::get_meta( $post_id, 'dish_class_id', 0 );
+		$link_id  = $class_id ? (int) ClassRepository::get_meta( $class_id, 'dish_private_booking_id', 0 ) : 0;
+		if ( $post_id === $link_id ) {
+			wp_update_post( [
+				'ID'          => $class_id,
+				'post_status' => 'dish_cancelled',
+			] );
+		}
+	}
+
+	/**
+	 * Restore a private event when an active booking is restored from Trash.
+	 */
+	public function restore_private_event_on_untrash( int $post_id, string $previous_status ): void {
+		if ( 'dish_booking' !== get_post_type( $post_id ) || ! in_array( $previous_status, [ 'dish_pending', 'dish_completed' ], true ) ) {
+			return;
+		}
+
+		$class_id = (int) BookingRepository::get_meta( $post_id, 'dish_class_id', 0 );
+		$link_id  = $class_id ? (int) ClassRepository::get_meta( $class_id, 'dish_private_booking_id', 0 ) : 0;
+		if ( $post_id === $link_id && 'private_event' === (string) BookingRepository::get_meta( $post_id, 'dish_booking_source' ) ) {
+			wp_update_post( [
+				'ID'          => $class_id,
+				'post_status' => 'publish',
+			] );
+		}
+	}
+
+	/**
+	 * Prevent bulk trash bypassing canonical booking status synchronization.
+	 *
+	 * @param array<string,string> $actions Bulk actions.
+	 * @return array<string,string>
+	 */
+	public function filter_bulk_actions( array $actions ): array {
+		unset( $actions['trash'] );
+		return $actions;
 	}
 
 	/**

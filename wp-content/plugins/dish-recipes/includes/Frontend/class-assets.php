@@ -2,8 +2,8 @@
 /**
  * Frontend asset enqueuing.
  *
- * Enqueues dish-recipes.css on single recipe pages, the recipe archive,
- * and category term archives. Not loaded globally.
+ * Enqueues dish-recipes.css on single recipe pages and recipe taxonomy
+ * archives. Not loaded globally.
  *
  * @package Dish\Recipes\Frontend
  */
@@ -31,7 +31,7 @@ final class Assets {
 		if (
 			! is_singular( 'dish_recipe' ) &&
 			! is_post_type_archive( 'dish_recipe' ) &&
-			! is_tax( 'dish_recipe_category' )
+			! is_tax( [ 'dish_recipe_category', 'dish_recipe_tag' ] )
 		) {
 			return;
 		}

@@ -153,6 +153,8 @@ Defined as `RecipeMetaBox::UNIT_OPTIONS`. Stored as keys; labels are used in tem
 | Temperature | `c` | °C |
 | | `f` | °F |
 | Count / Other | *(empty string)* | (none) |
+| | `dash` | dash |
+| | `dashes` | dashes |
 | | `pinch` | pinch |
 | | `handful` | handful |
 | | `bunch` | bunch |
@@ -174,6 +176,20 @@ Defined as `RecipeMetaBox::UNIT_OPTIONS`. Stored as keys; labels are used in tem
 | Show admin column | `true` |
 
 Category slugs become the first URL segment after `/recipes/` in single recipe permalinks. A recipe without a category falls back to the slug `uncategorised`.
+
+---
+
+## Taxonomy: `dish_recipe_tag`
+
+| Property | Value |
+|---|---|
+| Hierarchical | `false` (like tags) |
+| Rewrite slug | `recipes/tags` |
+| Archive URL | `/recipes/tags/{term-slug}/` |
+| Show in REST | `false` |
+| Show admin column | `true` |
+
+Tags are rendered on recipe cards and single recipe pages and provide browsable tag archive links.
 
 ---
 

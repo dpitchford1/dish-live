@@ -170,7 +170,7 @@
     padding-left: 1.25rem;
 }
 
-.loading {
+.loading--load {
     text-align: center;
     padding: 1.25rem;
     font-style: italic;

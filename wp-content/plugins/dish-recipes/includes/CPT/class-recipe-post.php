@@ -1,10 +1,11 @@
 <?php
 /**
- * Registers the dish_recipe Custom Post Type and dish_recipe_category taxonomy.
+ * Registers the dish_recipe Custom Post Type, category, and tag taxonomies.
  *
  * URL structure:
  *   /recipes/                              CPT archive
- *   /recipes/mains/                        Taxonomy term archive
+ *   /recipes/mains/                        Category archive
+ *   /recipes/tags/quick/                   Tag archive
  *   /recipes/mains/lemongrass-chicken/     Single recipe
  *
  * The taxonomy rewrite slug matches the CPT slug ('recipes') so that term
@@ -57,6 +58,19 @@ final class RecipePost {
 			'top'
 		);
 
+		// Tag archives share the category permalink base, so explicit top-level
+		// rules must run before the category catch-all rewrite.
+		add_rewrite_rule(
+			'^recipes/tags/([^/]+)/?$',
+			'index.php?dish_recipe_tag=$matches[1]',
+			'top'
+		);
+		add_rewrite_rule(
+			'^recipes/tags/([^/]+)/page/([0-9]+)/?$',
+			'index.php?dish_recipe_tag=$matches[1]&paged=$matches[2]',
+			'top'
+		);
+
 		// Paginated taxonomy term archive: /recipes/mains/page/2/
 		add_rewrite_rule(
 			'^recipes/([^/]+)/page/([0-9]+)/?$',
@@ -65,10 +79,10 @@ final class RecipePost {
 		);
 
 		// Single recipe: /recipes/{category}/{post-slug}/
-		// Must be 'top' priority — the taxonomy catch-all recipes/(.+?)/?$ would
-		// otherwise match and resolve to a term archive instead of the single post.
+		// Reserve /recipes/tags/ for the tag taxonomy. Without the lookahead,
+		// this rule would interpret a tag URL as a category and recipe slug.
 		add_rewrite_rule(
-			'^recipes/([^/]+)/([^/]+)/?$',
+			'^recipes/(?!tags/)([^/]+)/([^/]+)/?$',
 			'index.php?dish_recipe_category=$matches[1]&dish_recipe=$matches[2]',
 			'top'
 		);
@@ -106,6 +120,32 @@ final class RecipePost {
 				'slug'         => 'recipes',
 				'with_front'   => false,
 				'hierarchical' => true,
+			],
+		] );
+
+		$tag_labels = [
+			'name'          => __( 'Recipe Tags',             'dish-recipes' ),
+			'singular_name' => __( 'Recipe Tag',              'dish-recipes' ),
+			'search_items'  => __( 'Search Recipe Tags',      'dish-recipes' ),
+			'all_items'     => __( 'All Recipe Tags',         'dish-recipes' ),
+			'edit_item'     => __( 'Edit Recipe Tag',         'dish-recipes' ),
+			'update_item'   => __( 'Update Recipe Tag',       'dish-recipes' ),
+			'add_new_item'  => __( 'Add New Recipe Tag',      'dish-recipes' ),
+			'new_item_name' => __( 'New Recipe Tag Name',     'dish-recipes' ),
+			'not_found'     => __( 'No recipe tags found.',   'dish-recipes' ),
+			'menu_name'     => __( 'Tags',                    'dish-recipes' ),
+		];
+
+		register_taxonomy( 'dish_recipe_tag', 'dish_recipe', [
+			'labels'            => $tag_labels,
+			'hierarchical'      => false,
+			'show_ui'           => true,
+			'show_in_rest'      => false,
+			'show_admin_column' => true,
+			'query_var'         => true,
+			'rewrite'           => [
+				'slug'       => 'recipes/tags',
+				'with_front' => false,
 			],
 		] );
 	}
@@ -164,7 +204,7 @@ final class RecipePost {
 			'capability_type'    => 'post',
 			'query_var'          => true,
 			'delete_with_user'   => false,
-			'taxonomies'         => [ 'dish_recipe_category' ],
+			'taxonomies'         => [ 'dish_recipe_category', 'dish_recipe_tag' ],
 		] );
 	}
 

@@ -177,6 +177,27 @@ final class RemoveBloat {
 
         wp_deregister_style( 'dish-calendar' );
         wp_dequeue_style( 'dish-calendar' );
+
+        wp_deregister_style( 'dish-recipes' );
+        wp_dequeue_style( 'dish-recipes' );
+
+        wp_deregister_style( 'woocommerce-layout' );
+        wp_dequeue_style( 'woocommerce-layout' );
+        
+        wp_deregister_style( 'woocommerce-smallscreen' );
+        wp_dequeue_style( 'woocommerce-smallscreen' );
+
+        wp_deregister_style( 'woocommerce-general' );
+        wp_dequeue_style( 'woocommerce-general' );
+
+        wp_deregister_style( 'select2' );
+        wp_dequeue_style( 'select2' );
+
+        // wp_deregister_style( 'photoswipe' );
+        // wp_dequeue_style( 'photoswipe' );
+
+        // wp_deregister_style( 'photoswipe-default-skin' );
+        // wp_dequeue_style( 'photoswipe-default-skin' );
 	}
 
 	/**
@@ -243,6 +264,7 @@ final class RemoveBloat {
         wp_dequeue_style( 'cf7apps-honeypot-frontend' );
 		wp_deregister_style( 'cf7apps-honeypot-frontend' );
 	}
+    
 }
 
 RemoveBloat::init();

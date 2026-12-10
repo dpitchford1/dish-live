@@ -18,6 +18,7 @@
 <?php /* css files here when ready */ ?>
 <link rel="stylesheet" href="/assets/css/build/a-dish-global.min.css" media="print" onload="this.onload=null;this.removeAttribute('media');" fetchpriority="high">
 <link rel="stylesheet" href="/assets/css/build/a-dish-events.min.css" media="print" onload="this.onload=null;this.removeAttribute('media');" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/build/a-dish-shop.min.css" media="print" onload="this.onload=null;this.removeAttribute('media');" fetchpriority="high">
 
 <?php /* favicon */ ?>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -54,6 +55,7 @@ $account_url     = $profile_page_id ? get_permalink( $profile_page_id ) : admin_
 
 </head>
 <body <?php Basecamp_Frontend::body_class(); ?> id="page-body" data-off-screen="hidden">
+
 <a href="#global-header" id="exit-off-canvas" class="exit-offcanvas" aria-controls="global-header"><span class="hide-text">Hide Menu</span></a>
 <?php /* accessibility nav */ ?>
 <a class="quick-links" href="#main-content">Skip to Main Content</a>
@@ -63,6 +65,7 @@ $account_url     = $profile_page_id ? get_permalink( $profile_page_id ) : admin_
 
 <?php /* Header Start */ ?>
 <div class="region is--fixed global-header" data-nav-slide="slide" id="global-header">
+<?php the_toast(); ?>
 	<header class="brand-header fluid ov">
         <?php if ( is_front_page() || is_page_template( 'page-dish-home.php' ) ) : ?>
             <div class="brand brand-fs" id="logo"><span class="is--logo">Dish Cooking Studio</span></div>
@@ -116,6 +119,4 @@ $account_url     = $profile_page_id ? get_permalink( $profile_page_id ) : admin_
     </header>
 </div>
 <?php /* Header End */ ?>
-<?php the_toast(); ?>
 <hr class="hide-divider">
-

@@ -17,6 +17,19 @@ A booking record is created automatically when a customer begins the checkout pr
 
 If the customer closes the PayPal window without paying, or if their session expires, the booking remains **Pending** and is eventually treated as abandoned.
 
+## Creating a Private Event Booking in Admin
+
+For phone, email, and corporate enquiries, go to **Dish Events → Bookings** and click **Add booking**. This workflow bypasses the customer checkout and creates the calendar event and booking together.
+
+Enter the class template, event name, start and end time, customer/company, attendee quantity, fixed total, and optional attendee details. Save the form to create:
+
+- A published private `dish_class` that appears on the calendar as **Private Event**
+- A linked `dish_booking` using the existing booking statuses and reports
+
+New private events do not offer recurrence. Create a separate private event booking for each date.
+
+Cancelling or refunding the private-event booking removes its calendar item by changing the linked class to Cancelled. Resetting the booking to Pending republishes the event.
+
 ---
 
 ## Booking Statuses

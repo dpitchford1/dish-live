@@ -61,6 +61,12 @@ $template_id = $class ? (int) get_post_meta( $class_id, 'dish_template_id', true
 $template    = $template_id ? get_post( $template_id ) : null;
 $class_title = $template ? $template->post_title : ( $class ? $class->post_title : '' );
 
+// ── Related recipes ──────────────────────────────────────────────────────────
+$related_recipes = [];
+if ( $template_id && post_type_exists( 'dish_recipe' ) && class_exists( 'Dish\\Recipes\\Data\\RecipeRepository' ) ) {
+	$related_recipes = \Dish\Recipes\Data\RecipeRepository::get_by_template_id( $template_id );
+}
+
 $start_epoch = $class_id ? (int) get_post_meta( $class_id, 'dish_start_datetime', true ) : 0;
 $end_epoch   = $class_id ? (int) get_post_meta( $class_id, 'dish_end_datetime',   true ) : 0;
 
@@ -119,14 +125,40 @@ if ( $start_epoch && $class_title ) {
 get_header();
 ?>
 
+<?php /* ── Hero ─────────────────────────────────────────── */ ?>
+<section class="global--hero">
+    <?php if ( has_post_thumbnail() ) : ?>
+        <?php Basecamp_Frontend::picture( get_post_thumbnail_id(), [
+        'landscape_size' => 'basecamp-img-xl',
+        'loading'        => 'eager',
+        'fetchpriority'  => 'high',
+        'img_class'      => 'hero--img size-basecamp-img-xl',
+    ] ); ?>
+    <?php endif; ?>
+    <div class="hero--wrapper">
+        <div class="hero--text-block">
+            <div class="hero--cta">
+                <div class="hero--content">
+                    <h1 class="hero--heading"><?php the_title(); ?></h1>
+                <?php if ( has_excerpt() ) : ?>
+                    <p class="hero--excerpt"><?php // the_excerpt(); ?></p>
+                <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="content--region has--aside fluid-content">
+
 <main id="main-content" class="main--content inner--content">
 	<div class="dish-container dish-confirmation">
 
-		<!-- ── Success header ──────────────────────────────────────────────── -->
-		<div class="dish-confirmation__hero">
+        <?php /* ── Success header ─────────────────────────────────────────── */ ?>
+		<div class="dish-confirmation--hero">
 			<div class="dish-confirmation__icon" aria-hidden="true">✓</div>
 			<h2 class="section-heading"><?php esc_html_e( "You're booked!", 'dish-events' ); ?></h2>
-			<p class="dish-confirmation__subtitle">
+			<p>
 				<?php
 				printf(
 					/* translators: %s: customer first name */
@@ -137,15 +169,15 @@ get_header();
 			</p>
 		</div>
 
-		<!-- ── Booking card ────────────────────────────────────────────────── -->
-		<div class="dish-confirmation__card">
+        <?php /* ── Booking card ─────────────────────────────────────────── */ ?>
+		<div class="dish-confirmation--card">
 
-			<div class="dish-confirmation__ref">
-				<span class="dish-confirmation__ref-label"><?php esc_html_e( 'Booking reference', 'dish-events' ); ?></span>
-				<span class="dish-confirmation__ref-value">#<?php echo esc_html( $booking_id ); ?></span>
+			<div class="dish-confirmation--ref">
+				<span class="dish-confirmation--ref-label"><?php esc_html_e( 'Booking reference', 'dish-events' ); ?></span>
+				<span class="dish-confirmation--ref-value">#<?php echo esc_html( (string) $booking_id ); ?></span>
 			</div>
 
-			<h2 class="dish-confirmation__class-name"><?php echo esc_html( $class_title ); ?></h2>
+			<h3 class="card--title"><?php echo esc_html( $class_title ); ?></h3>
 
 			<ul class="icon-list--default">
 
@@ -185,36 +217,15 @@ get_header();
 			</ul>
 
 			<?php if ( $total_cents ) : ?>
-				<p class="dish-confirmation__payment-note"><?php esc_html_e( 'Payment is due at the studio on the day of your class.', 'dish-events' ); ?></p>
+				<p class="dish-confirmation--payment-note"><?php esc_html_e( 'Payment is due at the studio on the day of your class.', 'dish-events' ); ?></p>
 			<?php endif; ?>
 
-		</div><!-- .dish-confirmation__card -->
+		</div><!-- .dish-confirmation--card -->
 
-		<!-- ── Calendar links ──────────────────────────────────────────────── -->
-		<?php if ( $gcal_url ) : ?>
-			<div class="dish-confirmation__calendar">
-				<h3 class="dish-confirmation__calendar-title">
-					<?php esc_html_e( "Don't forget to add it to your calendar", 'dish-events' ); ?>
-				</h3>
-				<div class="dish-confirmation__calendar-actions">
-					<a
-						href="<?php echo esc_url( $gcal_url ); ?>"
-						class="dish-confirmation__cal-link button button--outline"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						<?php esc_html_e( '+ Add to Google Calendar', 'dish-events' ); ?>
-					</a>
-				</div>
-			</div>
-		<?php endif; ?>
-
-		<!-- ── What happens next ───────────────────────────────────────────── -->
-		<div class="dish-confirmation__next-steps">
-			<h3 class="dish-confirmation__next-title">
-				<?php esc_html_e( 'What happens next?', 'dish-events' ); ?>
-			</h3>
-			<ol class="dish-confirmation__steps">
+        <?php /* ── What happens next ─────────────────────────────────────────── */ ?>
+		<div class="class-details-panel">
+			<h3 class="card--title"><?php esc_html_e( 'What happens next?', 'dish-events' ); ?></h3>
+			<ol class="">
 				<li><?php esc_html_e( 'A confirmation email is on its way to you.', 'dish-events' ); ?></li>
 				<li><?php esc_html_e( 'Arrive 10 minutes before your class starts — aprons are provided.', 'dish-events' ); ?></li>
 				<li><?php esc_html_e( 'Bring your appetite! All food and equipment is included.', 'dish-events' ); ?></li>
@@ -230,14 +241,39 @@ get_header();
 			</ol>
 		</div>
 
-		<!-- ── CTA ─────────────────────────────────────────────────────────── -->
-		<div class="dish-confirmation__cta">
+        <?php /* ── Calendar links ─────────────────────────────────────────── */ ?>
+		<?php if ( $gcal_url ) : ?>
+			<div class="dish-confirmation--calendar">
+				<h3 class="card--title"><?php esc_html_e( "Don't forget to add it to your calendar!", 'dish-events' ); ?></h3>
+				<div class="dish-confirmation--calendar-actions">
+					<a href="<?php echo esc_url( $gcal_url ); ?>" class="button button--secondary" target="_blank" rel="noopener noreferrer"><?php esc_html_e( '+ Add to Google Calendar', 'dish-events' ); ?></a>
+				</div>
+			</div>
+		<?php endif; ?>
+
+        <?php /* ── Related recipes ───────────────────────────────── */ ?>
+		<?php if ( ! empty( $related_recipes ) && class_exists( 'Dish\\Recipes\\Frontend\\TemplateLoader' ) ) : ?>
+			<?php
+			$recipe_loader = new \Dish\Recipes\Frontend\TemplateLoader();
+			$recipe_loader->load_template( 'related-recipes.php', [
+				'recipes' => $related_recipes,
+				'loader'  => $recipe_loader,
+			] );
+			?>
+		<?php endif; ?>
+
+        <?php /* ── CTA ─────────────────────────────────────────── */ ?>
+		<div class="dish-confirmation--cta">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="button">
-				<?php esc_html_e( '← Back to home', 'dish-events' ); ?>
+				<?php esc_html_e( '← Back to the home page', 'dish-events' ); ?>
 			</a>
 		</div>
 
+
+
 	</div><!-- .dish-container -->
 </main>
+<?php get_sidebar(); ?>
 
+</div><!-- .content--region -->
 <?php get_footer(); ?>

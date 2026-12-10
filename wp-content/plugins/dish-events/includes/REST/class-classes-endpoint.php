@@ -56,6 +56,15 @@ final class ClassesEndpoint {
 
 	public function register_hooks( Loader $loader ): void {
 		$loader->add_action( 'rest_api_init', $this, 'register_routes' );
+		$loader->add_action( 'save_post_dish_class', $this, 'bump_cache_version' );
+	}
+
+	/**
+	 * Invalidate calendar feed responses when a class changes.
+	 */
+	public function bump_cache_version(): void {
+		$version = (int) wp_cache_get( 'dish_classes_feed_version', 'dish_events' );
+		wp_cache_set( 'dish_classes_feed_version', max( 1, $version + 1 ), 'dish_events' );
 	}
 
 	// -------------------------------------------------------------------------
@@ -130,8 +139,9 @@ final class ClassesEndpoint {
 		$format_id = (int) $request->get_param( 'format_id' );
 
 		// ── Cache ─────────────────────────────────────────────────────────────
-		$cache_key = 'dish_classes_feed_' . md5( $start_str . '_' . $end_str . '_' . $format_id );
-		$cached    = wp_cache_get( $cache_key, 'dish_events' );
+		$cache_version = (int) wp_cache_get( 'dish_classes_feed_version', 'dish_events' );
+		$cache_key     = 'dish_classes_feed_' . max( 1, $cache_version ) . '_' . md5( $start_str . '_' . $end_str . '_' . $format_id );
+		$cached        = wp_cache_get( $cache_key, 'dish_events' );
 
 		if ( false !== $cached ) {
 			return new WP_REST_Response( $cached, 200 );
@@ -220,15 +230,16 @@ final class ClassesEndpoint {
 
 			$color = $format ? $format['color'] : self::DEFAULT_COLOR;
 
-			// Output timestamps with site timezone offset so FullCalendar
-			// displays the correct local time regardless of browser timezone.
+			// FullCalendar needs wall-clock values for a local-business calendar.
+			// Supplying an ISO offset causes named calendar timezones without a
+			// timezone plugin to coerce the value and shift the displayed time.
 			$fmt_ts = static function ( int $ts ) use ( $site_tz ): ?string {
 				if ( $ts <= 0 ) {
 					return null;
 				}
 				return ( new \DateTimeImmutable( '@' . $ts ) )
 					->setTimezone( $site_tz )
-					->format( 'c' );
+					->format( 'Y-m-d\TH:i:s' );
 			};
 
 			// Use the template's public permalink + class_id so the template page

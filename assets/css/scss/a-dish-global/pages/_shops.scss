@@ -1,0 +1,247 @@
+
+ /* $ Shop Plugin 
+====================================================================== */
+
+/* ── General ─────────────────────────────────────────────────────────── */
+
+
+
+
+
+.full--card{ 
+    // .card--img{
+    //     display: block;
+    // }
+    .content--title{
+        margin-bottom: 1rem
+    }
+    .onsale{
+        background-color: var( --dish-text );
+        color: #fff;
+        padding: .2rem .5rem;
+        display: inline-block;
+        position: absolute;
+        top: .3rem;
+        right: .3rem;
+        font-size: 1.2rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+        text-transform: uppercase;
+    }
+    .product-card--actions{
+        display: flex;
+        justify-content: flex-end;
+        align-self: flex-end;
+        margin-top: auto;
+        // align-items: center;
+        gap: .5rem;
+    }
+}
+.card--body{
+    padding: .6rem;
+
+    .product-card--meta{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: .5rem;
+    }
+    .price{
+        //font-weight: bold;
+        font-size: 1.2rem;
+        color: var( --dish-muted );
+
+        del{
+            color: var( --dish-muted );
+            opacity: 0.5;
+        }
+        ins{
+            color: var( --dish-primary );
+        }
+    }
+    .stock--in-stock{
+        color: var( --dish-success );
+        //font-weight: bold;
+    }
+    .stock--low-stock{
+        color: var( --dish-warn );
+    }
+    .stock--out-of-stock{
+        color: var( --dish-danger );
+    }
+    
+}
+
+/* ==========================================================================
+   Notices and Messages and errors
+   ========================================================================== */
+.woocommerce-message,
+.woocommerce-error,
+.woocommerce-info {
+	padding: 1em 2em 1em 3.5em;
+	margin: 0 0 2em;
+	position: relative;
+	background-color: lighten(var( --dish-secondary ), 5%);
+	color: var( --dish-text );
+	border-top: 3px solid var( --dish-primary );
+	list-style: none outside;
+
+	width: auto;
+	word-wrap: break-word;
+
+	&::before {
+		//font-family: WooCommerce;
+		content: "\e028";
+		content: "\e028"/ ""; 
+		display: inline-block;
+		position: absolute;
+		top: 1em;
+		left: 1.5em;
+	}
+
+	.button {
+		float: right;
+	}
+
+	li {
+		list-style: none outside !important; // Required for default theme compatibility
+		padding-left: 0 !important; // Required for default theme compatibility
+		margin-left: 0 !important; // Required for default theme compatibility
+	}
+}
+
+
+/* ── Shop Gallery ─────────────────────────────────────────────────────────── */
+
+.dish-shop-gallery {
+	padding-top: 0;
+	padding-bottom: 3rem;
+}
+
+.dish-shop-swiper {
+	width: 100%;
+	overflow: hidden;
+}
+
+.dish-shop-swiper .swiper-slide {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.dish-shop-swiper__item {
+	margin: 0;
+	width: 100%;
+	line-height: 0;
+}
+
+.dish-shop-swiper__item a {
+	display: block;
+	width: 100%;
+}
+
+.dish-shop-swiper__item img {
+	width: 100%;
+	height: 60vh;
+	max-height: 640px;
+	object-fit: cover;
+	display: block;
+}
+
+/* Navigation — reset <button> defaults, let Swiper handle icon/sizing */
+.dish-shop-swiper .swiper-button-prev,
+.dish-shop-swiper .swiper-button-next {
+	appearance: none;
+	border: none;
+	background: rgba( 0, 0, 0, 0.4 );
+	color: #fff;
+	cursor: pointer;
+	padding: 0;
+	border-radius: 50%;
+	width: 44px;
+	height: 44px;
+}
+
+.dish-shop-swiper .swiper-button-prev:hover,
+.dish-shop-swiper .swiper-button-next:hover {
+	background: rgba( 0, 0, 0, 0.65 );
+}
+
+.dish-shop-swiper .swiper-button-prev::after,
+.dish-shop-swiper .swiper-button-next::after {
+	font-size: 1.1rem;
+}
+
+/* Pagination bullets */
+.dish-shop-swiper .swiper-pagination {
+	bottom: 14px;
+}
+
+.dish-shop-swiper .swiper-pagination-bullet {
+	background: #fff;
+	opacity: 0.55;
+}
+
+.dish-shop-swiper .swiper-pagination-bullet-active {
+	opacity: 1;
+}
+
+
+/* Min width 480px
+---------------------------------------------- */
+@mixin bp-480() { 
+
+}
+
+/* Min width 600px
+---------------------------------------------- */
+@mixin bp-600() { 
+    // min-width: 37.5em
+    
+}
+
+/* Min width 768px
+---------------------------------------------- */
+@mixin bp-768() { 
+    // min-width: 48em
+
+}
+
+/* Min width 920px
+---------------------------------------------- */
+@mixin bp-920() { 
+    // min-width: 57.5em
+
+}
+
+/* Min width 1024px
+---------------------------------------------- */
+@mixin bp-1024() { 
+
+}
+
+/* Min width 1280px
+---------------------------------------------- */
+@mixin bp-1280() { 
+    // min-width: 80em
+
+}
+
+/* Min width 1440px
+---------------------------------------------- */
+@mixin bp-1440() { 
+
+}
+
+/* Min width 1600px
+---------------------------------------------- */
+@mixin bp-1600() { 
+
+}
+
+/* Min width 2100px
+---------------------------------------------- */
+@mixin bp-2100() { 
+    // min-width: 131.25em
+
+}
+

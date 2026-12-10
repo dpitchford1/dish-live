@@ -91,7 +91,7 @@ final class Calendar {
 		wp_localize_script( 'dish-calendar', 'dishCalendar', [
 			'restUrl'        => rest_url( 'dish/v1/classes' ),
 			'locale'         => str_replace( '_', '-', (string) get_locale() ),
-			'timeZone'       => wp_timezone_string(),
+			'timeZone'       => 'local',
 			'waitlistUrl'    => dish_get_waitlist_url(),
 			'currencySymbol' => Settings::get( 'currency_symbol', '$' ),
 			'spotsThreshold' => (int) Settings::get( 'spots_left_threshold', 0 ),

@@ -38,12 +38,13 @@
 /* Links
 ---------------------------------------------- */
 :where(a) {
-    color: #ff7824;
+    color: var(--dish-primary);
 }
-.dish-calendar a, .subnav a{ color: inherit; }
+.dish-calendar a, .subnav--global a{ color: inherit; }
 :where(a:hover) {
     outline: none;
     text-decoration: none;
+    color: var(--dish-text);
 }
 :where(a:focus) {
     outline: none;
@@ -53,7 +54,7 @@
     outline: none;
 }
 :is(a.menu--selected){
-    color: #ff7824;
+    color: var(--dish-primary);
 }
 
 /** HEADING LINKS **/
@@ -69,7 +70,7 @@
 
 /* Call out colour - if needed */
 :where(.cc){ 
-	color: #ff7824;
+	color: var(--dish-primary);
 }
 :where(.cc:hover){ text-decoration: none; }
 :where(.cc:focus){ outline: none; text-decoration: underline; }

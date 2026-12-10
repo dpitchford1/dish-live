@@ -29,7 +29,9 @@ The dated, teachable session. Thin record — all rich content resolves via `dis
 | `dish_recurrence` | `JSON object` | Recurrence rule (see Recurrence section below) |
 | `dish_recurrence_parent_id` | `int` | Post ID of the parent recurring instance; remapped after a WordPress WXR import |
 | `dish_is_featured` | `bool` | Featured flag |
-| `dish_class_type` | `string` | `public` or `corporate` |
+| `dish_is_private` | `bool` | Hides public booking and changes the calendar label to Private Event |
+| `dish_class_type` | `string` | `public`, `private`, or `corporate` |
+| `dish_private_booking_id` | `int` | Linked admin-created private-event booking, when applicable |
 | `dish_min_attendees` | `int` | Minimum booking size (corporate) |
 | `dish_max_attendees` | `int` | Maximum booking size (corporate) |
 | `dish_show_qr` | `bool` | Per-instance QR code override |
@@ -97,7 +99,7 @@ Instructor profiles with public pages.
 
 ### `dish_booking` — Bookings
 
-One post per customer booking. Created programmatically — no "Add New" in admin.
+One post per customer booking. The native CPT "Add New" screen is disabled; public bookings are created by checkout and private event bookings can be added from **Dish Events → Bookings → Add booking**.
 
 | Property | Value |
 |---|---|
@@ -111,22 +113,20 @@ One post per customer booking. Created programmatically — no "Add New" in admi
 | Key | Type | Description |
 |---|---|---|
 | `dish_class_id` | `int` | FK → `dish_class` post ID |
-| `dish_class_date` | `int` | UTC timestamp of the booked session |
-| `dish_created_at` | `int` | UTC timestamp of booking creation |
-| `dish_attendee_count` | `int` | Number of seats booked |
-| `dish_total_cents` | `int` | Total charged in cents |
-| `dish_payment_method` | `string` | Gateway slug (e.g. `paypal`) |
-| `dish_payment_status` | `string` | `pending`, `completed`, `failed` |
-| `dish_transaction_id` | `string` | Gateway transaction reference |
-| `dish_transaction_log` | `JSON array` | Timestamped payment event log |
-| `dish_customer_name` | `string` | Customer name |
+| `dish_customer_name` | `string` | Customer or company name |
+| `dish_customer_contact` | `string` | Optional contact person for a company booking |
 | `dish_customer_email` | `string` | Customer email |
 | `dish_customer_phone` | `string` | Customer phone |
-| `dish_customer_user_id` | `int` | WP user ID — `0` for guest bookings |
-| `dish_checkout_fields_data` | `JSON` | Submitted custom checkout field values |
-| `dish_session_key` | `string` | Checkout session token (cleared after completion) |
-| `dish_session_expires` | `int` | UTC timestamp when the checkout timer expires |
-| `dish_notes` | `string` | Admin-only notes |
+| `dish_customer_user_id` | `int` | WP user ID — `0` for guests and admin-created bookings |
+| `dish_ticket_type_id` | `int` | FK → `dish_ticket_types.id` |
+| `dish_ticket_qty` | `int` | Number of attendees/seats booked |
+| `dish_ticket_total_cents` | `int` | Fixed booking total in cents |
+| `dish_transaction_id` | `string` | Gateway, invoice, or payment reference |
+| `dish_gateway` | `string` | Payment source such as `manual`, `invoice`, or `card` |
+| `dish_booking_source` | `string` | Booking origin: `checkout` or `private_event` |
+| `dish_attendees` | `JSON array` | Attendee records containing name, email, and phone |
+| `dish_checkout_fields` | `JSON array` | Submitted checkout field values |
+| `dish_booking_notes` | `JSON array` | Admin-only note history |
 
 ---
 

@@ -1,0 +1,12 @@
+@use 'toolbox' as *;
+
+// Global components
+@use "a-dish-shop/globals" as *;
+@use "a-dish-shop/cart" as *;
+@use "a-dish-shop/payments" as *;
+@use "a-dish-shop/checkout" as *;
+@use "a-dish-shop/select2" as *; 
+
+@use "a-dish-shop/responsive"; 
+
+@include responsive.all(); 

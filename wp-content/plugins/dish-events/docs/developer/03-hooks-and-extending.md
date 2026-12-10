@@ -38,6 +38,18 @@ add_action( 'dish_booking_created', function( int $booking_id, int $class_id, in
 
 ---
 
+### `dish_admin_booking_created`
+
+Fires after the admin private-event workflow creates both the `dish_class` calendar item and its linked `dish_booking`. It is intentionally separate from `dish_booking_created` so a backend booking does not automatically trigger customer checkout emails.
+
+```php
+add_action( 'dish_admin_booking_created', function( int $booking_id, int $class_id, int $qty, int $total_cents ) {
+    // Sync an admin-created private event to a CRM or accounting system.
+}, 10, 4 );
+```
+
+---
+
 ### `transition_post_status` (booking lifecycle)
 
 WordPress's native status transition hook is how booking state changes are detected. The plugin's `NotificationService` uses it to dispatch emails. Use the same pattern to react to booking status changes:

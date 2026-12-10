@@ -20,8 +20,8 @@ if ( empty( $recipes ) ) {
 	return;
 }
 ?>
-<section class="more-recipes">
-	<h2 class="more-recipes__heading"><?php esc_html_e( 'More Recipes', 'dish-recipes' ); ?></h2>
+<section class="more-recipes aside-section aside-recipes">
+	<h3 class="aside-heading"><?php esc_html_e( 'More Recipes', 'dish-recipes' ); ?></h3>
 	<div class="more-recipes__grid">
 		<?php foreach ( $recipes as $recipe ) :
 			$loader->load_template( 'card.php', [

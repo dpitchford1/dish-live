@@ -87,6 +87,8 @@ final class MetaDescription {
 			}
 
 			$description = wp_trim_words($description, 30, '...');
+			$description = (string) apply_filters( 'basecamp_meta_description', $description );
+			$description = wp_trim_words( $description, 30, '...' );
 
 			echo '<meta name="description" content="' . esc_attr($description) . '">' . PHP_EOL;
 			echo '<meta property="og:description" content="' . esc_attr($description) . '">' . PHP_EOL;
@@ -129,7 +131,8 @@ final class MetaDescription {
 			}
 		}
 
-		return wp_trim_words($description, $word_count, '...');
+		$description = wp_trim_words( $description, $word_count, '...' );
+		return wp_trim_words( (string) apply_filters( 'basecamp_meta_description', $description ), $word_count, '...' );
 	}
 }
 

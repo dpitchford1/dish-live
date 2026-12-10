@@ -4,7 +4,7 @@
 .toast{
     background-color: #191919;
     color: #fff;
-    font-size: .875rem;
+    font-size: .935rem;
     text-align: center;
     
     .toast-content{
@@ -27,7 +27,7 @@
     }
 }
 .toast:hover{
-    background-color: #ff7824;
+    background-color: var(--dish-primary);
 }
 
 /* Min width 480px

@@ -63,7 +63,7 @@ Ingredients are entered in a **sectioned list**. For simple recipes with no sect
 2. Fill in: **Qty** (amount), **Unit** (select from dropdown), **Ingredient** (name), **Note** (optional — e.g. "room temperature", "finely sliced")
 3. Repeat for each ingredient
 
-**Units available:** g, kg, oz, lb, ml, L, tsp, tbsp, cup, fl oz, cm, mm, inch, °C, °F — or **(none)** for whole items like eggs, vanilla beans, garlic cloves.
+**Units available:** g, kg, oz, lb, ml, L, tsp, tbsp, cup, fl oz, cm, mm, inch, °C, °F, dash, dashes — or **(none)** for whole items like eggs, vanilla beans, garlic cloves.
 
 **For recipes with distinct sections** (e.g. "For the pasta dough" and "For the sauce"):
 1. Click **+ Add Section**

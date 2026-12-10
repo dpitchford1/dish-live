@@ -64,6 +64,10 @@
 body .breadcrumb + .has--aside, body .breadcrumb + .event--region{
     padding-top: 3vh;
 }
+.spotlight-wrapper.recipe--content + .has--aside,
+.spotlight-wrapper + .event--region{
+    padding-top: 1vh;
+}
 
 /* Min width 480px
 ---------------------------------------------- */
@@ -99,7 +103,10 @@ body .breadcrumb + .has--aside, body .breadcrumb + .event--region{
 /* Min width 1024px
 ---------------------------------------------- */
 @mixin bp-1024() { 
-
+    .fluid-content{
+        padding-left: 3%;
+        padding-right: 3%;
+        }
 
     // Layout Target: 2 column layout with aside - main content and sidebar
     .has--aside {
@@ -108,22 +115,25 @@ body .breadcrumb + .has--aside, body .breadcrumb + .event--region{
         flex-wrap: nowrap;
         justify-content: space-between;
         align-items: flex-start;
-        gap: 2%;
+        //gap: 2%;
+        width: 89%;
 
         .main--content {
             order: 0;
             flex-grow: 0;
             flex-shrink: 1;
             align-self: auto;
-            flex-basis: 75%;
+            //flex-basis: 75%;
             padding-right: 5%;
+            width: 75%;
         }
         .aside{
             order: 0;
             flex-grow: 0;
             flex-shrink: 1;
             align-self: auto;
-            flex-basis: 23%;
+            //flex-basis: 23%;
+            width: 23%;
             // padding-top: 4vh;
         }
         .class-content{
@@ -137,6 +147,10 @@ body .breadcrumb + .has--aside, body .breadcrumb + .event--region{
 ---------------------------------------------- */
 @mixin bp-1280() { 
     // min-width: 80em
+
+    .has--aside {
+        width: auto;
+    }
 
 }
 

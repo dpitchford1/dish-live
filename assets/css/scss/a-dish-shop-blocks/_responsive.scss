@@ -1,0 +1,67 @@
+@use '../toolbox' as *;
+
+@use 'globals';
+@use 'cart';
+@use 'checkout';
+@use 'payments';
+
+
+@mixin all() {
+
+@include respond-to(480) {
+    @include globals.bp-480();
+    @include cart.bp-480();
+    @include payments.bp-480();
+    @include checkout.bp-480();
+}
+
+@include respond-to(600) {
+    @include globals.bp-600();
+    @include cart.bp-600();
+    @include payments.bp-600();
+    @include checkout.bp-600();
+}
+
+@include respond-to(768) {
+    @include globals.bp-768();
+    @include cart.bp-768();
+    @include payments.bp-768();
+    @include checkout.bp-768();
+}
+
+@include respond-to(1024) {
+    @include globals.bp-1024();
+    @include cart.bp-1024();
+    @include payments.bp-1024();
+    @include checkout.bp-1024();
+}
+
+@include respond-to(1280) {
+    @include globals.bp-1280();
+    @include cart.bp-1280();
+    @include payments.bp-1280();
+    @include checkout.bp-1280();
+}
+
+@include respond-to(1440) {
+    @include globals.bp-1440();
+    @include cart.bp-1440();
+    @include payments.bp-1440();
+    @include checkout.bp-1440();
+}
+
+@include respond-to(1600) {
+    @include globals.bp-1600();
+    @include cart.bp-1600();
+    @include payments.bp-1600();
+    @include checkout.bp-1600();
+}
+
+@include respond-to(2100) {
+    @include globals.bp-2100();
+    @include cart.bp-2100();
+    @include payments.bp-2100();
+    @include checkout.bp-2100();
+}
+
+}

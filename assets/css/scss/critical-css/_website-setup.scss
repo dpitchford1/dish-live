@@ -32,6 +32,13 @@
     src: url("/assets/fonts/brandon-grotesque/BrandonGrotesque-Regular.woff2") format("woff2");
     font-display: swap; 
 }
+@font-face {
+    font-family: WooCommerce;
+    src: url("/assets/fonts/WooCommerce.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
 
 /**
 * Call them and instantiate early.

@@ -34,26 +34,35 @@ $difficulty_label = [ 'easy' => 'Easy', 'medium' => 'Medium', 'advanced' => 'Adv
 
 $categories = get_the_terms( $recipe->ID, 'dish_recipe_category' );
 $cat_name   = ( is_array( $categories ) && ! empty( $categories ) ) ? $categories[0]->name : '';
+$tags       = get_the_terms( $recipe->ID, 'dish_recipe_tag' );
+$tags       = is_array( $tags ) ? $tags : [];
 ?>
 
 <article class="recipe-card">
-	<a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>" class="recipe-card__link" tabindex="-1" aria-hidden="true">
+    <?php if ( $cat_name ) : ?>
+        <span class="card--category"><?php echo esc_html( $cat_name ); ?></span>
+    <?php endif; ?>
+	<a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>" class="recipe-card--link" tabindex="-1" aria-hidden="true">
 		<?php if ( has_post_thumbnail( $recipe->ID ) ) : ?>
-			<div class="recipe-card__picture">
-				<?php echo get_the_post_thumbnail( $recipe->ID, 'medium', [ 'class' => 'recipe-card__img', 'alt' => esc_attr( $recipe->post_title ) ] ); ?>
+			<div class="recipe-card--picture">
+				<?php echo wp_get_attachment_image( get_post_thumbnail_id( $recipe->ID ), 'basecamp-img-sm', false, [ 'loading' => 'lazy', 'class' => 'card--img' ] ); ?>
 			</div>
 		<?php endif; ?>
 	</a>
 
-	<div class="recipe-card__body">
-		<?php if ( $cat_name ) : ?>
-			<span class="card--category"><?php echo esc_html( $cat_name ); ?></span>
-		<?php endif; ?>
-
-		<h3 class="card--title">
+	<div class="recipe-card--body">
+		<h3 class="recipe-card--title">
 			<a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>">
 				<?php echo esc_html( $recipe->post_title ); ?>
 			</a>
 		</h3>
+
+		<?php if ( ! empty( $tags ) ) : ?>
+			<ul class="recipe-tags recipe-card--tags is--flex-list" aria-label="<?php esc_attr_e( 'Recipe tags', 'dish-recipes' ); ?>">
+				<?php foreach ( $tags as $tag ) : ?>
+					<li><a href="<?php echo esc_url( get_term_link( $tag ) ); ?>" class="recipe--tag">#<?php echo esc_html( $tag->name ); ?></a></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
 	</div>
 </article>

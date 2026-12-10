@@ -12,7 +12,7 @@
     min-height: 60px;
     top: 0;
     display: flex;
-    z-index: 5;
+    z-index: 6;
     background-color: #f7f7f7;
     }
 
@@ -21,8 +21,15 @@
     box-shadow: 0px 1px 4px 0px rgba(0,0,0,0.75);
     overflow: visible;
     padding-top: .5rem;
-    z-index: 4;
+    z-index: 5;
     background-color: #f6f6f6;
+    }
+.global-header:has(.toast) {
+    //padding-top: 0;
+
+    .toast{
+        margin: -.5rem 0 .5rem;
+        }
     }
 
 .brand-header{
@@ -175,6 +182,7 @@
             height: 40px;
             width: 80px;
         }
+        .toast{display: none;}
 
     } // end sticky header adjustments
     .global-header.is--sticky{

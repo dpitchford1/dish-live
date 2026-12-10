@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Function to generate the HTML outline
     function generateOutline() {
         log('Generating outline...');
-        outlineResult.innerHTML = '<div class="loading">Analyzing page structure...</div>';
+        outlineResult.innerHTML = '<div class="loading--load">Analyzing page structure...</div>';
         
         // Wrap in setTimeout to ensure UI updates before heavy processing
         setTimeout(function() {

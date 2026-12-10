@@ -15,6 +15,7 @@
 @use 'pages/checkout';
 @use 'pages/chefs';
 @use 'pages/recipes';
+// @use 'pages/shop';
 
 @use 'components/carousels';
 @use 'plugins/swiper';
@@ -37,6 +38,8 @@
     @include checkout.bp-480();
     @include carousels.bp-480();
     @include swiper.bp-480();
+    @include recipes.bp-480();
+    // @include shop.bp-480();
 }
 
 @include respond-to(600) {
@@ -53,6 +56,8 @@
     @include checkout.bp-600();
     @include carousels.bp-600();
     @include swiper.bp-600();
+    @include recipes.bp-600();
+    // @include shop.bp-600();
 }
 
 @include respond-to(768) {
@@ -69,6 +74,8 @@
     @include checkout.bp-768();
     @include carousels.bp-768();
     @include swiper.bp-768();
+    @include recipes.bp-768();
+    // @include shop.bp-768();
 }
 
 @include respond-to(1024) {
@@ -85,6 +92,8 @@
     @include checkout.bp-1024();
     @include carousels.bp-1024();
     @include swiper.bp-1024();
+    @include recipes.bp-1024();
+    // @include shop.bp-1024();
 }
 
 @include respond-to(1280) {
@@ -101,6 +110,8 @@
     @include checkout.bp-1280();
     @include carousels.bp-1280();
     @include swiper.bp-1280();
+    @include recipes.bp-1280();
+    // @include shop.bp-1280();
 }
 
 @include respond-to(1440) {
@@ -117,6 +128,8 @@
     @include checkout.bp-1440();
     @include carousels.bp-1440();
     @include swiper.bp-1440();
+    @include recipes.bp-1440();
+    // @include shop.bp-1440();
 }
 
 @include respond-to(1600) {
@@ -133,6 +146,8 @@
     @include checkout.bp-1600();
     @include carousels.bp-1600();
     @include swiper.bp-1600();
+    @include recipes.bp-1600();
+    // @include shop.bp-1600();
 }
 
 @include respond-to(2100) {
@@ -149,6 +164,8 @@
     @include checkout.bp-2100();
     @include carousels.bp-2100();
     @include swiper.bp-2100();
+    @include recipes.bp-2100();
+    // @include shop.bp-2100();
 }
 
 }

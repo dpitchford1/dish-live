@@ -110,6 +110,9 @@ final class Plugin {
 		$schema = new \Dish\Recipes\SEO\RecipeSchema();
 		$this->loader->add_action( 'wp_head', $schema, 'output' );
 
+		$seo = new \Dish\Recipes\SEO\RecipeSeo();
+		$seo->register_hooks( $this->loader );
+
 		// -------------------------------------------------------------------------
 		// Frontend — Assets + Shortcodes
 		// -------------------------------------------------------------------------
@@ -163,12 +166,15 @@ final class Plugin {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Flush rewrite rules once after activation, when CPTs are already registered.
-	 * The flag is set by Activator::activate() and cleared here after flushing.
+	 * Flush rewrite rules once after activation or a rewrite-changing update.
+	 * The activation flag is set by Activator::activate().
 	 */
 	public function maybe_flush_rewrite_rules(): void {
-		if ( get_option( 'dish_recipes_flush_rewrite_rules' ) ) {
+		$stored_rewrite_version = (string) get_option( 'dish_recipes_rewrite_version', '' );
+
+		if ( get_option( 'dish_recipes_flush_rewrite_rules' ) || DISH_RECIPES_VERSION !== $stored_rewrite_version ) {
 			flush_rewrite_rules();
+			update_option( 'dish_recipes_rewrite_version', DISH_RECIPES_VERSION );
 			delete_option( 'dish_recipes_flush_rewrite_rules' );
 		}
 	}

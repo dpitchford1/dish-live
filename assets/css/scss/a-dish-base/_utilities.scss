@@ -185,6 +185,20 @@
     }
 }
 
+.inline--list {
+    display: inline-flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li{
+        margin-right: .7rem;
+        &:last-child{
+            margin-right: 0;
+        }
+    }
+}
+
 /* Min width 480px
 ---------------------------------------------- */
 @mixin bp-480() { 

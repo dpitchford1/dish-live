@@ -36,7 +36,7 @@ final class TemplateLoader {
 			return $this->locate( 'archive.php' ) ?: $template;
 		}
 
-		if ( is_tax( 'dish_recipe_category' ) ) {
+		if ( is_tax( [ 'dish_recipe_category', 'dish_recipe_tag' ] ) ) {
 			return $this->locate( 'archive.php' ) ?: $template;
 		}
 

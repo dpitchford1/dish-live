@@ -90,6 +90,7 @@ if ( ! $session ) {
 $template_id  = (int) get_post_meta( $class_id, 'dish_template_id', true );
 $template     = $template_id ? get_post( $template_id ) : null;
 $class_title  = $template ? $template->post_title : get_the_title( $class_id );
+$hero_image_id = get_post_thumbnail_id( $class_id ) ?: ( $template ? get_post_thumbnail_id( $template_id ) : 0 );
 
 $start_epoch  = (int) get_post_meta( $class_id, 'dish_start_datetime', true );
 $end_epoch    = (int) get_post_meta( $class_id, 'dish_end_datetime',   true );
@@ -175,13 +176,17 @@ if ( $session ) {
 		'classId'      => $class_id,
 		'ticketTypeId' => $ticket_type_id,
 		'priceCents'   => $price_cents,
-		'feeLines'     => array_map( function ( array $fl ): array {
+		'feeLines'     => array_values( array_filter( array_map( static function ( $fee_line ): ?array {
+			if ( ! is_array( $fee_line ) ) {
+				return null;
+			}
+
 			return [
-				'label'       => $fl['label'],
-				'amountCents' => (int) $fl['amount_cents'],
-				'perTicket'   => (bool) $fl['per_ticket'],
+				'label'       => (string) ( $fee_line['label'] ?? '' ),
+				'amountCents' => (int) ( $fee_line['amount_cents'] ?? 0 ),
+				'perTicket'   => (bool) ( $fee_line['per_ticket'] ?? false ),
 			];
-		}, $fee_lines ),
+		}, $fee_lines ) ) ),
 		'classUrl'     => $template_id ? ( get_permalink( $template_id ) ?: home_url( '/' ) ) : home_url( '/' ),
 		'currency'     => Settings::get( 'currency_symbol', '$' ),
 		'i18n'         => [
@@ -198,33 +203,61 @@ if ( $session ) {
 
 get_header();
 ?>
+<?php /* ── Hero ─────────────────────────────────────────── */ ?>
+<?php if ( $hero_image_id ) : ?>
+<section class="global--hero">
+    <?php Basecamp_Frontend::picture( $hero_image_id, [
+        'landscape_size' => 'basecamp-img-xl',
+        'loading'        => 'eager',
+        'fetchpriority'  => 'high',
+        'img_class'      => 'hero--img size-basecamp-img-xl',
+    ] ); ?>
+    <div class="hero--wrapper">
+        <div class="hero--text-block">
+            <div class="hero--cta text--centered">
+            <div class="hero--content">
+                <h1 class="hero--heading"><?php esc_html_e( 'Checkout', 'dish-events' ); ?></h1>
+            </div>
+            <?php /* ── Countdown timer ──────────────────────────────────────────── */ ?>
+    <div class="hero-buttons" id="dish-timer" aria-live="polite" aria-atomic="true">
+        <span class="button button--primary">
+        <span class="dish-checkout__timer-icon" aria-hidden="true">⏱</span>
+        <span class="dish-checkout__timer-label"><?php esc_html_e( 'Spot held for', 'dish-events' ); ?></span>
+        <span class="dish-checkout__timer-countdown" id="dish-timer-countdown">--:--</span></span>
+    </div>
+            </div>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
 <div class="content--region has--aside fluid-content">
+    
 <?php /* ── Main Content ─────────────────────────────────────────── */ ?>
 <main id="main-content" class="main--content inner--content">
-
+    <div class="content-region fluid-content">
+    <h2><?php esc_html_e( 'Class you are booking: ', 'dish-events' ); ?><?php echo esc_html( get_the_title( $class_id ) ); ?></h2>
+    <ul>
+        <li><?php esc_html_e( 'Class: ', 'dish-events' ); ?><?php echo esc_html( get_the_title( $class_id ) ); ?></li>
+        <li><?php esc_html_e( 'Date and time: ', 'dish-events' ); ?><time datetime="<?php echo esc_attr( DateHelper::format( $start_epoch, 'c' ) ); ?>"><?php echo esc_html( $date_label ); ?></time> from <?php echo esc_html( $time_label ); ?></li>
+    </ul>
+    <p><?php esc_html_e( 'Please fill out the form below to get cooking!', 'dish-events' ); ?></p>
+    </div>
     <?php if ( $error ) : ?>
         <div class="dish-checkout__error dish-notice dish-notice--error">
             <p><?php echo esc_html( $error ); ?></p>
-            <p><a href="<?php echo esc_url( wp_get_referer() ?: home_url( '/' ) ); ?>" class="button">
-                    <?php esc_html_e( '← Go back', 'dish-events' ); ?></a></p>
+            <p><a href="<?php echo esc_url( wp_get_referer() ?: home_url( '/' ) ); ?>" class="button"><?php esc_html_e( '← Go back', 'dish-events' ); ?></a></p>
         </div>
     <?php else : ?>
-
-    <?php /* ── Countdown timer ──────────────────────────────────────────── */ ?>
-    <div class="dish-checkout__timer" id="dish-timer" aria-live="polite" aria-atomic="true">
-        <span class="dish-checkout__timer-icon" aria-hidden="true">⏱</span>
-        <span class="dish-checkout__timer-label"><?php esc_html_e( 'Spot held for', 'dish-events' ); ?></span>
-        <span class="dish-checkout__timer-countdown" id="dish-timer-countdown">--:--</span>
-    </div>
 
     <?php /* ── Checkout form ────────────────────────────────────────── */ ?>
     <div class="checkout-form--wrapper">
         <form id="dish-checkout-form" class="checkout--form" method="post" novalidate>
 
             <?php wp_nonce_field( 'dish_checkout', 'nonce' ); ?>
-            <input type="hidden" name="session_key"    value="<?php echo esc_attr( $session_key ); ?>">
-            <input type="hidden" name="ticket_type_id" value="<?php echo esc_attr( $ticket_type_id ); ?>">
-            <input type="hidden" name="action"         value="dish_process_booking">
+            <input type="hidden" name="session_key" value="<?php echo esc_attr( $session_key ); ?>">
+            <input type="hidden" name="ticket_type_id" value="<?php echo esc_attr( (string) $ticket_type_id ); ?>">
+            <input type="hidden" name="action" value="dish_process_booking">
 
         <?php /* ── Number of tickets ──────────────────────── */ ?>
         <?php if ( $max_qty > 1 ) : ?>
@@ -236,8 +269,8 @@ get_header();
                     initiates a fresh hold with the correct quantity. */ ?>
                     <select id="dish-qty" name="qty" class="form--select">
                         <?php for ( $i = 1; $i <= $max_qty; $i++ ) : ?>
-                            <option value="<?php echo esc_attr( $i ); ?>" <?php selected( $qty, $i ); ?>>
-                                <?php echo esc_html( $i ); ?>
+                            <option value="<?php echo esc_attr( (string) $i ); ?>" <?php selected( $qty, $i ); ?>>
+                                <?php echo esc_html( (string) $i ); ?>
                             </option>
                         <?php endfor; ?>
                     </select>
@@ -399,7 +432,7 @@ get_header();
 
                 <?php if ( $per_attendee ) : ?>
                     <?php for ( $t = 0; $t < $qty; $t++ ) : ?>
-                        <fieldset class="checkout--fieldset dish-checkout__attendee-fieldset" data-ticket="<?php echo esc_attr( $t ); ?>">
+                        <fieldset class="checkout--fieldset dish-checkout__attendee-fieldset" data-ticket="<?php echo esc_attr( (string) $t ); ?>">
                             <legend class="checkout--legend">
                                 <?php
                                 if ( $qty > 1 ) {
@@ -484,7 +517,7 @@ get_header();
 </main>
 <?php /* ── Class summary (sidebar) ──────────────────────────────── */ ?>
 <aside class="checkout--summary"> 
-    <h2 class="card--title"><?php esc_html_e( 'Your booking', 'dish-events' ); ?></h2>
+    <h2 class="card--title"><?php esc_html_e( 'Your booking details', 'dish-events' ); ?></h2>
 
     <?php if ( $template && has_post_thumbnail( $template_id ) ) : ?>
         <div class="dish-checkout__summary-image">

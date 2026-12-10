@@ -67,6 +67,33 @@
 .recipe-card__category {
 }
 
+.recipe-tags,
+.recipe-single__tags,
+.recipe-tag-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+
+.recipe-tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recipe-card__tags {
+  margin-top: 0.75rem;
+}
+
+.recipe-tags__label {
+  font-weight: 600;
+}
+
+.recipe-tag {
+  font-size: 0.875rem;
+}
+
 .recipe-card__title {
 }
 

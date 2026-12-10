@@ -34,33 +34,42 @@ $difficulty_label = [ 'easy' => 'Easy', 'medium' => 'Medium', 'advanced' => 'Adv
 
 $categories = get_the_terms( $recipe->ID, 'dish_recipe_category' );
 $cat_name   = ( is_array( $categories ) && ! empty( $categories ) ) ? $categories[0]->name : '';
+$tags       = get_the_terms( $recipe->ID, 'dish_recipe_tag' );
+$tags       = is_array( $tags ) ? $tags : [];
 ?>
 
 <article class="recipe-card">
-	<a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>" class="recipe-card__link" tabindex="-1" aria-hidden="true">
+    <?php if ( $cat_name ) : ?>
+			<span class="card--category"><?php echo esc_html( $cat_name ); ?></span>
+		<?php endif; ?>
+	<a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>" class="recipe-card--link" tabindex="-1" aria-hidden="true">
 		<?php if ( has_post_thumbnail( $recipe->ID ) ) : ?>
-			<div class="recipe-card__picture">
-				<?php echo get_the_post_thumbnail( $recipe->ID, 'medium', [ 'class' => 'recipe-card__img', 'alt' => esc_attr( $recipe->post_title ) ] ); ?>
+			<div class="recipe-card--picture">
+				<?php echo get_the_post_thumbnail( $recipe->ID, 'medium', [ 'class' => 'recipe-card--img', 'alt' => esc_attr( $recipe->post_title ) ] ); ?>
 			</div>
 		<?php endif; ?>
 	</a>
 
-	<div class="recipe-card__body">
-		<?php if ( $cat_name ) : ?>
-			<span class="card--category"><?php echo esc_html( $cat_name ); ?></span>
-		<?php endif; ?>
-
-		<h3 class="card--title">
+	<div class="recipe-card--body">
+		<h3 class="recipe-card--title">
 			<a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>">
 				<?php echo esc_html( $recipe->post_title ); ?>
 			</a>
 		</h3>
 
 		<?php if ( $recipe->post_excerpt ) : ?>
-			<p class="recipe-card__excerpt"><?php echo esc_html( wp_trim_words( $recipe->post_excerpt, 20 ) ); ?></p>
+			<p class="recipe-card--excerpt"><?php echo esc_html( wp_trim_words( $recipe->post_excerpt, 20 ) ); ?></p>
 		<?php endif; ?>
 
-		<div class="recipe-card__meta">
+		<?php if ( ! empty( $tags ) ) : ?>
+			<ul class="recipe-tags recipe-card--tags is--flex-list" aria-label="<?php esc_attr_e( 'Recipe tags', 'dish-recipes' ); ?>">
+				<?php foreach ( $tags as $tag ) : ?>
+					<li><a href="<?php echo esc_url( get_term_link( $tag ) ); ?>" class="recipe-tag">#<?php echo esc_html( $tag->name ); ?></a></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
+
+		<?php /* <div class="recipe-card__meta">
 			<?php if ( $computed_total ) : ?>
 				<span class="recipe-card__time"><?php echo (int) $computed_total; ?> <?php esc_html_e( 'min', 'dish-recipes' ); ?></span>
 			<?php endif; ?>
@@ -69,6 +78,6 @@ $cat_name   = ( is_array( $categories ) && ! empty( $categories ) ) ? $categorie
 					<?php echo esc_html( $difficulty_label ); ?>
 				</span>
 			<?php endif; ?>
-		</div>
+		</div> */ ?>
 	</div>
 </article>

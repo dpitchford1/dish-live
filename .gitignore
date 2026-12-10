@@ -35,7 +35,8 @@
 /wp-content/themes/basecamp/library/
 /wp-content/themes/basecamp/inc/development/
 /wp-content/themes/basecamp/inc/woocommerce/
-/wp-content/themes/dish/woocommerce/
+/wp-content/themes/ipsum/
+
 
 #/wp-content/plugins/dish-events/
 #/wp-content/themes/dish/dish-events/
@@ -56,14 +57,14 @@ wp-config.php
 /wp-content/plugins/contact-form-7/
 /wp-content/plugins/contact-form-7-honeypot/
 /wp-content/plugins/dev-maintenance/
-/wp-content/plugins/google-sitemap-generator/
 /wp-content/plugins/layout-tester/
 /wp-content/plugins/media-library-plus/
-/wp-content/plugins/widget-google-reviews/
 /wp-content/plugins/wp-sweep/
 /wp-content/plugins/faqs/
-/wp-content/plugins/_dish-events/
-/wp-content/plugins/index-wp-mysql-for-speed/
+/wp-content/plugins/pymntpl-paypal-woocommerce/
+/wp-content/plugins/woo-stripe-payment/
+
+
 
 # Uploads
 /wp-content/uploads/

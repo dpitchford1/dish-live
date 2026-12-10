@@ -5,6 +5,7 @@
  * Used for:
  *   - is_post_type_archive('dish_recipe')   → /recipes/
  *   - is_tax('dish_recipe_category')        → /recipes/mains/ etc.
+ *   - is_tax('dish_recipe_tag')             → /recipes/tags/quick/ etc.
  *
  * Loaded by TemplateLoader. Theme override: {theme}/dish-recipes/archive.php
  *
@@ -53,7 +54,7 @@ if ( ! $is_shortcode ) {
         <div class="hero--text-block">
             <div class="hero--cta">
             <div class="hero--content">
-                <h1 class="hero--heading"><?php echo is_tax() ? esc_html( single_term_title( '', false ) ) : esc_html__( 'Recipes', 'dish-recipes' ); ?></h1>
+                <h1 class="hero--heading"><?php echo is_tax() ? esc_html( single_term_title( '', false ) ) : esc_html__( 'Dish Recipes', 'dish-recipes' ); ?></h1>
             </div>
             </div>
         </div>
@@ -70,15 +71,21 @@ if ( ! $is_shortcode ) {
         'orderby'    => 'name',
     ] );
     if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) :
-        $current_term = is_tax() ? get_queried_object() : null;
+        $current_term = is_tax( 'dish_recipe_category' ) ? get_queried_object() : null;
         ?>
 
-<nav class="subnav content--utility fluid-content" aria-label="<?php esc_attr_e( 'Filter recipes by category', 'dish-recipes' ); ?>">
-    <ul class="is--flex-list">
-        <li><span class="filter-label"><?php esc_html_e( 'Filter by category', 'dish-recipes' ); ?></span></li>
+<nav class="subnav--global fluid-content" aria-label="<?php esc_attr_e( 'Filter recipes by category', 'dish-recipes' ); ?>">
+    <input type="checkbox" id="dropdown" class="subnav--checkbox" />
+    <label for="dropdown" class="dropdown-btn">
+        <span>Filter By category:</span>
+        <span class="arrow"></span>
+    </label>
+    <span class="filter-label">Filter By category: </span>
+    <ul class="subnav--menu">
+        <!-- <li><span class="filter-label"><?php esc_html_e( 'Filter by category', 'dish-recipes' ); ?></span></li> -->
         <li>
             <a href="<?php echo esc_url( get_post_type_archive_link( 'dish_recipe' ) ); ?>"
-                class="recipe-filter-btn<?php echo ! $current_term ? ' menu--selected' : ''; ?>">
+                class="recipe-filter-btn<?php echo ! is_tax( [ 'dish_recipe_category', 'dish_recipe_tag' ] ) ? ' menu--selected' : ''; ?>">
                 <?php esc_html_e( 'All', 'dish-recipes' ); ?>
             </a>
         </li>
@@ -94,22 +101,44 @@ if ( ! $is_shortcode ) {
 </nav>
 
     <?php endif; ?>
+
+    <?php /*
+    $tags = get_terms( [
+        'taxonomy'   => 'dish_recipe_tag',
+        'hide_empty' => true,
+        'orderby'    => 'name',
+    ] );
+    if ( ! is_wp_error( $tags ) && ! empty( $tags ) ) :
+        $current_tag = is_tax( 'dish_recipe_tag' ) ? get_queried_object() : null;
+        ?>
+        <nav class="recipe-tag-nav content--utility fluid-content" aria-label="<?php esc_attr_e( 'Filter recipes by tag', 'dish-recipes' ); ?>">
+            <span class="filter-label"><?php esc_html_e( 'Browse by tag', 'dish-recipes' ); ?></span>
+            <ul class="recipe-tags is--flex-list">
+                <?php foreach ( $tags as $tag ) : ?>
+                    <li>
+                        <a href="<?php echo esc_url( get_term_link( $tag ) ); ?>" class="recipe-tag<?php echo ( $current_tag && $current_tag->term_id === $tag->term_id ) ? ' menu--selected' : ''; ?>">
+                            #<?php echo esc_html( $tag->name ); ?>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </nav>
+    <?php endif; */ ?>
 <?php endif; ?>
 
 <?php /* ── Main Content ─────────────────────────────────────────── */ ?>
 <main id="main-content" class="main--content fluid-content event--region">
 
-<div class="entry--content recipe-archive">
-    <header class="recipe-archive__header">
-        <?php if ( is_tax() ) : ?>
-            <h1 class="recipe-archive__title"><?php single_term_title(); ?></h1>
-        <?php else : ?>
-            <h1 class="recipe-archive__title"><?php esc_html_e( 'Recipes', 'dish-recipes' ); ?></h1>
-        <?php endif; ?>
-    </header>
+<div class="recipe-archive">
+    <?php if ( is_tax() ) : ?>
+        <h2 class="section-heading"><?php single_term_title(); ?></h2>
+    <?php else : ?>
+        <h2 class="section-heading"><?php esc_html_e( 'Dish Recipe Collection', 'dish-recipes' ); ?></h2>
+        <p><?php esc_html_e( 'Explore our collection of delicious dish recipes.', 'dish-recipes' ); ?></p>
+    <?php endif; ?>
 
 	<?php if ( ! empty( $recipes ) ) : ?>
-		<div class="recipe-archive__grid recipe-archive__grid--cols-<?php echo (int) $columns; ?>">
+		<div class="grid-general grid--4col">
 			<?php foreach ( $recipes as $recipe ) :
 				$loader->load_template( 'card.php', [
 					'recipe' => $recipe,

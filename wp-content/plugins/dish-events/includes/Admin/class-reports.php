@@ -105,7 +105,7 @@ final class Reports {
 		$fh = fopen( 'php://output', 'wb' );
 		if ( $fh ) {
 			foreach ( $rows as $row ) {
-				fputcsv( $fh, $row );
+				fputcsv( $fh, $row, ',', '"', '' );
 			}
 			fclose( $fh );
 		}
@@ -207,12 +207,12 @@ final class Reports {
 			<input type="hidden" name="tab" value="bookings">
 
 			<label style="font-weight:600;font-size:13px">
-				<?php esc_html_e( 'From', 'dish-events' ); ?><br>
+				<?php esc_html_e( 'Event date from', 'dish-events' ); ?><br>
 				<input type="date" name="date_from" value="<?php echo esc_attr( $date_from ); ?>" style="height:30px">
 			</label>
 
 			<label style="font-weight:600;font-size:13px">
-				<?php esc_html_e( 'To', 'dish-events' ); ?><br>
+				<?php esc_html_e( 'Event date to', 'dish-events' ); ?><br>
 				<input type="date" name="date_to" value="<?php echo esc_attr( $date_to ); ?>" style="height:30px">
 			</label>
 
@@ -388,11 +388,11 @@ final class Reports {
 			<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>">
 			<input type="hidden" name="tab" value="revenue">
 			<label style="font-weight:600;font-size:13px">
-				<?php esc_html_e( 'From', 'dish-events' ); ?><br>
+				<?php esc_html_e( 'Event date from', 'dish-events' ); ?><br>
 				<input type="date" name="date_from" value="<?php echo esc_attr( $date_from ); ?>" style="height:30px">
 			</label>
 			<label style="font-weight:600;font-size:13px">
-				<?php esc_html_e( 'To', 'dish-events' ); ?><br>
+				<?php esc_html_e( 'Event date to', 'dish-events' ); ?><br>
 				<input type="date" name="date_to" value="<?php echo esc_attr( $date_to ); ?>" style="height:30px">
 			</label>
 			<?php submit_button( __( 'Filter', 'dish-events' ), 'secondary', '', false, [ 'style' => 'margin-top:20px' ] ); ?>

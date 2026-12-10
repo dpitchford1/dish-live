@@ -10,13 +10,14 @@
  *  3. "Internal Notes"   — textarea to log an admin note; all notes are stored
  *                          as a JSON array in the `dish_booking_notes` meta key.
  *
- * Bookings are created programmatically by BookingManager (Phase 9) and are
- * never created via the WP Add New screen. This class only deals with reading
+ * Bookings are created by checkout or the private-event admin workflow and
+ * never use the native WP Add New screen. This class only deals with reading
  * and displaying that stored data, plus the lightweight notes-save path.
  *
  * Meta key convention (all written by BookingManager in Phase 9):
  *   dish_class_id           int     — linked dish_class post ID
- *   dish_customer_name      string  — full customer name
+ *   dish_customer_name      string  — customer or company name
+ *   dish_customer_contact   string  — optional contact person
  *   dish_customer_email     string  — customer e-mail address
  *   dish_customer_phone     string  — customer phone number
  *   dish_customer_user_id   int     — WP user ID, 0 if guest checkout
@@ -26,7 +27,8 @@
  *   dish_attendees          json    — array of {name,email,…} objects
  *   dish_checkout_fields    json    — array of {label,value} pairs
  *   dish_transaction_id     string  — payment-gateway transaction reference
- *   dish_gateway            string  — gateway slug e.g. "stripe"
+ *   dish_gateway            string  — gateway slug e.g. "manual"
+ *   dish_booking_source     string  — checkout or private_event
  *   dish_booking_notes      json    — array of {note,author,date} admin notes
  *
  * @package Dish\Events\Admin
@@ -37,6 +39,7 @@ declare( strict_types=1 );
 namespace Dish\Events\Admin;
 
 use WP_Post;
+use Dish\Events\Data\BookingRepository;
 use Dish\Events\Helpers\MoneyHelper;
 
 /**
@@ -88,6 +91,7 @@ final class BookingMetaBox {
 	public function render_details( WP_Post $post ): void {
 		$class_id    = (int)    get_post_meta( $post->ID, 'dish_class_id',           true );
 		$cust_name   = (string) get_post_meta( $post->ID, 'dish_customer_name',      true );
+		$contact     = (string) get_post_meta( $post->ID, 'dish_customer_contact',   true );
 		$cust_email  = (string) get_post_meta( $post->ID, 'dish_customer_email',     true );
 		$cust_phone  = (string) get_post_meta( $post->ID, 'dish_customer_phone',     true );
 		$user_id     = (int)    get_post_meta( $post->ID, 'dish_customer_user_id',   true );
@@ -96,6 +100,7 @@ final class BookingMetaBox {
 		$total_cents = (int)    get_post_meta( $post->ID, 'dish_ticket_total_cents', true );
 		$txn_id      = (string) get_post_meta( $post->ID, 'dish_transaction_id',     true );
 		$gateway     = (string) get_post_meta( $post->ID, 'dish_gateway',            true );
+		$source      = (string) get_post_meta( $post->ID, 'dish_booking_source',     true );
 
 		$raw_attendees = get_post_meta( $post->ID, 'dish_attendees',      true ) ?: '[]';
 		$attendees     = (array) json_decode( (string) $raw_attendees, true );
@@ -127,8 +132,8 @@ final class BookingMetaBox {
 			}
 		}
 
-		// Total formatted.
-		$total_fmt = $total_cents ? MoneyHelper::cents_to_display( $total_cents ) : '—';
+		// Total formatted. Zero is valid for complimentary/private events.
+		$total_fmt = MoneyHelper::cents_to_display( $total_cents );
 		?>
 		<div class="dish-booking-details">
 
@@ -162,6 +167,12 @@ final class BookingMetaBox {
 							?>
 						</td>
 					</tr>
+					<?php if ( $contact ) : ?>
+					<tr>
+						<th><?php esc_html_e( 'Contact', 'dish-events' ); ?></th>
+						<td><?php echo esc_html( $contact ); ?></td>
+					</tr>
+					<?php endif; ?>
 					<?php if ( $cust_email ) : ?>
 					<tr>
 						<th><?php esc_html_e( 'Email', 'dish-events' ); ?></th>
@@ -177,6 +188,10 @@ final class BookingMetaBox {
 					<tr>
 						<th><?php esc_html_e( 'Status', 'dish-events' ); ?></th>
 						<td><?php echo esc_html( $this->status_label( $post->post_status ) ); ?></td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Source', 'dish-events' ); ?></th>
+						<td><?php echo esc_html( 'private_event' === $source ? __( 'Private event admin booking', 'dish-events' ) : __( 'Online checkout', 'dish-events' ) ); ?></td>
 					</tr>
 					<tr>
 						<th><?php esc_html_e( 'Date Booked', 'dish-events' ); ?></th>
@@ -381,9 +396,9 @@ final class BookingMetaBox {
 		}
 
 		// --- Note save ---
-		$note_nonce = sanitize_text_field( wp_unslash( $_POST['dish_booking_note_nonce'] ?? '' ) );
+		$note_nonce = sanitize_text_field( $this->post_string( 'dish_booking_note_nonce' ) );
 		if ( wp_verify_nonce( $note_nonce, 'dish_booking_note_' . $post_id ) ) {
-			$new_note_text = sanitize_textarea_field( wp_unslash( $_POST['dish_booking_new_note'] ?? '' ) );
+			$new_note_text = sanitize_textarea_field( $this->post_string( 'dish_booking_new_note' ) );
 			if ( $new_note_text !== '' && ! empty( $_POST['dish_booking_save_note'] ) ) {
 				$raw   = get_post_meta( $post_id, 'dish_booking_notes', true ) ?: '[]';
 				$notes = (array) json_decode( (string) $raw, true );
@@ -398,11 +413,11 @@ final class BookingMetaBox {
 		}
 
 		// --- Status transition ---
-		$action_nonce = sanitize_text_field( wp_unslash( $_POST['dish_booking_action_nonce'] ?? '' ) );
+		$action_nonce = sanitize_text_field( $this->post_string( 'dish_booking_action_nonce' ) );
 		if ( ! wp_verify_nonce( $action_nonce, 'dish_booking_action_' . $post_id ) ) {
 			return;
 		}
-		$new_status = sanitize_key( wp_unslash( $_POST['dish_booking_new_status'] ?? '' ) );
+		$new_status = sanitize_key( $this->post_string( 'dish_booking_new_status' ) );
 		if ( $new_status === '' ) {
 			return;
 		}
@@ -412,9 +427,9 @@ final class BookingMetaBox {
 			return;
 		}
 
-		// Unhook to avoid recursion, update status, re-hook.
+		// Unhook to avoid recursion, update status through the canonical path, re-hook.
 		remove_action( 'save_post_dish_booking', [ $this, 'save' ], 10 );
-		wp_update_post( [ 'ID' => $post_id, 'post_status' => $new_status ] );
+		BookingRepository::update_status( $post_id, $new_status );
 		add_action( 'save_post_dish_booking', [ $this, 'save' ], 10, 2 );
 	}
 
@@ -423,10 +438,22 @@ final class BookingMetaBox {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * Return a scalar POST value without accepting array-shaped input.
+	 */
+	private function post_string( string $key ): string {
+		$value = $_POST[ $key ] ?? '';
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+
+		return (string) wp_unslash( (string) $value );
+	}
+
+	/**
 	 * Human-readable label for a booking post status.
 	 *
-	 * @param  string $status  Post status slug.
-	 * @return string          Translated label.
+	 * @param  string $status Post status slug.
+	 * @return string Translated label.
 	 */
 	private function status_label( string $status ): string {
 		$map = [

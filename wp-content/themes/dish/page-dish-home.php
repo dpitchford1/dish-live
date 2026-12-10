@@ -98,7 +98,7 @@ $_has_blocks = (bool) array_filter( $_blocks, fn( $b ) => $b['title'] !== '' || 
 // Slugs must match the page slugs set in WP Admin.
 $promo_pages = array_filter( [
 	get_page_by_path( 'gift-cards' ),
-	get_page_by_path( 'prepared-foods' ),
+	get_page_by_path( 'shop' ),
 ] );
 ?>
 <?php if ( ! empty( $promo_pages ) ) : ?>
@@ -153,9 +153,22 @@ $formats = get_posts( [
             <?php include Frontend::locate( 'formats/card.php' ); ?>
         <?php endforeach; ?>
     </div>
-    <p class="region"><a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>" class="button button--primary"><?php esc_html_e( 'View All Formats', 'dish-events' ); ?></a></p>
+    <p class="region text--right"><a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>" class="button button--primary"><?php esc_html_e( 'View All Formats', 'dish-events' ); ?></a></p>
 </section>
 <?php endif; ?>
+
+<?php /* ── Store featured products ───────────────────────────── */ ?>
+<section class="content-region fluid-content">
+    <div class="text--centered entry--blurb">
+        <h2 class="section-heading"><?php esc_html_e( 'Let Us Take Care of Tonight\'s Dinner!', 'dish-events' ); ?></h2>
+        <p class="">Online ordering now open for in store pick up, Monday to Friday 11am - 6pm! <a href="<?php echo esc_url( get_post_type_archive_link( 'product' ) ); ?>"><?php esc_html_e( 'Shop All  Dish &raquo;', 'dish-events' ); ?></a></p>
+        <!-- <p class="region"><a href="<?php echo esc_url( get_post_type_archive_link( 'product' ) ); ?>" class="button button--secondary"><?php esc_html_e( 'Shop All  Dish', 'dish-events' ); ?></a></p> -->
+    </div>
+    <div class="grid-general grid--5col">
+    <?php echo do_shortcode( '[featured_products per_page="5"]' ); ?>
+    </div>
+    
+</section>
 
 <?php /* ── 3.5. Class in the Spotlight ────────────────────────────────── */ ?>
 <?php dish_the_spotlight_class(); ?>
@@ -163,7 +176,7 @@ $formats = get_posts( [
 <?php /* ── 4. Meet the Chefs ────────────────────────────────────────────── */ ?>
 <?php $chefs = ChefRepository::query( [ 'exclude_team' => true ] ); ?>
 <?php if ( ! empty( $chefs ) ) : ?>
-<section class="content-region fluid-content">
+<!-- <section class="content-region fluid-content">
 
     <h2 class="section-heading"><?php esc_html_e( 'Meet the Chefs', 'dish-events' ); ?></h2>
 
@@ -175,7 +188,7 @@ $formats = get_posts( [
 
     <p class="region"><a href="<?php echo esc_url( get_post_type_archive_link( 'dish_chef' ) ); ?>" class="button"><?php esc_html_e( 'Meet The Whole Team', 'dish-events' ); ?></a></p>
 
-</section>
+</section> -->
 <?php endif; ?>
 
 <section class="content-region fluid-content">

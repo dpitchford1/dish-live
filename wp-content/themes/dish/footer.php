@@ -81,7 +81,7 @@
                 
                 <?php // echo do_shortcode('[mc4wp_form id=164]'); ?>
                 <?php // echo do_shortcode('[mc4wp_form id=583]'); ?>
-
+                <a class="js-BackToTop" href="#page-body" onclick="return false">Top of page</a>
             </div>
         </div>
         <p class="source-org copyright"><a href="/about-dish/cancellation-policy/">Cancellation Policy</a> &nbsp;&mdash;&nbsp; <a href="/privacy-policy/">Privacy Policy</a> &nbsp;&mdash;&nbsp; <a href="/terms-and-conditions/">Terms &amp; Conditions</a><br>&copy; <?php echo date('Y'); ?> <?php bloginfo( 'name' ); ?>. All Rights Reserved</p>      

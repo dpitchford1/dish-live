@@ -41,6 +41,34 @@
 		var locale  = config.locale  || 'en';
 		var i18n    = config.i18n    || {};
 
+		/**
+		 * Format an event date in the calendar's configured timezone.
+		 * Native Date formatting otherwise uses the visitor's browser timezone.
+		 *
+		 * @param {Date} date Date to format.
+		 * @param {object} options Intl.DateTimeFormat options.
+		 * @param {boolean} timeOnly Whether to format only the time.
+		 * @returns {string} Formatted date or time.
+		 */
+		function fmt_calendar_date( date, options, timeOnly ) {
+			if ( ! date ) { return ''; }
+
+			if ( config.timeZone && config.timeZone !== 'local' ) {
+				options.timeZone = config.timeZone;
+			}
+
+			try {
+				return timeOnly
+					? date.toLocaleTimeString( locale, options )
+					: date.toLocaleDateString( locale, options );
+			} catch ( error ) {
+				delete options.timeZone;
+				return timeOnly
+					? date.toLocaleTimeString( locale, options )
+					: date.toLocaleDateString( locale, options );
+			}
+		}
+
 		/** Currently active format filter (0 = all). */
 		var activeFormatId = 0;
 
@@ -65,13 +93,11 @@
 			}
 
 			function fmt_time( date ) {
-				if ( ! date ) { return ''; }
-				return date.toLocaleTimeString( locale, { hour: 'numeric', minute: '2-digit' } );
+				return fmt_calendar_date( date, { hour: 'numeric', minute: '2-digit' }, true );
 			}
 
 			function fmt_date( date ) {
-				if ( ! date ) { return ''; }
-				return date.toLocaleDateString( locale, { weekday: 'long', month: 'long', day: 'numeric' } );
+				return fmt_calendar_date( date, { weekday: 'long', month: 'long', day: 'numeric' }, false );
 			}
 
 			function hide() {
@@ -251,10 +277,11 @@
 
 		var calendar = new FullCalendar.Calendar( el, {
 
-			initialView : calView( isMobile ),
-			locale      : locale,
-			timeZone    : config.timeZone || 'local',
-			height      : 'auto',
+			initialView    : calView( isMobile ),
+			fixedWeekCount : false,
+			locale         : locale,
+			timeZone       : config.timeZone || 'local',
+			height         : 'auto',
 			slotMinTime : '14:00:00', // 2 pm — hide earlier slots in week view
 			slotMaxTime : '23:00:00', // 11 pm — hide later slots in week view
 			scrollTime  : '16:00:00', // scroll week view to 4 pm on open
@@ -330,17 +357,21 @@
 					if ( event.start && ! event.allDay ) {
 						var timeSpan = document.createElement( 'span' );
 						timeSpan.className   = 'dish-list-card__time';
-						timeSpan.textContent = event.start.toLocaleTimeString( locale, {
+						timeSpan.textContent = fmt_calendar_date( event.start, {
 							hour: 'numeric', minute: '2-digit', hour12: true,
-						} ).toLowerCase();
+						}, true ).toLowerCase();
 						meta.appendChild( timeSpan );
 					}
 					content.appendChild( meta );
 
-					// Title.
-					var listTitle = document.createElement( 'div' );
+					// Keep the link wrapper FullCalendar expects for URL-backed list events.
+					var listEventUrl = event.url;
+					var listTitle = document.createElement( listEventUrl ? 'a' : 'div' );
 					listTitle.className   = 'dish-list-card__title fc-event-title';
 					listTitle.textContent = event.title;
+					if ( listEventUrl ) {
+						listTitle.href = listEventUrl;
+					}
 					content.appendChild( listTitle );
 
 					card.appendChild( content );
@@ -368,11 +399,11 @@
 				if ( event.start && ! event.allDay ) {
 					var time = document.createElement( 'span' );
 					time.className = 'dish-event__time';
-					time.textContent = event.start.toLocaleTimeString( locale, {
+					time.textContent = fmt_calendar_date( event.start, {
 						hour   : 'numeric',
 						minute : '2-digit',
 						hour12 : true,
-					} ).toLowerCase();
+					}, true ).toLowerCase();
 					header.appendChild( time );
 				}
 

@@ -106,6 +106,10 @@ final class Admin {
 		$template_list = new ClassTemplateListAdmin();
 		$this->loader->add_action( 'admin_menu', $template_list, 'add_pages' );
 
+		// Admin booking creation — private calendar event + linked booking.
+		$booking_create = new BookingCreate();
+		$booking_create->register_hooks( $this->loader );
+
 		// Booking meta boxes — details, actions, notes.
 		$booking_metabox = new BookingMetaBox();
 		$this->loader->add_action( 'add_meta_boxes',           $booking_metabox, 'register' );
@@ -164,6 +168,7 @@ final class Admin {
 			'dish-ticket-types',                       // Ticketing
 			'edit.php?post_type=dish_chef',            // Chefs
 			'edit.php?post_type=dish_booking',         // Bookings
+			BookingCreate::PAGE_SLUG,                  // Add Booking
 			'dish-events-reports',                     // Reporting
 			'dish-events-docs',                        // Documentation
 			'dish-events-settings',                    // Settings

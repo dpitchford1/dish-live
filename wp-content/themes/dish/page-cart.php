@@ -1,0 +1,44 @@
+<?php
+/*
+ Template Name: Cart Template
+ 
+ * This is a 2 column page with a sidebar. 
+ * 
+ * 
+ * For more info: http://codex.wordpress.org/Page_Templates
+ * 
+ * Visual interactive WordPress template hierarchy: https://wphierarchy.com
+*/
+?>
+
+<?php get_header(); ?>
+
+<?php if ( have_posts() ) : the_post(); ?>
+
+<?php /* ── Hero ─────────────────────────────────────────── */ ?>
+<section class="global--hero">
+    <?php if ( has_post_thumbnail() ) : ?>
+
+        <?php Basecamp_Frontend::picture( get_post_thumbnail_id(), [
+        'landscape_size' => 'basecamp-img-xl',
+        'loading'        => 'eager',
+        'fetchpriority'  => 'high',
+        'img_class'      => 'hero--img size-basecamp-img-xl',
+    ] ); ?>
+    <?php endif; ?>
+    <div class="hero--wrapper">
+        <div class="hero--text-block">
+            <div class="hero--cta">
+                <div class="hero--content">
+                    <h1 class="hero--heading"><?php the_title(); ?></h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="fluid-content has--aside woocommerce">
+    <?php echo do_shortcode( '[woocommerce_cart]' ); ?>
+    <?php endif; ?><?php /* ── end while have_posts */ ?>
+</div>
+<?php get_footer(); ?>

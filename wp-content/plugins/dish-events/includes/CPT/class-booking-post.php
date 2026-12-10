@@ -2,8 +2,8 @@
 /**
  * Registers the dish_booking Custom Post Type and booking-specific post statuses.
  *
- * Bookings are admin-only records — no public URL, no "Add New" button.
- * They are created programmatically by BookingManager::create() in Phase 9.
+ * Bookings are admin-only records — no public URL or native "Add New" screen.
+ * They are created by frontend checkout or the private-event admin workflow.
  *
  * Post statuses registered here:
  *   - dish_pending   : checkout started, payment not yet confirmed
