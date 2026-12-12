@@ -2,36 +2,37 @@
  /* $ Article Content - WP entry content 
 ====================================================================== */
 
+/* Layout styles for CMS content - Typography is located in _type.scss */
 .entry--content{
     line-height: 1.5;
 
     h2{
-        margin-bottom: 1.5rem;
+        //margin-bottom: 1.5rem;
         overflow: hidden;
         clear: both;
-        font-size: clamp(1.2rem, calc(1.5rem + 1vw), 2.4rem);
-        letter-spacing: -.12rem;
-        line-height: 1.3;
+        //font-size: clamp(1.2rem, calc(1.5rem + 1vw), 2.4rem);
+        //letter-spacing: -.12rem;
+        //line-height: 1.3;
     }
     h3{
-        margin-bottom: 1.1rem;
+        //margin-bottom: 1.1rem;
         overflow: hidden;
         clear: both;
-        font-size: clamp(1.2rem, calc(1.5rem + 1vw), 1.8rem);
-        letter-spacing: -.09rem;
-        line-height: 1.4;
+        //font-size: clamp(1.2rem, calc(1.5rem + 1vw), 1.8rem);
+        //letter-spacing: -.09rem;
+        //line-height: 1.4;
     }
     p + h3{
         margin-top: 1.2rem;
     }
 
     h4{
-        margin-bottom: .75rem;
+        //margin-bottom: .75rem;
         overflow: hidden;
         clear: both;
-        font-size: clamp(1.2rem, calc(1.5rem + 1vw), 1.4rem);
-        letter-spacing: -.1rem;
-        line-height: 1.3;
+        //font-size: clamp(1.2rem, calc(1.5rem + 1vw), 1.4rem);
+        //letter-spacing: -.1rem;
+        //line-height: 1.3;
     }
 }
 
@@ -40,8 +41,8 @@
     margin-bottom: 1.8rem;
     h2{
         margin-bottom: 1.3rem;
-        font-size: clamp(1.2rem, calc(1.5rem + 1vw), 2.2rem);
-        line-height: 1.3;
+        // font-size: clamp(1.2rem, calc(1.5rem + 1vw), 2.2rem);
+        // line-height: 1.3;
     }
     p{
         margin-bottom: .5rem;
@@ -80,14 +81,14 @@
     object-position: center;
 }
 
-
+/* Links within article content - not on the calendar page */
 body:not(.page--calendar) .entry-content{
     a{
         color: #ff7824;
     }
 }
 
-// Contact page specific styles
+// Contact page specific layout
 .contact--info{
     padding-left: 1rem;
 
@@ -169,11 +170,11 @@ body:not(.page--calendar) .entry-content{
     .grid--2col .entry--content{
         padding-right: 1rem;
     }
-    // Bump up font size for article content
-    .entry--content{
-        font-size: clamp(1rem, calc(0.875rem + 0.5vw), 1.125rem);
-        line-height: 1.6;
-        }
+    // // Bump up font size for article content
+    // .entry--content{
+    //     font-size: clamp(1rem, calc(0.875rem + 0.5vw), 1.125rem);
+    //     line-height: 1.6;
+    //     }
 }
 
 /* Min width 1440px

@@ -59,7 +59,7 @@ $private_formats = get_posts( array_merge( $_base_args, [
         <div class="hero--text-block">
             <div class="hero--cta">
             <div class="hero--content">
-                <h1 class="hero--heading"><?php echo $_formats_page ? esc_html( get_the_title( $_formats_page ) ) : esc_html__( 'Class Formats', 'dish-events' ); ?></h1>
+                <h1 class="hero-heading hero-heading--lg"><?php echo $_formats_page ? esc_html( get_the_title( $_formats_page ) ) : esc_html__( 'Class Formats', 'dish-events' ); ?></h1>
             </div>
            </div>
         </div>

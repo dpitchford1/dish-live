@@ -216,7 +216,7 @@ get_header();
         <div class="hero--text-block">
             <div class="hero--cta text--centered">
             <div class="hero--content">
-                <h1 class="hero--heading"><?php esc_html_e( 'Checkout', 'dish-events' ); ?></h1>
+                <h1 class="hero-heading hero-heading--lg"><?php esc_html_e( 'Checkout', 'dish-events' ); ?></h1>
             </div>
             <?php /* ── Countdown timer ──────────────────────────────────────────── */ ?>
     <div class="hero-buttons" id="dish-timer" aria-live="polite" aria-atomic="true">

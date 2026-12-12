@@ -59,7 +59,7 @@ while ( have_posts() ) :
         <div class="hero--text-block">
             <div class="hero--cta">
             <div class="hero--content">
-                <h1 class="hero--heading"><?php echo esc_html( sprintf( __( 'Class Format: %s', 'dish-events' ), get_the_title() ) ); ?></h1>
+                <h1 class="hero-heading hero-heading--lg"><?php echo esc_html( sprintf( __( 'Class Format: %s', 'dish-events' ), get_the_title() ) ); ?></h1>
             </div>
            </div>
         </div>
@@ -84,8 +84,7 @@ while ( have_posts() ) :
         <?php endif; ?>
         
         <div class="featured-sidebar--type">
-            <!-- <h3 class="card--title">Word on the street:</h3> -->
-            <h3 class="card--title"><?php echo esc_html( sprintf( __( 'Word on the street:', 'dish-events' ), get_the_title() ) ); ?></h3>
+            <h3 class="card-title card-title--md"><?php echo esc_html( sprintf( __( 'Word on the street:', 'dish-events' ), get_the_title() ) ); ?></h3>
             <?php $suppress_format_pill = true; ?>
             <?php foreach ( $featured_templates as $template ) : ?>
                 <?php include locate_template( 'dish-events/class-templates/card.php' ); ?>

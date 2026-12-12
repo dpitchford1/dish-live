@@ -92,7 +92,7 @@ while ( have_posts() ) :
         <div class="hero--text-block">
             <div class="hero--cta">
             <div class="hero--content">
-                <h1 class="hero--heading"><?php echo esc_html( sprintf( __( 'Dish Chef: %s', 'dish-events' ), get_the_title() ) ); ?></h1>
+                <h1 class="hero-heading hero-heading--lg"><?php echo esc_html( sprintf( __( 'Dish Chef: %s', 'dish-events' ), get_the_title() ) ); ?></h1>
             </div>
            </div>
         </div>

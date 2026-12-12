@@ -17,7 +17,7 @@
         <div class="hero--text-block">
             <div class="hero--cta">
                 <div class="hero--content">
-                    <h1 class="hero--heading"><?php the_title(); ?></h1>
+                    <h1 class="hero-heading hero-heading--lg"><?php the_title(); ?></h1>
                 </div>
                 <div class="hero-buttons">
                     <a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>" class="button button--primary"><?php esc_html_e( 'Class Formats', 'dish-events' ); ?></a>

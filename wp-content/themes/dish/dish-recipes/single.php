@@ -61,7 +61,7 @@ while ( have_posts() ) :
         <div class="hero--text-block">
             <div class="hero--cta">
             <div class="hero--content">
-                <span class="hero--heading is--block">Dish Recipes<?php //the_title(); ?></span>
+                <span class="hero-heading hero-heading--lg is--block">Dish Recipes<?php //the_title(); ?></span>
             </div>
             </div>
         </div>

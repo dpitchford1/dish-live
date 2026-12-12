@@ -55,7 +55,7 @@ if ( ! $is_shortcode ) {
         <div class="hero--text-block">
             <div class="hero--cta">
             <div class="hero--content">
-                <h1 class="hero--heading"><?php echo is_tax() ? esc_html( single_term_title( '', false ) ) : esc_html__( 'Dish Recipes', 'dish-recipes' ); ?></h1>
+                <h1 class="hero-heading hero-heading--lg"><?php echo is_tax() ? esc_html( single_term_title( '', false ) ) : esc_html__( 'Dish Recipes', 'dish-recipes' ); ?></h1>
             </div>
             </div>
         </div>

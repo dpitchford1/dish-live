@@ -139,7 +139,7 @@ get_header();
         <div class="hero--text-block">
             <div class="hero--cta">
                 <div class="hero--content">
-                    <h1 class="hero--heading"><?php the_title(); ?></h1>
+                    <h1 class="hero-heading hero-heading--lg"><?php the_title(); ?></h1>
                 <?php if ( has_excerpt() ) : ?>
                     <p class="hero--excerpt"><?php // the_excerpt(); ?></p>
                 <?php endif; ?>

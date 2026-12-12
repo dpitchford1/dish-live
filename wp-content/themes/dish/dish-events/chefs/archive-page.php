@@ -41,7 +41,7 @@ $team  = ChefRepository::query( [ 'team_only'    => true ] );
             <div class="hero--cta">
                 <div class="hero--content">
                     <?php if ( $chefs_page ) : ?>
-                        <h1 class="hero--heading"><?php echo esc_html( get_the_title( $chefs_page ) ); ?></h1>
+                        <h1 class="hero-heading hero-heading--lg"><?php echo esc_html( get_the_title( $chefs_page ) ); ?></h1>
                     <?php endif; ?>
                 </div>
             </div>

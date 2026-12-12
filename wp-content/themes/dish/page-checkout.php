@@ -30,7 +30,7 @@
         <div class="hero--text-block">
             <div class="hero--cta">
                 <div class="hero--content">
-                    <h1 class="hero--heading"><?php the_title(); ?></h1>
+                    <h1 class="hero-heading hero-heading--lg"><?php the_title(); ?></h1>
                 </div>
                 <div class="hero-buttons">
                     <a href="/cart/" class="button button--primary"><?php esc_html_e( '&larr; Back to Cart', 'dish-events' ); ?></a>
