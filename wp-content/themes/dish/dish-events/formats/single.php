@@ -84,7 +84,7 @@ while ( have_posts() ) :
         <?php endif; ?>
         
         <div class="featured-sidebar--type">
-            <h3 class="card-title card-title--md"><?php echo esc_html( sprintf( __( 'Word on the street:', 'dish-events' ), get_the_title() ) ); ?></h3>
+            <h3 class="card-title sizes-sm"><?php echo esc_html( sprintf( __( 'Word on the street:', 'dish-events' ), get_the_title() ) ); ?></h3>
             <?php $suppress_format_pill = true; ?>
             <?php foreach ( $featured_templates as $template ) : ?>
                 <?php include locate_template( 'dish-events/class-templates/card.php' ); ?>
@@ -132,7 +132,7 @@ while ( have_posts() ) :
 
         <?php if ( ! empty( $standard_templates ) ) : ?>
             <section class="dish-template-listings dish-template-listing--standards">
-                <h2 class="section-heading">
+                <h2 class="section-heading sizes-lg">
                     <?php echo esc_html( sprintf( __( 'Other %s Classes', 'dish-events' ), $format_title ) ); /* translators: %s: format name e.g. "Hands On" */?>
                 </h2>
                 <div class="grid-general grid--4col">

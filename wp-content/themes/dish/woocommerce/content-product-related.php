@@ -96,7 +96,7 @@ if ( 'outofstock' === $stock_status ) {
                 <?php echo esc_html( $stock_label ); ?>
             </span>
         </div>
-        <h3 class="content--title"><a href="<?php echo esc_url( $product_link ); ?>"><?php echo esc_html( $product->get_name() ); ?></a></h3>
+        <h3 class="card-title sizes-sm"><a href="<?php echo esc_url( $product_link ); ?>"><?php echo esc_html( $product->get_name() ); ?></a></h3>
         <?php if ( 'featured_products' !== wc_get_loop_prop( 'name' ) ) : ?>
             <p class="card--excerpt"><?php echo esc_html( $product->get_short_description() ); ?></p>
         <?php endif; ?>

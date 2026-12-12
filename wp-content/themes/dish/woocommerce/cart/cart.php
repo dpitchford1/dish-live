@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <main id="main-content" class="main--content inner--content">
     <section class="content-region">
-        <h2 class="section-heading"><?php esc_html_e( 'Review Your Order!', 'woocommerce' ); ?></h2>
+        <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Review Your Order!', 'woocommerce' ); ?></h2>
         <p><?php esc_html_e( 'Please review your order, you can choose your desired pick up time for your order during checkout. Bon appétit!', 'woocommerce' ); ?></p>
     </section>
     <?php do_action( 'woocommerce_before_cart' ); ?>

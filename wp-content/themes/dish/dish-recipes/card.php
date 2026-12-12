@@ -40,22 +40,18 @@ $tags       = is_array( $tags ) ? $tags : [];
 
 <article class="recipe-card">
     <?php if ( $cat_name ) : ?>
-			<span class="card--category"><?php echo esc_html( $cat_name ); ?></span>
-		<?php endif; ?>
+        <span class="card--category"><?php echo esc_html( $cat_name ); ?></span>
+    <?php endif; ?>
 	<a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>" class="recipe-card--link" tabindex="-1" aria-hidden="true">
 		<?php if ( has_post_thumbnail( $recipe->ID ) ) : ?>
-			<div class="recipe-card--picture">
-				<?php echo get_the_post_thumbnail( $recipe->ID, 'medium', [ 'class' => 'recipe-card--img', 'alt' => esc_attr( $recipe->post_title ) ] ); ?>
-			</div>
+			
+		<?php echo get_the_post_thumbnail( $recipe->ID, 'medium', [ 'class' => 'recipe-card--img', 'alt' => esc_attr( $recipe->post_title ) ] ); ?>
+			
 		<?php endif; ?>
 	</a>
 
 	<div class="recipe-card--body">
-		<h3 class="recipe-card--title">
-			<a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>">
-				<?php echo esc_html( $recipe->post_title ); ?>
-			</a>
-		</h3>
+		<h3 class="card-title sizes-sm"><a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>"><?php echo esc_html( $recipe->post_title ); ?></a></h3>
 
 		<?php if ( $recipe->post_excerpt ) : ?>
 			<p class="recipe-card--excerpt"><?php echo esc_html( wp_trim_words( $recipe->post_excerpt, 20 ) ); ?></p>

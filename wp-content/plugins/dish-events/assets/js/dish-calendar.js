@@ -119,7 +119,7 @@
 				}
 
 				// Title.
-				html += '<h3 class="card--title" id="dish-cal-modal-title">' + esc( event.title ) + '</h3>';
+				html += '<h3 class="card-title sizes-sm" id="dish-cal-modal-title">' + esc( event.title ) + '</h3>';
 
 				// Meta rows.
 				html += '<ul class="icon-list--default dish-modal__meta">';

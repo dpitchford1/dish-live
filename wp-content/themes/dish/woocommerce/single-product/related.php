@@ -39,7 +39,7 @@ $heading = apply_filters( 'woocommerce_product_related_products_heading', __( 'R
 
 if ( $heading ) :
 ?>
-<h2 class="section-heading"><?php echo esc_html( $heading ); ?></h2>
+<h2 class="section-heading sizes-lg"><?php echo esc_html( $heading ); ?></h2>
 <?php endif; ?>
 <div class="grid-general grid--4col">
 <?php woocommerce_product_loop_start(); ?>

@@ -152,7 +152,7 @@ else :
 		?>
 		<section class="content-wrapper" id="product-category-<?php echo esc_attr( $category->slug ); ?>">
 
-            <h2 class="section-heading"><?php echo esc_html( $category->name ); ?></h2>
+            <h2 class="section-heading sizes-lg"><?php echo esc_html( $category->name ); ?></h2>
             <?php if ( ! empty( $category->description ) ) : ?>
                 <?php echo wp_kses_post( wpautop( $category->description ) ); ?>
             <?php endif; ?>

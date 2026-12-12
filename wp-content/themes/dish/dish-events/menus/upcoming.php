@@ -58,7 +58,7 @@ $_friendly_labels = MenuMetaBox::FRIENDLY_FOR;
         <?php if ( $_date_label ) : ?>
             <p class="card--date txt--sm">Next class: <time datetime="<?php echo esc_attr( $_start ? DateHelper::format( $_start, 'c' ) : '' ); ?>"><?php echo esc_html( $_date_label ); ?></time></p>
         <?php endif; ?>
-        <h3 class="section-title"><a href="<?php echo esc_url( $_class_url ); ?>"><?php echo esc_html( $_template->post_title ); ?></a></h3>
+        <h3 class="section-title sizes-md"><a href="<?php echo esc_url( $_class_url ); ?>"><?php echo esc_html( $_template->post_title ); ?></a></h3>
 
 		<div class="card--meta">
 			<?php if ( ! empty( $entry['chefs'] ) ) : ?>
@@ -84,7 +84,7 @@ $_friendly_labels = MenuMetaBox::FRIENDLY_FOR;
 			$_items = array_filter( array_map( 'trim', explode( "\n", $entry['menu_items'] ) ) );
 		?>
 			<div class="menu--is">
-				<h3 class="has--icon ico--menu card-title card-title--md"><?php esc_html_e( 'Menu', 'dish-events' ); ?></h3>
+				<h3 class="has--icon ico--menu card-title sizes-sm"><?php esc_html_e( 'Menu', 'dish-events' ); ?></h3>
 				<ul class="menu--list">
 					<?php foreach ( $_items as $_item ) : ?>
 						<li><?php echo esc_html( $_item ); ?></li>

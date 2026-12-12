@@ -102,15 +102,15 @@ if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) :
     <div class="grid-general grid--2col">
 
     <div class="content--region feature-content">
-        <h1 class="section--title"><?php the_title(); ?></h1>
+        <h1 class="section-title sizes-lg"><?php the_title(); ?></h1>
         <?php /* ── The Content ─────────────────────────────────────────── */ ?>
         <?php $content = get_the_content(); if ( $content ) : ?>
             <?php the_content(); ?>
         <?php endif; ?>
 
         <div class="content--region recipe-meta--table">
-            <h2 class="section--title"><?php esc_html_e( 'Overview', 'dish-recipes' ); ?></h2>
-            <ul class="is--flex-list" aria-label="<?php esc_attr_e( 'Recipe Overview', 'dish-events' ); ?>">
+            <h2 class="section-title sizes-md"><?php esc_html_e( 'Overview', 'dish-recipes' ); ?></h2>
+            <ul class="is--flex-list" aria-label="<?php esc_attr_e( 'Recipe Overview', 'dish-recipes' ); ?>">
 
                 
             <!-- <li><span class="label"><?php esc_html_e( 'Format', 'dish-events' ); ?></span> <span class="dish-template-format" style="color: <?php echo esc_attr( $format_color ); ?>;"><?php echo esc_html( $format->post_title ); ?></span></li> -->
@@ -320,12 +320,12 @@ if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) :
             <?php /* ── Ingredients ─────────────────────────────────────────── */ ?>
             <?php if ( ! empty( $ingredients ) ) : ?>
                 <section class="recipe--details">
-                    <h2 class="section-heading"><?php esc_html_e( 'Recipe Ingredients', 'dish-recipes' ); ?></h2>
+                    <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Recipe Ingredients', 'dish-recipes' ); ?></h2>
                     <div class="grid-general grid--2col">
                     <?php foreach ( $ingredients as $section ) : ?>
                         <div class="recipe-ingredient-section">
                             <?php if ( ! empty( $section['heading'] ) ) : ?>
-                                <h3 class="card--title"><?php echo esc_html( $section['heading'] ); ?></h3>
+                                <h3 class="card-title sizes-sm"><?php echo esc_html( $section['heading'] ); ?></h3>
                             <?php endif; ?>
 
                             <?php if ( ! empty( $section['items'] ) ) : ?>
@@ -359,12 +359,12 @@ if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) :
             <?php /* ── Method ─────────────────────────────────────────── */ ?>
             <?php if ( ! empty( $method ) ) : ?>
                 <section class="recipe--details">
-                    <h2 class="section-heading"><?php esc_html_e( 'Method', 'dish-recipes' ); ?></h2>
+                    <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Method', 'dish-recipes' ); ?></h2>
 
                     <?php foreach ( $method as $section ) : ?>
                         <div class="content-wrapper">
                             <?php if ( ! empty( $section['heading'] ) ) : ?>
-                                <h3 class="card--title"><?php echo esc_html( $section['heading'] ); ?></h3>
+                                <h3 class="card-title sizes-sm"><?php echo esc_html( $section['heading'] ); ?></h3>
                             <?php endif; ?>
 
                             <?php if ( ! empty( $section['steps'] ) ) : ?>

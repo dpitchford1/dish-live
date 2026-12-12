@@ -199,7 +199,7 @@ function dish_the_menu( int $template_id ): void {
 	$friendly_labels = MenuMetaBox::FRIENDLY_FOR;
 	?>
 	<!-- <section class="dish-class-menus dish-containers" aria-label="<?php esc_attr_e( 'Class menu', 'dish-events' ); ?>"> -->
-		<h3 class="has--icon ico--menu card--title"><?php esc_html_e( 'The Menu', 'dish-events' ); ?></h3>
+		<h3 class="has--icon ico--menu card-title"><?php esc_html_e( 'The Menu', 'dish-events' ); ?></h3>
 
 		<?php if ( $menu_items ) :
 			$items = array_filter( array_map( 'trim', explode( "\n", $menu_items ) ) );
@@ -373,8 +373,12 @@ function dish_the_upcoming_classes( array $args = [] ): void {
 	?>
 	<section class="<?php echo esc_attr( $section_class ); ?>">
 		<?php if ( $args['heading'] ) : ?>
-			<<?php echo $tag; ?> class="section-heading"><?php echo esc_html( $args['heading'] ); ?></<?php echo $tag; ?>>
+            <span class="has--cta grid--2col"> 
+			<<?php echo $tag; ?> class="section-heading sizes-lg"><?php echo esc_html( $args['heading'] ); ?></<?php echo $tag; ?>>
+            <p class="cta--item">See Our <a href="/classes/calendar/"><?php esc_html_e( 'Full Class Schedule', 'dish-events' ); ?> &raquo;</a></p>
+            </span>
 		<?php endif; ?>
+        
 		<div class="<?php echo esc_attr( $args['grid_class'] ); ?>">
 			<?php foreach ( $classes as $class ) : ?>
 				<?php include Frontend::locate( 'classes/card.php' ); ?>

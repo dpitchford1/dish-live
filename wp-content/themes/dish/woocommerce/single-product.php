@@ -110,7 +110,7 @@ if ( ! empty( $product_categories ) ) :
 <?php endwhile; ?>
 
 <section class="content-region">
-    <h2 class="section-heading text--centered">Dish Recipes You May Like</h2>
+    <h2 class="section-heading sizes-lg text--centered">Dish Recipes You May Like</h2>
     <p class="text--centered txt--lg">While you're here, check out some of our delicious Dish recipes!</p>
     <div class="fluid-content spotlight-wrapper content-region">
     <?php echo do_shortcode( '[dish_recipes category="mains" limit="4" columns="4"]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

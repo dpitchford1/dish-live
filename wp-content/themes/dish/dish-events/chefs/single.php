@@ -173,7 +173,7 @@ while ( have_posts() ) :
     </article>
     <?php if ( ! empty( $upcoming ) ) : ?>
         <section class="content-wrapper">
-            <h3 class="section-heading">
+            <h3 class="section-heading sizes-lg">
                 <?php
                 printf(
                     /* translators: %s: chef's name */

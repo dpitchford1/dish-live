@@ -133,9 +133,9 @@ if ( ! $is_shortcode ) {
 
 <?php if ( ! $is_shortcode ) : ?>
     <?php if ( is_tax() ) : ?>
-        <h2 class="section-heading"><?php single_term_title(); ?></h2>
+        <h2 class="section-heading sizes-lg"><?php single_term_title(); ?></h2>
     <?php else : ?>
-        <h2 class="section-heading"><?php esc_html_e( 'Dish Recipe Collection', 'dish-recipes' ); ?></h2>
+        <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Dish Recipe Collection', 'dish-recipes' ); ?></h2>
         <p><?php esc_html_e( 'Explore our collection of delicious dish recipes.', 'dish-recipes' ); ?></p>
     <?php endif; ?>
 <?php endif; ?>

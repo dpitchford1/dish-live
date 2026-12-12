@@ -42,7 +42,7 @@ final class Admin {
 			add_filter( 'update_footer', '__return_empty_string', 11 );
 
 			// Editor and autosave
-			add_action( 'tiny_mce_before_init', [ $this, 'cleanup_mce' ] );
+			add_filter( 'tiny_mce_before_init', [ $this, 'cleanup_mce' ] );
 			add_action( 'wp_print_scripts', [ $this, 'disable_autosave' ] );
 			add_filter('use_block_editor_for_post_type', [ $this, 'disable_block_editor_everywhere' ], 10, 2);
 
@@ -165,13 +165,40 @@ final class Admin {
 		}
 
 		/**
-		 * Remove H1 from the TinyMCE block formats dropdown.
+		 * Customize TinyMCE block formats used by classic editors.
 		 *
 		 * @param array $args TinyMCE init args.
 		 * @return array
 		 */
 		public function cleanup_mce( array $args ): array {
-			$args['block_formats'] = 'Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4; Heading 5=h5; Heading 6=h6';
+			$args['formats'] = wp_json_encode( [
+				'dish_paragraph' => [
+					'block'      => 'p',
+					'attributes' => [ 'class' => '' ],
+				],
+				'dish_h2' => [
+					'block'      => 'h2',
+					'attributes' => [ 'class' => 'section-heading sizes-lg' ],
+				],
+				'dish_h3' => [
+					'block'      => 'h3',
+					'attributes' => [ 'class' => 'section-heading sizes-md' ],
+				],
+				'dish_h4' => [
+					'block'      => 'h4',
+					'attributes' => [ 'class' => 'section-heading sizes-sm' ],
+				],
+				'dish_h5' => [
+					'block'      => 'h5',
+					'attributes' => [ 'class' => '' ],
+				],
+				'dish_h6' => [
+					'block'      => 'h6',
+					'attributes' => [ 'class' => '' ],
+				],
+			] );
+			$args['block_formats'] = 'Paragraph=dish_paragraph;Heading 2=dish_h2;Heading 3=dish_h3;Heading 4=dish_h4;Heading 5=dish_h5;Heading 6=dish_h6';
+
 			return $args;
 		}
 

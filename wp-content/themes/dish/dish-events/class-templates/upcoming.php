@@ -71,9 +71,13 @@ if ( empty( $_all_classes ) ) {
 ?>
 <section class="content-region fluid-content">
 	<?php if ( count( $_own ) < $_limit && ! empty( $_backfill ) ) : ?>
-		<h2 class="section-heading"><?php esc_html_e( 'Upcoming Classes', 'dish-events' ); ?></h2>
+        <span class="has--cta grid--2col">
+		<h2 class="section-heading sizes-lg"><?php esc_html_e( 'Upcoming Classes', 'dish-events' ); ?></h2>
+        <p class="cta--item">See Our <a href="/classes/calendar/"><?php esc_html_e( 'Full Class Schedule', 'dish-events' ); ?> &raquo;</a></p>
+        </span>
 	<?php else : ?>
-		<h2 class="section-heading"><?php esc_html_e( 'Upcoming Classes', 'dish-events' ); ?></h2>
+		<h2 class="section-heading sizes-lg"><?php esc_html_e( 'Upcoming Classes', 'dish-events' ); ?></h2>
+        <p>Check out the <a href="/classes/calendar/"><?php esc_html_e( 'full class schedule', 'dish-events' ); ?></a></p>
 	<?php endif; ?>
 	<div class="grid-general grid--4col">
 		<?php foreach ( $_all_classes as $class ) :

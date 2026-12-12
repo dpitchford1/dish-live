@@ -181,7 +181,7 @@ CODE
             <?php if ( ! empty( $upcoming ) ) : ?>
             <div class="sg--component__demo">
                 <section class="dish-home-section dish-home-upcoming">
-                    <h2 class="dish-home-section__heading"><?php esc_html_e( 'Upcoming Classes', 'dish-events' ); ?></h2>
+                    <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Upcoming Classes', 'dish-events' ); ?></h2>
                     <div class="grid-general grid--3col">
                         <?php foreach ( $upcoming as $class ) : ?>
                             <?php include Frontend::locate( 'classes/card.php' ); ?>

@@ -157,7 +157,7 @@ get_header();
         <?php /* ── Success header ─────────────────────────────────────────── */ ?>
 		<div class="dish-confirmation--hero">
 			<div class="dish-confirmation__icon" aria-hidden="true">✓</div>
-			<h2 class="section-heading"><?php esc_html_e( "You're booked!", 'dish-events' ); ?></h2>
+			<h2 class="section-heading sizes-lg"><?php esc_html_e( "You're booked!", 'dish-events' ); ?></h2>
 			<p>
 				<?php
 				printf(
@@ -177,7 +177,7 @@ get_header();
 				<span class="dish-confirmation--ref-value">#<?php echo esc_html( (string) $booking_id ); ?></span>
 			</div>
 
-			<h3 class="card--title"><?php echo esc_html( $class_title ); ?></h3>
+			<h3 class="card-title sizes-sm"><?php echo esc_html( $class_title ); ?></h3>
 
 			<ul class="icon-list--default">
 
@@ -224,7 +224,7 @@ get_header();
 
         <?php /* ── What happens next ─────────────────────────────────────────── */ ?>
 		<div class="class-details-panel">
-			<h3 class="card--title"><?php esc_html_e( 'What happens next?', 'dish-events' ); ?></h3>
+			<h3 class="card-title sizes-sm"><?php esc_html_e( 'What happens next?', 'dish-events' ); ?></h3>
 			<ol class="">
 				<li><?php esc_html_e( 'A confirmation email is on its way to you.', 'dish-events' ); ?></li>
 				<li><?php esc_html_e( 'Arrive 10 minutes before your class starts — aprons are provided.', 'dish-events' ); ?></li>
@@ -244,7 +244,7 @@ get_header();
         <?php /* ── Calendar links ─────────────────────────────────────────── */ ?>
 		<?php if ( $gcal_url ) : ?>
 			<div class="dish-confirmation--calendar">
-				<h3 class="card--title"><?php esc_html_e( "Don't forget to add it to your calendar!", 'dish-events' ); ?></h3>
+				<h3 class="card-title sizes-sm"><?php esc_html_e( "Don't forget to add it to your calendar!", 'dish-events' ); ?></h3>
 				<div class="dish-confirmation--calendar-actions">
 					<a href="<?php echo esc_url( $gcal_url ); ?>" class="button button--secondary" target="_blank" rel="noopener noreferrer"><?php esc_html_e( '+ Add to Google Calendar', 'dish-events' ); ?></a>
 				</div>

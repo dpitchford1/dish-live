@@ -23,7 +23,7 @@ if ( empty( $recipes ) ) {
 ?>
 
 <section class="related-recipes">
-	<h2 class="section-heading text--centered"><?php esc_html_e( 'Dish Recipes You May Like', 'dish-recipes' ); ?></h2>
+	<h2 class="section-heading sizes-lg text--centered"><?php esc_html_e( 'Dish Recipes You May Like', 'dish-recipes' ); ?></h2>
 
 	<div class="grid-general grid--3col tight--grid">
 		<?php foreach ( $recipes as $recipe ) :

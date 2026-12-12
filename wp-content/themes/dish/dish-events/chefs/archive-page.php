@@ -78,7 +78,7 @@ $team  = ChefRepository::query( [ 'team_only'    => true ] );
 <?php if ( ! empty( $chefs ) ) : ?>
     <section class="">
         <?php if ( ! empty( $team ) ) : ?>
-            <h3 class="section-heading"><?php esc_html_e( 'The Chefs', 'dish-events' ); ?></h3>
+            <h3 class="section-heading sizes-lg"><?php esc_html_e( 'The Chefs', 'dish-events' ); ?></h3>
         <?php endif; ?>
         <div class="grid-general grid--4col">
             <?php foreach ( $chefs as $chef ) : ?>
@@ -90,7 +90,7 @@ $team  = ChefRepository::query( [ 'team_only'    => true ] );
 
 <?php if ( ! empty( $team ) ) : ?>
     <section class="">
-        <h3 class="section-heading"><?php esc_html_e( 'The Team', 'dish-events' ); ?></h3>
+        <h3 class="section-heading sizes-lg"><?php esc_html_e( 'The Team', 'dish-events' ); ?></h3>
         <div class="grid-general grid--4col">
             <?php foreach ( $team as $chef ) : ?>
                 <?php include \Dish\Events\Frontend\Frontend::locate( 'chefs/card.php' ); ?>

@@ -49,9 +49,9 @@ get_header();
     <?php /* ── Homepage Blurb */ ?>
     <section class="content-region fluid-content">
         <article class="entry--content text--centered entry--blurb"><?php the_content(); ?></article>
-        <?php if ( has_excerpt() ) : ?>
+        <!-- <?php if ( has_excerpt() ) : ?>
             <p class="excerpt"><?php the_excerpt(); ?></p>
-        <?php endif; ?>
+        <?php endif; ?> -->
     </section>
 <?php endif; ?><?php /* ── end while have_posts */ ?>
 
@@ -73,7 +73,7 @@ $_has_blocks = (bool) array_filter( $_blocks, fn( $b ) => $b['title'] !== '' || 
             <?php if ( $_block['title'] !== '' || $_block['text'] !== '' ) : ?>
             <div class="region">
                 <?php if ( $_block['title'] !== '' ) : ?>
-                    <h3 class="section-title"><?php echo esc_html( $_block['title'] ); ?></h3>
+                    <h3 class="section-title sizes-md"><?php echo esc_html( $_block['title'] ); ?></h3>
                 <?php endif; ?>
                 <?php if ( $_block['text'] !== '' ) : ?>
                     <p><?php echo wp_kses_post( $_block['text'] ); ?></p>
@@ -110,7 +110,7 @@ $promo_pages = array_filter( [
                 <?php echo wp_get_attachment_image( get_post_thumbnail_id( $promo_page->ID ), 'basecamp-img-sq-sm', false, [ 'loading' => 'lazy', 'class' => 'mini-card--image' ] ); ?> 
             <?php endif; ?>
             <div class="mini-card--content">
-                <h2 class="section-title"><a href="<?php echo esc_url( get_permalink( $promo_page->ID ) ); ?>"><?php echo esc_html( get_the_title( $promo_page->ID ) ); ?></a></h2>
+                <h2 class="section-title sizes-md"><a href="<?php echo esc_url( get_permalink( $promo_page->ID ) ); ?>"><?php echo esc_html( get_the_title( $promo_page->ID ) ); ?></a></h2>
             <?php $excerpt = get_the_excerpt( $promo_page ); ?>
             <?php if ( $excerpt ) : ?>
                 <p><?php echo esc_html( $excerpt ); ?></p>
@@ -147,20 +147,23 @@ $formats = get_posts( [
 ?>
 <?php if ( ! empty( $formats ) ) : ?>
 <section class="content-region fluid-content">
-    <h2 class="section-heading"><?php esc_html_e( 'Class Formats', 'dish-events' ); ?></h2>
+    <span class="has--cta grid--2col">
+    <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Class Formats', 'dish-events' ); ?></h2>
+    <p class="cta--item">View <a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>"><?php esc_html_e( 'All Formats', 'dish-events' ); ?> &raquo;</a></p>
+    </span> 
     <div class="grid-general grid--4col">
         <?php foreach ( $formats as $format ) : ?>
             <?php include Frontend::locate( 'formats/card.php' ); ?>
         <?php endforeach; ?>
     </div>
-    <p class="region text--right"><a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>" class="button button--primary"><?php esc_html_e( 'View All Formats', 'dish-events' ); ?></a></p>
+    <!-- <p class="region text--right"><a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>" class="button button--primary"><?php esc_html_e( 'View All Formats', 'dish-events' ); ?></a></p> -->
 </section>
 <?php endif; ?>
 
 <?php /* ── Store featured products ───────────────────────────── */ ?>
 <section class="content-region fluid-content">
     <div class="text--centered entry--blurb">
-        <h2 class="section-heading"><?php esc_html_e( 'Let Us Take Care of Tonight\'s Dinner!', 'dish-events' ); ?></h2>
+        <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Let Us Take Care of Tonight\'s Dinner!', 'dish-events' ); ?></h2>
         <p class="">Online ordering now open for in store pick up, Monday to Friday 11am - 6pm! <a href="<?php echo esc_url( get_post_type_archive_link( 'product' ) ); ?>"><?php esc_html_e( 'Shop All  Dish &raquo;', 'dish-events' ); ?></a></p>
         <!-- <p class="region"><a href="<?php echo esc_url( get_post_type_archive_link( 'product' ) ); ?>" class="button button--secondary"><?php esc_html_e( 'Shop All  Dish', 'dish-events' ); ?></a></p> -->
     </div>
@@ -178,7 +181,7 @@ $formats = get_posts( [
 <?php if ( ! empty( $chefs ) ) : ?>
 <!-- <section class="content-region fluid-content">
 
-    <h2 class="section-heading"><?php esc_html_e( 'Meet the Chefs', 'dish-events' ); ?></h2>
+    <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Meet the Chefs', 'dish-events' ); ?></h2>
 
     <div class="grid-general grid--4col">
         <?php foreach ( $chefs as $chef ) : ?>
@@ -192,7 +195,7 @@ $formats = get_posts( [
 <?php endif; ?>
 
 <section class="content-region fluid-content">
-    <h2 class="section-heading"><?php esc_html_e( 'Corporate & Private Event Types', 'dish-events' ); ?></h2>
+    <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Corporate & Private Event Types', 'dish-events' ); ?></h2>
     <?php echo do_shortcode( '[dish_class_types private_only="1" limit="8" columns="4"]' ); ?>
 </section>
 

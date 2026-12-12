@@ -338,7 +338,7 @@ if ( $display_class ) :
 ?>
 
 <div class="class--instance-panel aside-section">
-    <h4 class="card-title card-title--md"><?php echo $_is_past ? esc_html__( 'Previous Class', 'dish-events' ) : esc_html__( 'Next Class:', 'dish-events' ); ?></h4>
+    <h4 class="card-title sizes-sm"><?php echo $_is_past ? esc_html__( 'Previous Class', 'dish-events' ) : esc_html__( 'Next Class:', 'dish-events' ); ?></h4>
     <ul class="icon-list--default" aria-label="<?php esc_attr_e( 'Next class details', 'dish-events' ); ?>">
     <?php if ( $_date_label ) : ?>
         <li class="ico--date"><?php echo esc_html( $_date_label ); ?></li>

@@ -68,7 +68,7 @@
     padding: 0 .5rem .5rem;
     margin-bottom: .4rem;
 
-    .card--title{
+    .card-title{
         margin: 0;
         font-size: 1.25rem;
     }
@@ -118,11 +118,11 @@
         //     z-index: 1;
         //     display: block;
         // }
-        .card--title{
+        .card-title{
             position: relative;
             padding-left: 1.15rem;
         }
-        .card--title:before{
+        .card-title:before{
             background-color: var( --format-color, #c0392b );
             height: .4em;
             content: "";
@@ -517,7 +517,7 @@ span.dish-format-pill {
             height: auto;
         }
 
-        .card--title{
+        .card-title{
              margin: .9rem 0;
         }
     }

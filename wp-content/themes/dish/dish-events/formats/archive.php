@@ -97,7 +97,7 @@ $private_formats = get_posts( array_merge( $_base_args, [
 
 		<?php if ( ! empty( $private_formats ) ) : ?>
 			<section class="content-region spotlight-wrapper fluid-content formats--private">
-                <h2 class="section-heading text--centered"><?php esc_html_e( 'Corporate Events and Private Parties', 'dish-events' ); ?></h2>
+                <h2 class="section-heading sizes-lg text--centered"><?php esc_html_e( 'Corporate Events and Private Parties', 'dish-events' ); ?></h2>
         <?php foreach ( $private_formats as $format ) : ?>
             <?php include Frontend::locate( 'formats/card-private.php' ); ?>
         <?php endforeach; ?>

@@ -31,72 +31,69 @@
 //     font-size: clamp(1.75rem, calc(1.5rem + 1vw), 3rem);
 // }
 
-
-
 /* Page heading sizes -- large, medium, small -- NEW */
 .page-heading--lg{
-    font-size: clamp(1.75rem, 2.0833vw + 1.25rem, 3rem);
+    font-size: clamp(1.75rem, 2.0833vw + 1.25rem, 3rem); /* 28px to 48px */
 }
 .page-heading--md{
-    font-size: clamp(1.5rem, 1.875vw + 1rem, 2.5rem);
+    font-size: clamp(1.5rem, 1.875vw + 1rem, 2.5rem); /* 24px to 40px */
 }
 .page-heading--sm{
-    font-size: clamp(1.25rem, 1.5vw + 1rem, 2rem);
+    font-size: clamp(1.25rem, 1.5vw + 1rem, 2rem); /* 20px to 32px */
 }
 
-
+/* Section heading */
 .section-heading{
-    font-size: clamp(1.375rem, 1.25vw + 1.125rem, 2.125rem);
-    letter-spacing: -.1rem;
+    letter-spacing: -.05rem;
     line-height: 1.3;
     color: var(--dish-text);
     word-spacing: .1rem;
+
+    &:has(+ p){
+        margin-bottom: .5rem;
+    }
 }
 
-/* Section heading sizes -- large, medium, small -- NEW */
-.section-heading--lg{
-    font-size: clamp(1.75rem, 2.0833vw + 1.25rem, 3rem);
-}
-.section-heading--md{
-    font-size: clamp(1.5rem, 1.875vw + 1rem, 2.5rem);
-}
-.section-heading--sm{
-    font-size: clamp(1.25rem, 1.5vw + 1rem, 2rem);
+/* Section title - Main titles within a section */
+.section-title{
+    letter-spacing: -.05rem;
+    line-height: 1.3;
+    color: var(--dish-text);
+    word-spacing: .1rem;
+
+    &:has(+ .entry--content){
+        margin-bottom: 1.3rem;
+    }
 }
 
-
-/* Content heading sizes -- large, medium, small -- NEW */
-.content-heading--lg{
-    font-size: clamp(1.75rem, 2.0833vw + 1.25rem, 3rem);
-}
-.content-heading--md{
-    font-size: clamp(1.5rem, 1.875vw + 1rem, 2.5rem);
-}
-.content-heading--sm{
-    font-size: clamp(1.25rem, 1.5vw + 1rem, 2rem);
-}
-
-
-/* Card title sizes -- large, medium, small -- NEW */
+/* Card title - Events, Recipes, and other cards */
 .card-title{
-    line-height: normal;
+    line-height: 1.2;
+    margin-bottom: .7rem;
     letter-spacing: -0.03rem;
     position: relative;
     color: var(--dish-text);
+    // color: lime;
 }
 
-.card-title--lg{
-    font-size: clamp(1.1875rem, 0.4717vw + 1.0755rem, 1.5rem);
-    margin-bottom: .8rem;
+
+/* The size modifiers for headings and titles */
+.sizes-xlg{
+    font-size: clamp(1.625rem, 1.7188vw + 1.2168rem, 3rem); /* 26px to 48px */
 }
-.card-title--md{
-    font-size: clamp(1.125rem, 0.3774vw + 1.0354rem, 1.375rem);
-    margin-bottom: .5rem;
+.sizes-lg{
+    font-size: clamp(1.5rem, 0.625vw + 1.3516rem, 2rem); /* 24px to 32px */
 }
-.card-title--sm{
-    font-size: clamp(1rem, 0.3774vw + 0.9104rem, 1.25rem);
-    margin-bottom: .3rem;
+.sizes-md{
+    font-size: clamp(1.25rem, 0.4688vw + 1.1387rem, 1.625rem); /* 20px to 26px */
 }
+.sizes-sm{
+    font-size: clamp(1.125rem, 0.3125vw + 1.0508rem, 1.375rem); /* 18px to 22px */
+}
+.sizes-xs{
+    font-size: clamp(1rem, 0.625vw + 0.9063rem, 1.25rem); /* 16px to 20px */
+}
+
 
 // Bump up font size for article content
 .entry--content{
@@ -112,16 +109,19 @@
     font-size: 1.2rem;
 }
 
-.card--title, .recipe-card--title, .section-subtitle, .aside-heading{
-    color: red;
-}
-.entry--content h2,
-.entry--content h3,
-.entry--content h4,
-.entry--content h5,
-.entry--content h6 {
-    color: blue;
-}
+/* for testing */
+// .card--title, .recipe-card--title, .section-subtitle, .aside-heading{
+//     color: red;
+//     font-weight: bold;
+// }
+// .entry--content h2,
+// .entry--content h3,
+// .entry--content h4,
+// .entry--content h5,
+// .entry--content h6 {
+//     color: blue;
+//     font-weight: bold;
+// }
 
 /* Min width 480px
 ---------------------------------------------- */
@@ -153,6 +153,17 @@
 /* Min width 1024px
 ---------------------------------------------- */
 @mixin bp-1024() { 
+
+    // Add CTA link to Section Heading - Wrap heading in span with class .has--cta
+    .has--cta{
+        display: grid;
+        align-items: baseline;
+
+        .cta--item{
+            text-align: right;
+            margin: 0;
+        }
+    }
 
 }
 
