@@ -19,15 +19,35 @@
 
 defined( 'ABSPATH' ) || exit;
 
+if ( $product instanceof \WC_Product_Variable ) {
+	$variation_products = array_filter( array_map( 'wc_get_product', $product->get_children() ) );
+
+	if ( ! isset( $product_attributes['weight'] ) && array_filter( array_map( static fn( $variation ) => $variation->get_weight(), $variation_products ) ) ) {
+		$product_attributes['weight'] = array(
+			'label' => __( 'Weight', 'woocommerce' ),
+			'value' => __( 'Select an option', 'woocommerce' ),
+		);
+	}
+
+	if (
+		! isset( $product_attributes['dimensions'] )
+		&& apply_filters( 'wc_product_enable_dimensions_display', true )
+		&& array_filter( array_map( static fn( $variation ) => implode( '', $variation->get_dimensions( false ) ), $variation_products ) )
+	) {
+		$product_attributes['dimensions'] = array(
+			'label' => __( 'Dimensions', 'woocommerce' ),
+			'value' => __( 'Select an option', 'woocommerce' ),
+		);
+	}
+}
+
 if ( ! $product_attributes ) {
 	return;
 }
 ?>
-<table class="woocommerce-product-attributes shop_attributes" aria-label="<?php esc_attr_e( 'Product Details', 'woocommerce' ); ?>">
-	<?php foreach ( $product_attributes as $product_attribute_key => $product_attribute ) : ?>
-		<tr class="woocommerce-product-attributes-item woocommerce-product-attributes-item--<?php echo esc_attr( $product_attribute_key ); ?>">
-			<th class="woocommerce-product-attributes-item__label" scope="row"><?php echo wp_kses_post( $product_attribute['label'] ); ?></th>
-			<td class="woocommerce-product-attributes-item__value"><?php echo wp_kses_post( $product_attribute['value'] ); ?></td>
-		</tr>
-	<?php endforeach; ?>
-</table>
+<?php foreach ( $product_attributes as $product_attribute_key => $product_attribute ) : ?>
+    <dl class="is--flex-list woocommerce-product-attributes-item woocommerce-product-attributes-item--<?php echo esc_attr( $product_attribute_key ); ?>">
+        <dt class="woocommerce-product-attributes-item__label"><?php echo wp_kses_post( $product_attribute['label'] ); ?>: </dt>
+        <dd class="woocommerce-product-attributes-item__value"><?php echo wp_kses_post( $product_attribute['value'] ); ?></dd>
+    </dl>
+<?php endforeach; ?>

@@ -40,6 +40,7 @@ if ( ! $is_shortcode ) {
 	$loader = new \Dish\Recipes\Frontend\TemplateLoader();
 }
 ?>
+<?php if ( ! $is_shortcode ) : ?>
 <?php /* ── Hero ─────────────────────────────────────────── */ ?>
 <?php $hero_image_id = dish_recipes_get_hero_image_id(); ?>
 <?php if ( $hero_image_id ) : ?>
@@ -62,7 +63,6 @@ if ( ! $is_shortcode ) {
 </section>
 <?php endif; ?>
 
-<?php if ( ! $is_shortcode ) : ?>
     <?php /* Category filter nav */ ?>
     <?php
     $categories = get_terms( [
@@ -126,36 +126,38 @@ if ( ! $is_shortcode ) {
     <?php endif; */ ?>
 <?php endif; ?>
 
+<?php if ( ! $is_shortcode ) : ?>
 <?php /* ── Main Content ─────────────────────────────────────────── */ ?>
 <main id="main-content" class="main--content fluid-content event--region">
+<?php endif; ?>
 
-<div class="recipe-archive">
+<?php if ( ! $is_shortcode ) : ?>
     <?php if ( is_tax() ) : ?>
         <h2 class="section-heading"><?php single_term_title(); ?></h2>
     <?php else : ?>
         <h2 class="section-heading"><?php esc_html_e( 'Dish Recipe Collection', 'dish-recipes' ); ?></h2>
         <p><?php esc_html_e( 'Explore our collection of delicious dish recipes.', 'dish-recipes' ); ?></p>
     <?php endif; ?>
+<?php endif; ?>
 
-	<?php if ( ! empty( $recipes ) ) : ?>
-		<div class="grid-general grid--4col">
-			<?php foreach ( $recipes as $recipe ) :
-				$loader->load_template( 'card.php', [
-					'recipe' => $recipe,
-					'loader' => $loader,
-				] );
-			endforeach; ?>
-		</div>
-	<?php else : ?>
-		<p class="recipe-archive__empty"><?php esc_html_e( 'No recipes found.', 'dish-recipes' ); ?></p>
-	<?php endif; ?>
+<?php if ( ! empty( $recipes ) ) : ?>
+    <div class="grid-general grid--<?php echo esc_attr( $is_shortcode ? (int) $columns : 4 ); ?>col">
+        <?php foreach ( $recipes as $recipe ) :
+            $loader->load_template( 'card.php', [
+                'recipe' => $recipe,
+                'loader' => $loader,
+            ] );
+        endforeach; ?>
+    </div>
+<?php else : ?>
+    <p class="recipe-archive__empty"><?php esc_html_e( 'No recipes found.', 'dish-recipes' ); ?></p>
+<?php endif; ?>
 
-	<?php if ( ! $is_shortcode ) : ?>
-		<?php the_posts_pagination(); ?>
-		
-	<?php endif; ?>
+<?php if ( ! $is_shortcode ) : ?>
+    <?php the_posts_pagination(); ?>
+<?php endif; ?>
 
-</div><!-- .recipe-archive -->
-
+<?php if ( ! $is_shortcode ) : ?>
 </main>
 <?php get_footer(); ?>
+<?php endif; ?>

@@ -142,7 +142,8 @@ if ( $next_class_id && $capacity > 0 ) {
 
 			<?php // waitlist button rendered below in the CTA block ?>
 		</div>
-
+        
+        <div class="card--actions">
 		<?php if ( $is_enquiry ) : ?>
 			<a href="<?php echo esc_url( dish_get_enquiry_url() ); ?>" class="button button--secondary">
 				<?php esc_html_e( 'Enquire to Book', 'dish-events' ); ?>
@@ -163,6 +164,7 @@ if ( $next_class_id && $capacity > 0 ) {
 		<?php else : ?>
 			<a href="<?php echo esc_url( $card_url ); ?>" class="button button--secondary"><?php esc_html_e( 'View Details', 'dish-events' ); ?></a>
 		<?php endif; ?>
+        </div>
 	</div>
 
 </article>

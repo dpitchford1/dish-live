@@ -35,6 +35,7 @@ final class WooCommerceIntegration {
 		}
 		add_action( 'after_setup_theme', [ __CLASS__, 'setup' ] );
 		add_action( 'init',              [ __CLASS__, 'setup_layout' ] );
+		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_product_gallery_assets' ] );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_product_button_classes' ] );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'remove_unused_frontend_scripts' ], 20 );
 		add_filter( 'basecamp_menu_is_selected', [ __CLASS__, 'menu_is_selected' ], 10, 4 );
@@ -49,6 +50,7 @@ final class WooCommerceIntegration {
 		add_action( 'woocommerce_checkout_process', [ __CLASS__, 'validate_pickup_datetime' ] );
 		add_action( 'woocommerce_checkout_create_order', [ __CLASS__, 'save_pickup_datetime' ], 10, 2 );
 		add_filter( 'woocommerce_cart_shipping_method_full_label', [ __CLASS__, 'show_pickup_datetime' ], 10, 2 );
+		add_filter( 'woocommerce_cart_shipping_packages', [ __CLASS__, 'normalize_shipping_package_totals' ], 5 );
 		add_action( 'woocommerce_checkout_update_order_review', [ __CLASS__, 'remember_pickup_datetime' ] );
 		add_action( 'woocommerce_admin_order_data_after_shipping_address', [ __CLASS__, 'show_pickup_datetime_admin' ] );
 		add_action( 'woocommerce_email_order_meta', [ __CLASS__, 'show_pickup_datetime_email' ], 10, 3 );
@@ -254,6 +256,51 @@ final class WooCommerceIntegration {
 	 */
 	public static function setup_layout(): void {
 		remove_action( 'woocommerce_sidebar', 'woocommerce_get_sidebar', 10 );
+	}
+
+	/**
+	 * Load Swiper before wp_head() on single-product pages.
+	 */
+	public static function enqueue_product_gallery_assets(): void {
+		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
+			return;
+		}
+
+		wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
+		wp_enqueue_script( 'dish-swiper', site_url( '/assets/js/resources/swiper.min.js' ), [], '11.2.7', true );
+	}
+
+	/**
+	 * Ensure shipping methods always receive calculated line totals.
+	 *
+	 * @param array $packages Shipping packages.
+	 * @return array
+	 */
+	public static function normalize_shipping_package_totals( array $packages ): array {
+		foreach ( $packages as &$package ) {
+			if ( empty( $package['contents'] ) || ! is_array( $package['contents'] ) ) {
+				continue;
+			}
+
+			foreach ( $package['contents'] as &$item ) {
+				if ( isset( $item['line_total'] ) ) {
+					continue;
+				}
+
+				if ( isset( $item['line_subtotal'] ) ) {
+					$item['line_total'] = $item['line_subtotal'];
+					continue;
+				}
+
+				if ( isset( $item['data'] ) && $item['data'] instanceof \WC_Product ) {
+					$item['line_total'] = wc_get_price_excluding_tax( $item['data'] ) * (int) ( $item['quantity'] ?? 1 );
+				}
+			}
+			unset( $item );
+		}
+		unset( $package );
+
+		return $packages;
 	}
 
 	/**

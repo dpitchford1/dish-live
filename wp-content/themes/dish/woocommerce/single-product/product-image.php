@@ -1,94 +1,120 @@
 <?php
 /**
- * Single Product Image
+ * Single product gallery.
  *
- * This template can be overridden by copying it to yourtheme/woocommerce/single-product/product-image.php.
- *
- * HOWEVER, on occasion WooCommerce will need to update template files and you
- * (the theme developer) will need to copy the new files to your theme to
- * maintain compatibility. We try to do this as little as possible, but it does
- * happen. When this occurs the version of the template file will be bumped and
- * the readme will list any important changes.
- *
- * @see     https://woocommerce.com/document/template-structure/
  * @package WooCommerce\Templates
  * @version 11.1.0
  */
 
-use Automattic\WooCommerce\Enums\ProductType;
 use Automattic\WooCommerce\Internal\ProductGallery\ProductMediaGallery;
 
 defined( 'ABSPATH' ) || exit;
 
-// Note: `wc_get_gallery_image_html` was added in WC 3.3.2 and did not exist prior. This check protects against theme overrides being used on older versions of WC.
-if ( ! function_exists( 'wc_get_gallery_image_html' ) ) {
+global $product;
+
+if ( ! $product instanceof \WC_Product ) {
 	return;
 }
 
-global $product;
+$media_items = ProductMediaGallery::get_product_media_gallery_items_for_display( $product );
+if ( empty( $media_items ) ) {
+	$media_items = array( array( 'source_type' => 'placeholder' ) );
+}
+$slide_count = count( $media_items );
+$has_gallery = $slide_count > 1;
 
-$columns           = apply_filters( 'woocommerce_product_thumbnails_columns', 4 );
-$post_thumbnail_id = $product->get_image_id();
-$media_items       = ProductMediaGallery::get_product_media_gallery_items_for_display( $product );
-// The helper returns the full gallery order; product-thumbnails.php renders the remaining items.
-$first_media_item = $media_items[0] ?? array();
-$first_media_id   = isset( $first_media_item['id'] ) ? absint( $first_media_item['id'] ) : $post_thumbnail_id;
-$has_media        = ! empty( $first_media_item ) && 'placeholder' !== ( $first_media_item['source_type'] ?? '' );
-$is_video         = $has_media && 'video' === ( $first_media_item['media_type'] ?? '' );
-$wrapper_classes   = apply_filters(
-	'woocommerce_single_product_image_gallery_classes',
-	array(
-		'woocommerce-product-gallery',
-		'woocommerce-product-gallery--' . ( $has_media ? 'with-images' : 'without-images' ),
-		'woocommerce-product-gallery--columns-' . absint( $columns ),
-		'images',
-	)
-);
+if ( $has_gallery && empty( $GLOBALS['dish_product_gallery_script_added'] ) ) {
+	$GLOBALS['dish_product_gallery_script_added'] = true;
+	wp_add_inline_script(
+		'dish-swiper', '(function () { "use strict";
+function initProductGallery() {
+	var galleries = document.querySelectorAll(".dish-shop-swiper");
+	galleries.forEach(function (gallery) { if (gallery.dataset.swiperInitialized === "true" || gallery.querySelectorAll(".swiper-slide").length < 2 || typeof Swiper === "undefined") { return; }
+		gallery.dataset.swiperInitialized = "true";
+		new Swiper(gallery, {
+			loop: true, lazy: true, autoplay: false, slidesPerView: 1, watchOverflow: true, spaceBetween: 0, keyboard: { enabled: true, onlyInViewport: true },
+			pagination: { el: gallery.querySelector(".swiper-pagination"), clickable: true },
+			navigation: { nextEl: gallery.querySelector(".swiper-button-next"), prevEl: gallery.querySelector(".swiper-button-prev") }
+		});
+	});
+}
+jQuery(document.body).on("wc-product-gallery-before-destroy", function (event, gallery) {
+	var swiper = gallery.querySelector(".dish-shop-swiper");
+	if (swiper && swiper.swiper) {
+		swiper.swiper.destroy(true, true);
+	}
+});
+jQuery(document.body).on("wc-product-gallery-after-init", function () {
+	initProductGallery();
+});
+if (document.readyState === "loading") {
+	document.addEventListener("DOMContentLoaded", initProductGallery);
+} else {
+	initProductGallery();
+}
+}());'
+	);
+}
 ?>
-<div class="<?php echo esc_attr( implode( ' ', array_map( 'sanitize_html_class', $wrapper_classes ) ) ); ?>" data-columns="<?php echo esc_attr( $columns ); ?>">
-	<div class="woocommerce-product-gallery__wrapper">
-		<?php
-		if ( $is_video ) {
-			$html = ProductMediaGallery::get_gallery_video_html( $first_media_item, true );
-		} elseif ( $has_media && $first_media_id ) {
-			$html = wc_get_gallery_image_html( $first_media_id, true );
-		} else {
-			// Check for visible children with prices to determine if variation image swapping is possible.
-			// Using get_visible_children() + get_price() is more efficient than get_available_variations()
-			// as it uses cached IDs and synced price data rather than loading all variation objects.
-			$wrapper_classname = $product->is_type( ProductType::VARIABLE ) && ! empty( $product->get_visible_children() ) && '' !== $product->get_price() ?
-				'woocommerce-product-gallery__image woocommerce-product-gallery__image--placeholder' :
-				'woocommerce-product-gallery__image--placeholder';
-			$html              = sprintf( '<div class="%s">', esc_attr( $wrapper_classname ) );
-			$html             .= sprintf( '<img src="%s" alt="%s" class="wp-post-image" />', esc_url( wc_placeholder_img_src( 'woocommerce_single' ) ), esc_html__( 'Awaiting product image', 'woocommerce' ) );
-			$html             .= '</div>';
-		}
+<?php if ( $has_gallery ) : ?>
 
-		if ( $is_video ) {
-			/**
-			 * Filter product video thumbnail HTML string.
-			 *
-			 * @since 11.0.0
-			 * @internal For exclusive usage of WooCommerce core, backwards compatibility not guaranteed.
-			 *
-			 * @param string $html          Product video thumbnail HTML string.
-			 * @param int    $attachment_id Video attachment ID.
-			 * @param array  $media_item    Product media gallery item.
-			 */
-			echo apply_filters( 'woocommerce_single_product_video_thumbnail_html', $html, $first_media_id, $first_media_item ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		} else {
-			/**
-			 * Filter product image thumbnail HTML string.
-			 *
-			 * @since 1.6.4
-			 *
-			 * @param string $html          Product image thumbnail HTML string.
-			 * @param int    $attachment_id Attachment ID.
-			 */
-			echo apply_filters( 'woocommerce_single_product_image_thumbnail_html', $html, $first_media_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		}
-
-		do_action( 'woocommerce_product_thumbnails' );
-		?>
-	</div>
+<div class="dish-shop-gallery woocommerce-product-gallery images" aria-label="<?php esc_attr_e( 'Product image', 'woocommerce' ); ?>">
+	
+    <div class="swiper dish-shop-swiper">
+        <div class="swiper-wrapper">
+            <?php foreach ( $media_items as $index => $media_item ) : ?>
+                <?php
+                $attachment_id = isset( $media_item['id'] ) ? absint( $media_item['id'] ) : 0;
+                $is_video     = 'video' === ( $media_item['media_type'] ?? '' );
+                $source_type  = $media_item['source_type'] ?? '';
+                ?>
+            <div class="swiper-slide">
+                <figure class="dish-shop-swiper__item<?php echo 0 === $index ? ' woocommerce-product-gallery__image' : ''; ?>">
+                    <?php if ( $is_video && $attachment_id ) : ?>
+                        <?php echo ProductMediaGallery::get_gallery_video_html( $media_item, 0 === $index ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generated by WooCommerce. ?>
+                    <?php elseif ( $attachment_id && 'placeholder' !== $source_type ) : ?>
+                        <?php
+                        echo wp_get_attachment_image(
+                            $attachment_id,
+                            'woocommerce_thumbnail',
+                            false,
+                            array(
+                                'class'   => 'wp-post-image',
+                                'loading' => 0 === $index ? 'eager' : 'lazy',
+                            )
+                        );
+                        ?>
+                    <?php else : ?>
+                        <img class="wp-post-image" src="<?php echo esc_url( wc_placeholder_img_src( 'woocommerce_thumbnail' ) ); ?>" alt="<?php esc_attr_e( 'Awaiting product image', 'woocommerce' ); ?>">
+                    <?php endif; ?>
+                </figure>
+            </div>
+            <?php endforeach; ?>
+        </div>
+        <div class="swiper-pagination"></div>
+        <button type="button" class="swiper-button-prev" aria-label="<?php esc_attr_e( 'Previous image', 'woocommerce' ); ?>"></button>
+        <button type="button" class="swiper-button-next" aria-label="<?php esc_attr_e( 'Next image', 'woocommerce' ); ?>"></button>
+    </div>
 </div>
+<?php else : ?>
+
+<?php $product_image_id = $product->get_image_id(); ?>
+<figure class="product-feature--img">
+    <?php if ( $product_image_id ) : ?>
+        <?php
+        echo wp_get_attachment_image(
+            $product_image_id,
+            'woocommerce_thumbnail',
+            false,
+            array(
+                'class'   => 'wp-post-image',
+                'loading' => 'eager',
+            )
+        );
+        ?>
+    <?php else : ?>
+        <img class="wp-post-image" src="<?php echo esc_url( wc_placeholder_img_src( 'woocommerce_thumbnail' ) ); ?>" alt="<?php esc_attr_e( 'Awaiting product image', 'woocommerce' ); ?>">
+    <?php endif; ?>
+</figure>
+<?php endif; ?>
+

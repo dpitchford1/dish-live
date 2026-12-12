@@ -4,7 +4,8 @@
 @use 'global-navigation';
 @use 'global-footer';
 @use 'grid-global';
-@use 'typography';
+//@use 'typography';
+@use 'type';
 
 @use 'utilities';
 @use 'heros';
@@ -19,7 +20,7 @@
         @include global-navigation.bp-480();
         @include global-footer.bp-480();
         @include grid-global.bp-480();
-        @include typography.bp-480();
+        @include type.bp-480();
         @include utilities.bp-480();
         @include heros.bp-480();
     }
@@ -30,7 +31,7 @@
         @include global-navigation.bp-600();
         @include global-footer.bp-600();
         @include grid-global.bp-600();
-        @include typography.bp-600();
+        @include type.bp-600();
         @include utilities.bp-600();
         @include heros.bp-600();
     }
@@ -41,7 +42,7 @@
         @include global-navigation.bp-768();
         @include global-footer.bp-768();
         @include grid-global.bp-768();
-        @include typography.bp-768();
+        @include type.bp-768();
         @include utilities.bp-768();
         @include heros.bp-768();
     }
@@ -52,7 +53,7 @@
         @include global-navigation.bp-920();
         @include global-footer.bp-920();
         @include grid-global.bp-920();
-        @include typography.bp-920();
+        @include type.bp-920();
         @include utilities.bp-920();
         @include heros.bp-920();
     }
@@ -63,7 +64,7 @@
         @include global-navigation.bp-1024();
         @include global-footer.bp-1024();
         @include grid-global.bp-1024();
-        @include typography.bp-1024();
+        @include type.bp-1024();
         @include utilities.bp-1024();
         @include heros.bp-1024();
     }
@@ -74,7 +75,7 @@
         @include global-navigation.bp-1280();
         @include global-footer.bp-1280();
         @include grid-global.bp-1280();
-        @include typography.bp-1280();
+        @include type.bp-1280();
         @include utilities.bp-1280();
         @include heros.bp-1280();
     }
@@ -85,7 +86,7 @@
         @include global-navigation.bp-1440();
         @include global-footer.bp-1440();
         @include grid-global.bp-1440();
-        @include typography.bp-1440();
+        @include type.bp-1440();
         @include utilities.bp-1440();
         @include heros.bp-1440();
     }
@@ -96,7 +97,7 @@
         @include global-navigation.bp-1600();
         @include global-footer.bp-1600();
         @include grid-global.bp-1600();
-        @include typography.bp-1600();
+        @include type.bp-1600();
         @include utilities.bp-1600();
         @include heros.bp-1600();
     }
@@ -107,7 +108,7 @@
         @include global-navigation.bp-2100();
         @include global-footer.bp-2100();
         @include grid-global.bp-2100();
-        @include typography.bp-2100();
+        @include type.bp-2100();
         @include utilities.bp-2100();
         @include heros.bp-2100();
     }

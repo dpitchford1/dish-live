@@ -4,7 +4,7 @@
 .full--card{ 
     background-color: var( --dish-secondary );
     .content--title{
-        margin-bottom: 1rem
+        margin-bottom: .7rem
     }
     .onsale{
         background-color: var( --dish-text );
@@ -34,7 +34,8 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding-bottom: .5rem;
+        padding-bottom: .3rem;
+        line-height: normal;
     }
     .price{
         //font-weight: bold;
@@ -59,50 +60,166 @@
     .stock--out-of-stock{
         color: var( --dish-danger );
     }
+
+    .content--title a{
+        text-decoration: underline;
+
+        &:hover, &:focus{
+            text-decoration: none;
+        }
+    }
     
 }
 
+/* ── Single Product ─────────────────────────────────────────────────────────── */
+.single-feature{
+    padding: 0 1rem;
+    // min-width: 0;
 
+    .product-description{
+        font-size: 1.1rem;
+        margin-bottom: .7rem;
+        p{
+            margin-bottom: .5rem;
+        }
+    }
 
-/* ==========================================================================
-   Notices and Messages and errors
-   ========================================================================== */
-// .woocommerce-message,
-// .woocommerce-error,
-// .woocommerce-info {
-// 	padding: 1em 2em 1em 3.5em;
-// 	margin: 0 0 2em;
-// 	position: relative;
-// 	background-color: var( --dish-secondary );
-// 	color: var( --dish-text );
-// 	border-top: 3px solid var( --dish-primary );
-// 	list-style: none outside;
+    .product-data{
+        padding: 1rem 0 0;
+        border-top: 1px solid var( --dish-border );
+        dt{
+            font-weight: bold;
+            p{
+                margin: 0;
+            }
+        }
+        dd{
+            margin-left: .5rem;
+            font-style: italic;
+        }
+    }
+    .variations--table {
+        // margin: 1rem 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+        .label{
+            padding-right: .5rem;
+        }
+        .reset_variations{
+            padding: 0 .7rem;
+        }
+    }
+    .single_variation {
+        margin: 1rem 0;
+        display: flex;
+        flex-direction: row;
+        gap: 1rem;
+        justify-content: flex-start;
+    }
 
-// 	width: auto;
-// 	word-wrap: break-word;
+    .woocommerce-variation-price .price {
+        margin: 0;
 
-// 	&::before {
-// 		//font-family: WooCommerce;
-// 		content: "\e028";
-// 		content: "\e028"/ ""; 
-// 		display: inline-block;
-// 		position: absolute;
-// 		top: 1em;
-// 		left: 1.5em;
-// 	}
+        del {
+            color: var( --dish-muted );
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
 
-// 	.button {
-// 		float: right;
-// 	}
+        ins {
+            color: var( --dish-primary );
+            text-decoration: none;
+        }
+    }
 
-// 	li {
-// 		list-style: none outside !important; // Required for default theme compatibility
-// 		padding-left: 0 !important; // Required for default theme compatibility
-// 		margin-left: 0 !important; // Required for default theme compatibility
-// 	}
-// }
+    .woocommerce-variation-availability .stock {
+        // margin: 0.25rem 0 0;
 
+        &.in-stock {
+            color: var( --dish-success );
+        }
 
+        &.out-of-stock {
+            color: var( --dish-danger );
+        }
+
+        &.available-on-backorder {
+            color: var( --dish-warn );
+        }
+    }
+}
+.product-pricing {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 1rem;
+    font-size: 120%;
+    
+    letter-spacing: -.7px;
+
+    .price {
+        //margin: 0;
+        color: var(--dish-primary);
+
+        del {
+            color: var( --dish-muted );
+            opacity: 0.5;
+            //text-decoration: line-through;
+        }
+
+        ins {
+            color: var( --dish-primary );
+            text-decoration: none;
+        }
+    }
+
+    .stock {
+        //margin: 0;
+        font-size: 0.9rem;
+
+        &.stock--in-stock {
+            color: var( --dish-success );
+        }
+
+        &.stock--out-of-stock {
+            color: var( --dish-danger );
+        }
+
+        &.stock--available-on-backorder {
+            color: var( --dish-warn );
+        }
+    }
+}
+
+.woocommerce-variation-add-to-cart{
+    margin: 1rem 0;
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    justify-content: flex-start;
+}
+
+.action--cart{
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    justify-content: flex-start;
+}
+
+.product{
+    border-bottom: 3px solid var( --dish-border );
+}
+.product-feature--img{
+    img{
+        object-fit: cover;
+        height: auto;
+        display: block;
+        height: 60vh;
+        max-height: 640px;
+    }
+}
 
 /* ── Shop Gallery ─────────────────────────────────────────────────────────── */
 
@@ -211,6 +328,20 @@
 ---------------------------------------------- */
 @mixin bp-1024() { 
 
+    .product-feature--img{
+        padding: 0 2rem 2rem 0;
+        img{
+            object-fit: cover;
+            display: block;
+            height: 60vh;
+            max-height: 640px;
+        }
+    }
+    .single-feature{
+        padding: 1.5rem 1.5rem 0;
+
+
+    }
 }
 
 /* Min width 1280px

@@ -64,7 +64,7 @@ if ( 'outofstock' === $stock_status ) {
 	$stock_modifier = 'low-stock';
 }
 ?>
-<section class="content-wrapper">
+
 <article <?php // wc_product_class( 'card', $product ); ?> class="full--card">
 	<a href="<?php echo esc_url( $product_link ); ?>" class="card--img">
 		<?php if ( $product->is_on_sale() ) : ?>
@@ -120,4 +120,3 @@ if ( 'outofstock' === $stock_status ) {
 		<?php echo esc_html( $product->add_to_cart_aria_describedby() ); ?>
 	</span>
 </article>
-</section>

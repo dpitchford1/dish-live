@@ -1,0 +1,143 @@
+
+ /* $ Headings and typography utilities 
+====================================================================== */
+
+/* Hero heading sizes -- large, medium, small -- NEW */
+.hero-heading{
+    line-height: 1.1;
+    letter-spacing: -1px;
+    color: #fff;
+    text-shadow: 3px 3px 9px rgba(0, 0, 0, .9);
+    font-weight: 700;
+    width: 85%;
+    margin: 0 auto;
+}
+
+.hero-heading--lg{
+    font-size: clamp(2.5rem, 2.8302vw + 1.8278rem, 4.375rem);
+}
+.hero-heading--md{
+    font-size: clamp(2rem, calc(1.75rem + 1vw), 3.5rem);
+}
+.hero-heading--sm{
+    font-size: clamp(1.75rem, calc(1.5rem + 1vw), 3rem);
+}
+
+
+
+/* Page heading sizes -- large, medium, small -- NEW */
+.page-heading--lg{
+    font-size: clamp(1.75rem, 2.0833vw + 1.25rem, 3rem);
+}
+.page-heading--md{
+    font-size: clamp(1.5rem, 1.875vw + 1rem, 2.5rem);
+}
+.page-heading--sm{
+    font-size: clamp(1.25rem, 1.5vw + 1rem, 2rem);
+}
+
+
+/* Section heading sizes -- large, medium, small -- NEW */
+.section-heading--lg{
+    font-size: clamp(1.75rem, 2.0833vw + 1.25rem, 3rem);
+}
+.section-heading--md{
+    font-size: clamp(1.5rem, 1.875vw + 1rem, 2.5rem);
+}
+.section-heading--sm{
+    font-size: clamp(1.25rem, 1.5vw + 1rem, 2rem);
+}
+
+
+/* Content heading sizes -- large, medium, small -- NEW */
+.content--heading--lg{
+    font-size: clamp(1.75rem, 2.0833vw + 1.25rem, 3rem);
+}
+.content--heading--md{
+    font-size: clamp(1.5rem, 1.875vw + 1rem, 2.5rem);
+}
+.content--heading--sm{
+    font-size: clamp(1.25rem, 1.5vw + 1rem, 2rem);
+}
+
+
+/* Card title sizes -- large, medium, small -- NEW */
+.card--title--lg{
+    font-size: clamp(1.75rem, 2.0833vw + 1.25rem, 3rem);
+}
+.card--title--md{
+    font-size: clamp(1.5rem, 1.875vw + 1rem, 2.5rem);
+}
+.card--title--sm{
+    font-size: clamp(1.25rem, 1.5vw + 1rem, 2rem);
+}
+
+
+
+.txt--sm{
+    font-size: .875rem;
+}
+.txt--lg{
+    font-size: 1.2rem;
+}
+
+
+/* Min width 480px
+---------------------------------------------- */
+@mixin bp-480() { 
+
+}
+
+/* Min width 600px
+---------------------------------------------- */
+@mixin bp-600() { 
+    // min-width: 37.5em
+    
+}
+
+/* Min width 768px
+---------------------------------------------- */
+@mixin bp-768() { 
+    // min-width: 48em
+
+}
+
+/* Min width 920px
+---------------------------------------------- */
+@mixin bp-920() { 
+    // min-width: 57.5em
+
+}
+
+/* Min width 1024px
+---------------------------------------------- */
+@mixin bp-1024() { 
+
+}
+
+/* Min width 1280px
+---------------------------------------------- */
+@mixin bp-1280() { 
+    // min-width: 80em
+
+}
+
+/* Min width 1440px
+---------------------------------------------- */
+@mixin bp-1440() { 
+
+}
+
+/* Min width 1600px
+---------------------------------------------- */
+@mixin bp-1600() { 
+
+}
+
+/* Min width 2100px
+---------------------------------------------- */
+@mixin bp-2100() { 
+    // min-width: 131.25em
+
+}
+

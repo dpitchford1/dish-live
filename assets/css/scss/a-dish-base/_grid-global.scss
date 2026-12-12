@@ -7,20 +7,24 @@
     gap: 0.5rem;
     margin-bottom: 1.3rem;
     //content-visibility: auto;
+
+    > * {
+        min-width: 0;
+    }
 }
 
 // modifier template classes - mobile first, columns are added as the screen size increases
 .grid--2col{
-    grid-template-columns: repeat(1, 1fr);
+    grid-template-columns: repeat(1, minmax(0, 1fr));
 }
 .grid--3col{
-    grid-template-columns: repeat(1, 1fr);
+    grid-template-columns: repeat(1, minmax(0, 1fr));
 }
 .grid--4col{
-    grid-template-columns: repeat(1, 1fr);
+    grid-template-columns: repeat(1, minmax(0, 1fr));
 }
 .grid--5col{
-    grid-template-columns: repeat(1, 1fr);
+    grid-template-columns: repeat(1, minmax(0, 1fr));
 }
 
 // tighten up the gap in the grid
@@ -52,10 +56,10 @@
     // min-width: 48em
 
     .grid--4col{
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .grid--5col{
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
 }
@@ -66,10 +70,10 @@
     // min-width: 57.5em
 
     .grid--2col{
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .grid--3col{
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .grid-general:not(.hide-text).tight--grid{
         //gap: 1px 2px;
@@ -95,13 +99,13 @@
     }
 
     .grid--3col{
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     .grid--4col{
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
     .grid--5col{
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
 }
@@ -124,7 +128,7 @@
     // min-width: 131.25em
 
     .grid--3col{
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
 }

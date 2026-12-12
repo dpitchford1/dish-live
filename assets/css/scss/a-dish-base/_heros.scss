@@ -67,14 +67,15 @@
 
 /* Primary Hero heading - used on full screen images and sliders */
 .hero--heading{
-    font-size: clamp(2.6rem, calc(3rem + 1vw), 6.5rem);
-    line-height: 1.1;
-    letter-spacing: -1px;
-    color: #fff;
-    text-shadow: 3px 3px 9px rgba(0, 0, 0, .9);
-    font-weight: 700;
-    width: 85%;
-    margin: 0 auto;
+    //font-size: clamp(2.6rem, calc(3rem + 1vw), 6.5rem);
+    // font-size: clamp(2.5rem, 2.8302vw + 1.8278rem, 4.375rem);
+    // line-height: 1.1;
+    // letter-spacing: -1px;
+    // color: #fff;
+    // text-shadow: 3px 3px 9px rgba(0, 0, 0, .9);
+    // font-weight: 700;
+    // width: 85%;
+    // margin: 0 auto;
 }
 
 // Hero structure for pages with feature content - smaller hero with text overlaid on the image, used on article pages and event pages

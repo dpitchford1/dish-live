@@ -24,38 +24,36 @@ if ( ! defined( 'ABSPATH' ) ) {
 global $product;
 ?>
 <div class="product_meta">
-
 	<?php do_action( 'woocommerce_product_meta_start' ); ?>
 
-	<?php if ( wc_product_sku_enabled() && ( $product->get_sku() || $product->is_type( ProductType::VARIABLE ) ) ) : ?>
+<?php if ( wc_product_sku_enabled() && ( $product->get_sku() || $product->is_type( ProductType::VARIABLE ) ) ) : ?>
 
-		<span class="sku_wrapper"><?php esc_html_e( 'SKU:', 'woocommerce' ); ?> <span class="sku"><?php echo ( $sku = $product->get_sku() ) ? $sku : esc_html__( 'N/A', 'woocommerce' ); ?></span></span>
+    <!-- <span class="sku_wrapper"><?php esc_html_e( 'SKU:', 'woocommerce' ); ?> <span class="sku"><?php echo ( $sku = $product->get_sku() ) ? $sku : esc_html__( 'N/A', 'woocommerce' ); ?></span></span> -->
 
-	<?php endif; ?>
+<?php endif; ?>
 
-	<?php
-	/**
-	 * Filters the ordering mode for product categories in the single product meta.
-	 *
-	 * @param string     $orderby Ordering mode passed to wc_get_product_category_list().
-	 * @param WC_Product $product Product object.
-	 *
-	 * @since 11.2.0
-	 */
-	$product_category_orderby = apply_filters( 'woocommerce_product_meta_category_orderby', 'breadcrumb', $product );
+    <?php
+    /**
+     * Filters the ordering mode for product categories in the single product meta.
+     *
+     * @param string     $orderby Ordering mode passed to wc_get_product_category_list().
+     * @param WC_Product $product Product object.
+     *
+     * @since 11.2.0
+     */
+    $product_category_orderby = apply_filters( 'woocommerce_product_meta_category_orderby', 'breadcrumb', $product );
 
-	$product_category_list = wc_get_product_category_list(
-		$product->get_id(),
-		', ',
-		'<span class="posted_in">' . _n( 'Category:', 'Categories:', count( $product->get_category_ids() ), 'woocommerce' ) . ' ',
-		'</span>',
-		is_string( $product_category_orderby ) ? $product_category_orderby : ''
-	);
-	echo is_string( $product_category_list ) ? $product_category_list : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	?>
+    $product_category_list = wc_get_product_category_list(
+        $product->get_id(),
+        ', ',
+        '<span class="posted_in">' . _n( 'Category:', 'Categories:', count( $product->get_category_ids() ), 'woocommerce' ) . ' ',
+        '</span>',
+        is_string( $product_category_orderby ) ? $product_category_orderby : ''
+    );
+    echo is_string( $product_category_list ) ? $product_category_list : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    ?>
 
-	<?php echo wc_get_product_tag_list( $product->get_id(), ', ', '<span class="tagged_as">' . _n( 'Tag:', 'Tags:', count( $product->get_tag_ids() ), 'woocommerce' ) . ' ', '</span>' ); ?>
+    <?php echo wc_get_product_tag_list( $product->get_id(), ', ', '<span class="tagged_as">' . _n( 'Tag:', 'Tags:', count( $product->get_tag_ids() ), 'woocommerce' ) . ' ', '</span>' ); ?>
 
-	<?php do_action( 'woocommerce_product_meta_end' ); ?>
-
+    <?php do_action( 'woocommerce_product_meta_end' ); ?>
 </div>

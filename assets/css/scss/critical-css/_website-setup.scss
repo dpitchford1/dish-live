@@ -33,6 +33,13 @@
     font-display: swap; 
 }
 @font-face {
+    font-family: Proxima;
+    font-style: normal;
+    font-weight: normal;
+    src: url("/assets/fonts/proxima-light.woff2") format("woff2");
+    font-display: swap; 
+}
+@font-face {
     font-family: WooCommerce;
     src: url("/assets/fonts/WooCommerce.woff2") format("woff2");
     font-weight: 400;
@@ -41,7 +48,7 @@
 }
 
 /**
-* Call them and instantiate early.
+* Call them and instantiate early. 
 */
 body {
     font-family: poppins, "Helvetica", Arial, sans-serif;
@@ -50,7 +57,7 @@ body {
 }
 /** HEADINGS - adjust which go where according to project specific html outline **/
 h1, h2, h3, h4, h5, h6 {
-    font-family: Brandon, "Helvetica", Arial, sans-serif;
+    font-family: Proxima, "Helvetica", Arial, sans-serif;
     font-weight: normal;
 }
 

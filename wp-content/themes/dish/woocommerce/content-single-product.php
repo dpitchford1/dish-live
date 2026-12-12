@@ -31,7 +31,24 @@ if ( post_password_required() ) {
 }
 
 $description = (string) $product->get_description();
+$stock       = $product->get_availability();
+$stock_label = (string) ( $stock['availability'] ?? '' );
+$stock_class = (string) ( $stock['class'] ?? '' );
+
+if ( '' === $stock_label && $product->is_in_stock() ) {
+	$stock_label = __( 'In stock', 'woocommerce' );
+	$stock_class = 'in-stock';
+}
+
 $has_details = $product->has_attributes() || $product->has_weight() || $product->has_dimensions();
+$additional_information = '';
+
+if ( $has_details ) {
+	ob_start();
+	wc_display_product_attributes( $product );
+	$additional_information = trim( (string) ob_get_clean() );
+}
+
 $upsell_ids  = $product->get_upsell_ids();
 $upsells     = array();
 
@@ -58,88 +75,83 @@ if ( $related_product_ids ) {
 	_prime_post_caches( array_filter( array_map( static fn( $related_product ) => (int) $related_product->get_image_id(), $related_products ) ) );
 }
 ?>
-<article id="product-<?php echo esc_attr( $product->get_id() ); ?>" <?php wc_product_class( 'product', $product ); ?>>
-	<div class="product__main">
-		<div class="product__gallery">
-			<div class="product__sale-flash">
-				<?php wc_get_template( 'single-product/sale-flash.php' ); ?>
-			</div>
-			<div class="product__images">
-				<?php wc_get_template( 'single-product/product-image.php' ); ?>
-			</div>
-		</div>
 
-		<div class="product__summary summary entry-summary">
-			<div class="product__price">
-				<?php wc_get_template( 'single-product/price.php' ); ?>
-			</div>
-			<div class="product__short-description">
-				<?php wc_get_template( 'single-product/short-description.php' ); ?>
-			</div>
-			<div class="product__add-to-cart">
-				<?php
-				switch ( $product->get_type() ) {
-					case 'grouped':
-						woocommerce_grouped_add_to_cart();
-						break;
-					case 'variable':
-						woocommerce_variable_add_to_cart();
-						break;
-					case 'external':
-						woocommerce_external_add_to_cart();
-						break;
-					case 'simple':
-						wc_get_template( 'single-product/add-to-cart/simple.php' );
-						break;
-				}
-				?>
-			</div>
-			<div class="product__meta">
-				<?php wc_get_template( 'single-product/meta.php' ); ?>
-			</div>
-		</div>
-	</div>
+<article <?php wc_product_class( 'grid-general grid--2col', $product ); ?> id="product-<?php echo esc_attr( $product->get_id() ); ?>">
+    <div class="product-gallery" style="min-width: 0;">
+        <?php wc_get_template( 'single-product/product-image.php' ); ?>
+    </div>
 
-	<?php if ( $description || $has_details ) : ?>
-		<div class="product__details">
-			<?php if ( $description ) : ?>
-				<section class="product__description">
-					<?php wc_get_template( 'single-product/tabs/description.php' ); ?>
-				</section>
-			<?php endif; ?>
+    <div class="single-feature">
+        <div class="product-pricing">
+            <?php wc_get_template( 'single-product/sale-flash.php' ); ?>
+            <?php wc_get_template( 'single-product/price.php' ); ?>
+            <?php if ( '' !== $stock_label ) : ?>
+                <p class="stock stock--<?php echo esc_attr( $stock_class ); ?>"><?php echo esc_html( $stock_label ); ?></p>
+            <?php endif; ?>
+        </div>
+        <h2 class="section-heading"><?php echo esc_html( $product->get_name() ); ?></h2>
 
-			<?php if ( $has_details ) : ?>
-				<section class="product__additional-information">
-					<?php wc_get_template( 'single-product/tabs/additional-information.php' ); ?>
-				</section>
-			<?php endif; ?>
-		</div>
-	<?php endif; ?>
+        <div class="product-description content-wrapper">
+        <?php if ( '' !== trim( $description ) ) : ?>
+            <?php echo apply_filters( 'the_content', $description ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered post content. ?>
 
-	<div class="product__upsells">
-		<?php
-		wc_set_loop_prop( 'name', 'up-sells' );
-		wc_set_loop_prop( 'columns', 4 );
-		wc_get_template(
-			'single-product/up-sells.php',
-			array(
-				'upsells'        => $upsells,
-				'posts_per_page' => -1,
-				'orderby'        => 'rand',
-				'columns'        => 4,
-			)
-		);
-		?>
-	</div>
-
-	<div class="product__related">
-		<?php
-		wc_set_loop_prop( 'name', 'related' );
-		wc_set_loop_prop( 'columns', 4 );
-		wc_get_template( 'single-product/related.php', array( 'related_products' => $related_products ) );
-		?>
-	</div>
+        <?php endif; ?>
+        </div>
+        <div class="product__add-to-cart content-wrapper">
+            <?php
+            switch ( $product->get_type() ) {
+                case 'grouped':
+                    woocommerce_grouped_add_to_cart();
+                    break;
+                case 'variable':
+                    woocommerce_variable_add_to_cart();
+                    break;
+                case 'external':
+                    woocommerce_external_add_to_cart();
+                    break;
+                case 'simple':
+                    wc_get_template( 'single-product/add-to-cart/simple.php' );
+                    break;
+            }
+            ?>
+        </div>
+        <?php if ( '' !== $additional_information ) : ?>
+            <div class="product-data">
+                <h3 class="card--title"><?php esc_html_e( 'Additional information', 'woocommerce' ); ?></h3>
+                <?php echo $additional_information; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generated by wc_display_product_attributes(). ?>
+            </div>
+        <?php endif; ?>
+        <div class="product__meta dietary--meta-flags txt--sm content-wrapper">
+            <?php wc_get_template( 'single-product/meta.php' ); ?>
+            <p class="dietary--disclaimer"><em>You will be able to choose your pickup time at checkout. Bon appétit!</em></p>
+        </div>
+    </div>
 </article>
+
+<?php if ( $upsells ) : ?>
+<div class="product__upsells">
+    <?php
+    wc_set_loop_prop( 'name', 'up-sells' );
+    wc_set_loop_prop( 'columns', 4 );
+    wc_get_template(
+        'single-product/up-sells.php',
+        array(
+            'upsells'        => $upsells,
+            'posts_per_page' => -1,
+            'orderby'        => 'rand',
+            'columns'        => 4,
+        )
+    );
+    ?>
+</div>
+<?php endif; ?>
+<section class="product__related">
+    <?php
+    wc_set_loop_prop( 'name', 'related' );
+    wc_set_loop_prop( 'columns', 5 );
+    wc_get_template( 'single-product/related.php', array( 'related_products' => $related_products ) );
+    ?>
+</section>
 <?php
 if ( isset( WC()->structured_data ) ) {
 	WC()->structured_data->generate_product_data( $product );

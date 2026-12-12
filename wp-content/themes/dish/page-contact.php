@@ -89,15 +89,19 @@
                 </div>
             </div>
         </section>
-        <?php /* ── 3. Upcoming Classes ─────────────────────────────────────────── */ ?>
-        <?php dish_the_upcoming_classes( [
-            'limit'         => 4,
-            'section_class' => 'dish-home-upcoming',
-            'grid_class'    => 'grid-general grid--4col',
-            'dedupe_by_template'   => true,
-        ] ); ?>
+        
 
     </main>
 <?php get_sidebar(); ?>
+
+</div>
+<div class="fluid-content">
+<?php /* ── 3. Upcoming Classes ─────────────────────────────────────────── */ ?>
+<?php dish_the_upcoming_classes( [
+    'limit'         => 4,
+    'section_class' => 'dish-home-upcoming',
+    'grid_class'    => 'grid-general grid--4col',
+    'dedupe_by_template'   => true,
+] ); ?>
 </div>
 <?php get_footer(); ?>

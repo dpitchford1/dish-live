@@ -124,7 +124,7 @@
         //margin: 0 0 3vh;
         padding-top: 1.2rem;
         padding-bottom: 0.8rem;
-        z-index: 0;
+        z-index: 1;
         line-height: normal;
     }
 
@@ -211,7 +211,10 @@
 /* Min width 1440px
 ---------------------------------------------- */
 @mixin bp-1440() { 
-
+    .subnav--global {
+        position: sticky;
+        top: 3rem;
+    }
 }
 
 /* Min width 1600px

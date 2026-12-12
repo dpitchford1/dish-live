@@ -127,7 +127,7 @@ if ( $is_private ) {
 			<?php // waitlist button rendered below in the CTA block ?>
 			<?php endif; ?>
 		</div>
-
+        <div class="card--actions">
 		<?php if ( $is_past ) : ?>
 			<span class="button button--disabled card--past" aria-disabled="true">
 				<?php esc_html_e( 'Class completed', 'dish-events' ); ?>
@@ -155,7 +155,7 @@ if ( $is_private ) {
 				<?php esc_html_e( 'Book Now', 'dish-events' ); ?>
 			</a>
 		<?php endif; ?>
-
+        </div>
 	</div>
 
 </article>

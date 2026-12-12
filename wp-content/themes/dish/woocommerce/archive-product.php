@@ -53,10 +53,40 @@ if ( is_shop() ) {
     </div>
 </section>
 
-<?php /* ── Breadcrumb ─────────────────────────────────────── */ ?>
-<!-- <div class="fluid-content breadcrumb"> -->
-	<?php // woocommerce_breadcrumb(); ?>
-<!-- </div> -->
+<?php /* ── Category menu ─────────────────────────────────────── */ ?>
+<?php
+$current_category_id = is_product_category() ? (int) get_queried_object_id() : 0;
+$current_category    = $current_category_id ? get_queried_object() : null;
+$nav_parent_id       = $current_category instanceof \WP_Term ? (int) $current_category->parent : 0;
+$product_categories  = woocommerce_get_product_subcategories( $nav_parent_id );
+
+if ( ! empty( $product_categories ) ) :
+	?>
+	<nav class="product-categories subnav--global fluid-content" aria-label="<?php esc_attr_e( 'Product categories', 'basecamp' ); ?>">
+        <input type="checkbox" id="dropdown" class="subnav--checkbox" />
+        <label for="dropdown" class="dropdown-btn">
+            <span>Shop For:</span>
+            <span class="arrow"></span>
+        </label>
+        <span class="filter-label">Shop For: </span>
+		<ul class="subnav--menu"></ul>
+		<ul class="subnav--menu">
+			<?php if ( is_product_category() ) : ?>
+				<li>
+					<a href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>"><?php esc_html_e( 'All products', 'basecamp' ); ?></a>
+				</li>
+			<?php endif; ?>
+			<?php foreach ( $product_categories as $product_category ) : ?>
+				<?php $category_link = get_term_link( $product_category ); ?>
+				<?php if ( is_wp_error( $category_link ) ) continue; ?>
+				<li>
+					<a href="<?php echo esc_url( $category_link ); ?>"<?php echo is_product_category( $product_category->slug ) ? ' class="menu--selected" aria-current="page"' : ''; ?>><?php echo esc_html( $product_category->name ); ?></a>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	</nav>
+<?php endif; ?>
+
 
 <?php /* ── Main Content ───────────────────────────────────── */ ?>
 <main id="main-content" class="main--content fluid-content">

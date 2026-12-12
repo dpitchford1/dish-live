@@ -180,7 +180,7 @@ span.dish-format-pill {
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--dish-border);
     margin-bottom: 1rem;
 
     .card--img {
@@ -197,9 +197,9 @@ span.dish-format-pill {
     }
     .card--date {
         display: block;
-        color: var( --dish-primary );
+        color: var( --dish-primary-hover );
         font-size: .8125rem;
-        font-weight: 600;
+        //font-weight: 600;
         text-transform: uppercase;
         letter-spacing: .04em;
     }
@@ -211,9 +211,11 @@ span.dish-format-pill {
         align-items: center;
         gap: .75rem;
         flex-wrap: wrap;
+        justify-content: space-between;
     }
     .card--price {
         font-weight: 300;
+        color: var( --dish-primary );
     }
 
     .card--spots {
@@ -223,10 +225,19 @@ span.dish-format-pill {
     .card-spots--low      { color: var( --dish-warn );   }
     .card-spots--soldout { color: var( --dish-danger );  font-weight: 600; } 
 
-    .button{
+    .card--actions {
+        width: 100%;
+        display: flex;
+        justify-content: end;
+        gap: .5rem;
         margin-top: auto;
-        align-self: flex-start;
+        padding-top: 1rem;
     }
+    .button{
+            margin-top: auto;
+            align-self: flex-start;
+        }
+    
 }
 
 .card--featured{
@@ -304,7 +315,7 @@ span.dish-format-pill {
 }
 
 .split-grid--card {
-    border-bottom: 3px solid #eee;
+    border-bottom: 3px solid var(--dish-border);
 
     .card--img{
         display: block;
@@ -393,7 +404,7 @@ span.dish-format-pill {
 .dietary--meta-flags{
     margin: 0.75rem 0 1.3rem;
     padding-top: 0.75rem;
-    border-top: 1px solid #eee;
+    border-top: 1px solid var(--dish-border);
  
     .dietary--flags{
         margin: 0 0 0.25rem;
@@ -473,7 +484,7 @@ span.dish-format-pill {
     }
 
     .full--card {
-        border: 1px solid #eee;
+        border: 1px solid var(--dish-border);
 
         .card--title{
             margin-bottom: 1rem;
@@ -523,7 +534,7 @@ span.dish-format-pill {
         gap: 0;
         overflow: hidden;
         padding-bottom: 2.5rem;
-        border-bottom: 1px solid #eee;
+        border-bottom: 1px solid var(--dish-border);
 
         .card--img{
             // display: block;
@@ -559,7 +570,7 @@ span.dish-format-pill {
         .card--flags{
             margin-top: 0.75rem;
             padding-top: 0.75rem;
-            border-top: 1px solid #eee;
+            border-top: 1px solid var(--dish-border);
         }
         .dietary--flags{
             margin: 0 0 0.25rem;
