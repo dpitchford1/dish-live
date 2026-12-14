@@ -17,8 +17,7 @@
 
 <?php /* css files here when ready */ ?>
 <link rel="stylesheet" href="/assets/css/build/a-dish-global.min.css" media="print" onload="this.onload=null;this.removeAttribute('media');" fetchpriority="high">
-<link rel="stylesheet" href="/assets/css/build/a-dish-events.min.css" media="print" onload="this.onload=null;this.removeAttribute('media');" fetchpriority="high">
-<link rel="stylesheet" href="/assets/css/build/a-dish-shop.min.css" media="print" onload="this.onload=null;this.removeAttribute('media');" fetchpriority="high">
+
 
 <?php /* favicon */ ?>
 <link rel="icon" href="/favicon.ico" sizes="any">

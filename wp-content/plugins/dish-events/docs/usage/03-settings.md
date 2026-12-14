@@ -107,20 +107,18 @@ Controls the checkout form behaviour and any global custom fields collected at c
 
 ## Payments
 
-Configure the payment gateway.
+Dish Events uses WooCommerce as its payment bridge. Configure and test Stripe, PayPal, or another WooCommerce-compatible gateway in **WooCommerce → Settings → Payments**; Dish Events does not store gateway credentials.
 
 | Setting | Description |
 |---|---|
-| **Active gateway** | Select the payment gateway: PayPal, Stripe (future), or None (for free classes) |
+| **WooCommerce checkout** | When enabled and WooCommerce is active, paid classes continue to WooCommerce secure checkout. Disable it to use the native Dish Events flow without deactivating WooCommerce. |
+| **WooCommerce connection** | Lists the currently available payment gateways and links to the WooCommerce payment settings. |
 
-**PayPal section:**
+If WooCommerce is deactivated later, Dish Events automatically uses its native booking flow even if the checkbox remains enabled. With native flow enabled, paid classes follow the existing pay-at-studio/manual status behavior; free classes still complete immediately.
 
-| Setting | Description |
-|---|---|
-| **Mode** | Sandbox (testing) or Live. Use Sandbox while testing; switch to Live when ready to take real payments. |
-| **Client ID** | Your PayPal App client ID. Found in PayPal Developer Dashboard → My Apps & Credentials → your app. |
+Paid WooCommerce checkout creates a pending Dish booking, adds a hidden non-taxable virtual booking line to WooCommerce, and redirects to WooCommerce checkout. A paid WooCommerce order marks the booking Completed; failed, cancelled, and refunded orders update the booking to the matching status.
 
-> **Testing payments:** With Mode set to Sandbox, no real money moves. Use PayPal's sandbox test accounts to simulate successful and failed payments.
+> Test in the gateway's sandbox/test mode first. Payment methods and credentials are managed by WooCommerce, so each installed gateway's sandbox and webhook requirements still apply.
 
 ---
 

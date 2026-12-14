@@ -199,8 +199,13 @@ final class Plugin {
 		// registration needed at bootstrap time.
 
 		// -------------------------------------------------------------------------
-		// Phase 9 — Booking & Checkout (guest-first, payment stub)
+		// Phase 9 — Booking & Checkout (guest-first, WooCommerce payment bridge)
 		// -------------------------------------------------------------------------
+
+		// WooCommerce owns payment collection through its active gateways. This
+		// bridge adds each pending booking to checkout and syncs the order status.
+		$payment_gateway = new \Dish\Events\Payments\WooCommerceGateway();
+		$payment_gateway->register_hooks( $this->loader );
 
 		// Public AJAX: dish_process_booking (complete checkout) + dish_release_hold.
 		// Both are nopriv so guests can submit without being logged in.

@@ -4,8 +4,8 @@
  *
  * Handles all nopriv (guest-accessible) AJAX actions for the checkout flow:
  *
- *   dish_process_booking  — validate fields, call BookingManager::complete(),
- *                           return success + redirect URL.
+ *   dish_process_booking  — validate fields, create the booking, then return
+ *                           WooCommerce checkout or confirmation URL.
  *   dish_release_hold     — explicit hold release when a user cancels checkout
  *                           or navigates away (fired via beacon / beforeunload).
  *
@@ -28,6 +28,7 @@ use Dish\Events\Booking\BookingManager;
 use Dish\Events\Booking\CheckoutTimer;
 use Dish\Events\Core\Loader;
 use Dish\Events\Data\BookingRepository;
+use Dish\Events\Payments\WooCommerceGateway;
 
 /**
  * Class PublicAjax
@@ -140,6 +141,37 @@ final class PublicAjax {
 			? $_POST['attendees']
 			: [];
 
+		$create_account = ! is_user_logged_in() && ! empty( $_POST['create_account'] ) && get_option( 'users_can_register' );
+		$username       = '';
+		$password       = '';
+		if ( $create_account ) {
+			$username_raw = $_POST['account_username'] ?? '';
+			$password_raw = $_POST['account_password'] ?? '';
+			$username     = is_string( $username_raw ) ? sanitize_user( wp_unslash( $username_raw ), true ) : '';
+			$password     = is_string( $password_raw ) ? wp_unslash( $password_raw ) : '';
+
+			if ( '' === $username ) {
+				wp_send_json_error(
+					[ 'message' => __( 'Please enter a username for your account.', 'dish-events' ), 'field' => 'account_username' ],
+					422
+				);
+			}
+
+			if ( username_exists( $username ) ) {
+				wp_send_json_error(
+					[ 'message' => __( 'That username is already taken. Please choose another.', 'dish-events' ), 'field' => 'account_username' ],
+					422
+				);
+			}
+
+			if ( strlen( $password ) < 8 ) {
+				wp_send_json_error(
+					[ 'message' => __( 'Your password must be at least 8 characters.', 'dish-events' ), 'field' => 'account_password' ],
+					422
+				);
+			}
+		}
+
 		$attendees = [];
 		for ( $i = 0; $i < $qty; $i++ ) {
 			$raw      = is_array( $raw_attendees[ $i ] ?? null ) ? $raw_attendees[ $i ] : [];
@@ -169,31 +201,7 @@ final class PublicAjax {
 
 		// ── Optional account creation ─────────────────────────────────────────
 		// Respect the WP "Anyone can register" setting (Settings → General).
-		if ( ! is_user_logged_in() && ! empty( $_POST['create_account'] ) && get_option( 'users_can_register' ) ) {
-			$username = sanitize_user( wp_unslash( $_POST['account_username'] ?? '' ), true );
-			$password = wp_unslash( $_POST['account_password'] ?? '' );
-
-			if ( '' === $username ) {
-				wp_send_json_error(
-					[ 'message' => __( 'Please enter a username for your account.', 'dish-events' ), 'field' => 'account_username' ],
-					422
-				);
-			}
-
-			if ( username_exists( $username ) ) {
-				wp_send_json_error(
-					[ 'message' => __( 'That username is already taken. Please choose another.', 'dish-events' ), 'field' => 'account_username' ],
-					422
-				);
-			}
-
-			if ( strlen( $password ) < 8 ) {
-				wp_send_json_error(
-					[ 'message' => __( 'Your password must be at least 8 characters.', 'dish-events' ), 'field' => 'account_password' ],
-					422
-				);
-			}
-
+		if ( $create_account ) {
 			$user_id = wp_create_user( $username, $password, $email );
 
 			if ( ! is_wp_error( $user_id ) ) {
@@ -213,12 +221,39 @@ final class PublicAjax {
 		// Build confirmation URL.
 		$details_pid = (int) Settings::get( 'booking_details_page', 0 );
 
-		$redirect_url = $details_pid
+		$confirmation_url = $details_pid
 			? add_query_arg(
 				[ 'booking_id' => $booking_id, 'key' => $booking_key ],
 				get_permalink( $details_pid )
 			)
 			: home_url( '/' );
+
+		$total_cents = (int) get_post_meta( $booking_id, 'dish_ticket_total_cents', true );
+		$pay_at_studio = ! WooCommerceGateway::should_use_checkout();
+		if ( $pay_at_studio ) {
+			update_post_meta( $booking_id, 'dish_gateway', 'manual' );
+		}
+
+		if ( $total_cents > 0 && ! $pay_at_studio ) {
+			if ( ! WooCommerceGateway::is_available() ) {
+				BookingRepository::update_status( $booking_id, 'dish_failed' );
+				wp_send_json_error(
+					[ 'message' => __( 'Online payments are currently unavailable. Please contact the studio.', 'dish-events' ) ],
+					503
+				);
+			}
+
+			$redirect_url = WooCommerceGateway::checkout_url_for_booking( $booking_id );
+			if ( is_wp_error( $redirect_url ) ) {
+				BookingRepository::update_status( $booking_id, 'dish_failed' );
+				wp_send_json_error( [ 'message' => $redirect_url->get_error_message() ], 500 );
+			}
+		} else {
+			if ( 0 === $total_cents ) {
+				BookingRepository::update_status( $booking_id, 'dish_completed' );
+			}
+			$redirect_url = $confirmation_url;
+		}
 
 		wp_send_json_success( [
 			'booking_id'   => $booking_id,

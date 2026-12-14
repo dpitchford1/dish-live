@@ -32,7 +32,9 @@
         </div>
     </div>
 </section>
-<?php the_subnav(); ?>
+
+<?php the_subnav('label', 'Explore Dish:'); ?>
+
 <div class="fluid-content has--aside">
     <main id="main-content" class="main--content inner--content">
         <?php // Edit the loop in /templates/loop. Or roll your own. ?>

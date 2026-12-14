@@ -26,33 +26,7 @@ $has_gallery = $slide_count > 1;
 if ( $has_gallery && empty( $GLOBALS['dish_product_gallery_script_added'] ) ) {
 	$GLOBALS['dish_product_gallery_script_added'] = true;
 	wp_add_inline_script(
-		'dish-swiper', '(function () { "use strict";
-function initProductGallery() {
-	var galleries = document.querySelectorAll(".dish-shop-swiper");
-	galleries.forEach(function (gallery) { if (gallery.dataset.swiperInitialized === "true" || gallery.querySelectorAll(".swiper-slide").length < 2 || typeof Swiper === "undefined") { return; }
-		gallery.dataset.swiperInitialized = "true";
-		new Swiper(gallery, {
-			loop: true, lazy: true, autoplay: false, slidesPerView: 1, watchOverflow: true, spaceBetween: 0, keyboard: { enabled: true, onlyInViewport: true },
-			pagination: { el: gallery.querySelector(".swiper-pagination"), clickable: true },
-			navigation: { nextEl: gallery.querySelector(".swiper-button-next"), prevEl: gallery.querySelector(".swiper-button-prev") }
-		});
-	});
-}
-jQuery(document.body).on("wc-product-gallery-before-destroy", function (event, gallery) {
-	var swiper = gallery.querySelector(".dish-shop-swiper");
-	if (swiper && swiper.swiper) {
-		swiper.swiper.destroy(true, true);
-	}
-});
-jQuery(document.body).on("wc-product-gallery-after-init", function () {
-	initProductGallery();
-});
-if (document.readyState === "loading") {
-	document.addEventListener("DOMContentLoaded", initProductGallery);
-} else {
-	initProductGallery();
-}
-}());'
+		'dish-swiper', '(function(){"use strict";function initProductGallery(){var galleries=document.querySelectorAll(".dish-shop-swiper");galleries.forEach(function(gallery){if(gallery.dataset.swiperInitialized==="true"||gallery.querySelectorAll(".swiper-slide").length<2||typeof Swiper==="undefined"){return}gallery.dataset.swiperInitialized="true";new Swiper(gallery,{loop:true,lazy:true,autoplay:false,slidesPerView:1,watchOverflow:true,spaceBetween:0,keyboard:{enabled:true,onlyInViewport:true},pagination:{el:gallery.querySelector(".swiper-pagination"),clickable:true},navigation:{nextEl:gallery.querySelector(".swiper-button-next"),prevEl:gallery.querySelector(".swiper-button-prev")}})})}jQuery(document.body).on("wc-product-gallery-before-destroy",function(event,gallery){var swiper=gallery.querySelector(".dish-shop-swiper");if(swiper&&swiper.swiper){swiper.swiper.destroy(true,true)}});jQuery(document.body).on("wc-product-gallery-after-init",function(){initProductGallery()});if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",initProductGallery)}else{initProductGallery()}}());'
 	);
 }
 ?>

@@ -135,7 +135,7 @@ while ( have_posts() ) :
                 <h2 class="section-heading sizes-lg">
                     <?php echo esc_html( sprintf( __( 'Other %s Classes', 'dish-events' ), $format_title ) ); /* translators: %s: format name e.g. "Hands On" */?>
                 </h2>
-                <div class="grid-general grid--4col">
+                <div class="grid-general grid--5col">
                     <?php $suppress_format_pill = true; ?>
                     <?php foreach ( $standard_templates as $template ) : ?>
                         <?php include locate_template( 'dish-events/class-templates/card.php' ); ?>

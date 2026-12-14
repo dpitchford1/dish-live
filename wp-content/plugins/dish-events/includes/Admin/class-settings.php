@@ -62,7 +62,15 @@ final class Settings {
 		$defaults = Activator::default_settings();
 
 		if ( array_key_exists( $key, $all ) ) {
-			return $all[ $key ];
+			$value = $all[ $key ];
+			if ( 'active_gateway' === $key && in_array( $value, [ 'paypal', 'stripe' ], true ) ) {
+				return 'woocommerce';
+			}
+			return $value;
+		}
+
+		if ( 'use_woocommerce_checkout' === $key ) {
+			return 'none' !== (string) ( $all['active_gateway'] ?? $defaults['active_gateway'] ?? 'woocommerce' );
 		}
 
 		return $defaults[ $key ] ?? $default;
@@ -270,6 +278,7 @@ final class Settings {
 		// Checkbox / boolean fields (present = true, absent = false).
 		$checkbox_keys = [
 			'timezone_display', 'hide_past_classes', 'show_class_type_on_calendar',
+			'use_woocommerce_checkout',
 			'open_class_in_new_tab', 'google_calendar_link',
 			'ical_download', 'show_qr_on_booking', 'guest_checkout',
 			'allow_account_creation',
@@ -312,6 +321,7 @@ final class Settings {
 			'general'  => [ 'timezone_display' ],
 			'calendar' => [ 'hide_past_classes', 'show_class_type_on_calendar', 'open_class_in_new_tab' ],
 			'checkout' => [ 'terms_enabled' ],
+			'payments' => [ 'use_woocommerce_checkout' ],
 			'emails'   => [
 				'email_booking_confirmation_enabled', 'email_booking_cancelled_enabled',
 				'email_booking_reminder_enabled',     'email_waitlist_available_enabled',
@@ -569,31 +579,17 @@ final class Settings {
 
 		add_settings_section( 'dish_payments', '', '__return_null', $page );
 
-		$this->field( $page, 'dish_payments', 'active_gateway', __( 'Active gateway', 'dish-events' ), [ $this, 'render_select' ], [
-			'options' => [
-				'paypal' => 'PayPal',
-				'stripe' => 'Stripe',
-				'none'   => __( 'None (free classes only)', 'dish-events' ),
-			],
+		$this->field( $page, 'dish_payments', 'use_woocommerce_checkout', __( 'WooCommerce checkout', 'dish-events' ), [ $this, 'render_checkbox' ], [
+			'label' => __( 'Use the WooCommerce payment flow for paid classes when WooCommerce is active', 'dish-events' ),
+			'desc'  => __( 'Turn this off to use the native Dish Events flow. If WooCommerce is later deactivated, Dish Events also falls back automatically.', 'dish-events' ),
 		] );
 
 		add_settings_section(
-			'dish_payments_paypal',
-			'<hr><h2>' . esc_html__( 'PayPal', 'dish-events' ) . '</h2>',
-			'__return_null',
+			'dish_payments_woocommerce',
+			'<hr><h2>' . esc_html__( 'WooCommerce connection', 'dish-events' ) . '</h2>',
+			[ $this, 'render_woocommerce_payment_help' ],
 			$page
 		);
-
-		$this->field( $page, 'dish_payments_paypal', 'paypal_mode', __( 'Mode', 'dish-events' ), [ $this, 'render_select' ], [
-			'options' => [
-				'sandbox' => __( 'Sandbox (testing)', 'dish-events' ),
-				'live'    => __( 'Live', 'dish-events' ),
-			],
-		] );
-
-		$this->field( $page, 'dish_payments_paypal', 'paypal_client_id', __( 'Client ID', 'dish-events' ), [ $this, 'render_text' ], [
-			'desc' => __( 'From PayPal Developer Dashboard → My Apps & Credentials.', 'dish-events' ),
-		] );
 	}
 
 	// =========================================================================
@@ -974,7 +970,36 @@ JS;
 	// Render helpers
 	// =========================================================================
 
-	/** @param array<string, mixed> $args */
+	public function render_woocommerce_payment_help(): void {
+		$gateways = [];
+		if ( class_exists( 'WooCommerce' ) && function_exists( 'WC' ) && WC()->payment_gateways() ) {
+			$gateways = array_map(
+				static fn( $gateway ) => (string) $gateway->get_title(),
+				WC()->payment_gateways()->get_available_payment_gateways()
+			);
+		}
+
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			printf( '<p>%s</p>', esc_html__( 'WooCommerce is inactive. Dish Events will use its native booking flow automatically.', 'dish-events' ) );
+			return;
+		}
+
+		if ( $gateways ) {
+			printf(
+				'<p>%s</p>',
+				esc_html( sprintf( __( 'Ready: %s', 'dish-events' ), implode( ', ', $gateways ) ) )
+			);
+		} else {
+			printf( '<p>%s</p>', esc_html__( 'No available WooCommerce payment gateway has been configured yet.', 'dish-events' ) );
+		}
+
+		printf(
+			'<p><a href="%s">%s</a></p>',
+			esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout' ) ),
+			esc_html__( 'Configure WooCommerce payment gateways', 'dish-events' )
+		);
+	}
+
 	public function render_text( array $args ): void {
 		$key   = $args['key'];
 		$value = self::get( $key, '' );
@@ -1029,6 +1054,7 @@ JS;
 		$key     = $args['key'];
 		$checked = (bool) self::get( $key, false );
 		$label   = $args['label'] ?? '';
+		$desc    = $args['desc'] ?? '';
 		printf(
 			'<label><input type="checkbox" id="dish_%1$s" name="%2$s[%1$s]" value="1" %3$s> %4$s</label>',
 			esc_attr( $key ),
@@ -1036,6 +1062,9 @@ JS;
 			checked( $checked, true, false ),
 			esc_html( $label )
 		);
+		if ( $desc ) {
+			echo '<p class="description">' . esc_html( $desc ) . '</p>';
+		}
 	}
 
 	/** @param array<string, mixed> $args */

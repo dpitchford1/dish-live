@@ -40,12 +40,12 @@ if ( ! $checkout->is_registration_enabled() && $checkout->is_registration_requir
 
 		<?php do_action( 'woocommerce_checkout_before_customer_details' ); ?>
 
-		<div class="content-wrapper" id="customer_details">
-            <h2 class="section-subtitle"><?php esc_html_e( 'Customer Details', 'woocommerce' ); ?></h2>
+		<section class="content-wrapper" id="customer_details">
+            <h2 class="section-heading sizes-lg has--underline"><?php esc_html_e( 'Customer Details', 'woocommerce' ); ?></h2>
             <?php do_action( 'woocommerce_checkout_billing' ); ?>
             <?php do_action( 'woocommerce_checkout_shipping' ); ?>
             <?php // do_action( 'woocommerce_checkout_shipping' ); ?>
-		</div>
+        </section>
 		<?php do_action( 'woocommerce_checkout_after_customer_details' ); ?>
 
 	<?php endif; ?>

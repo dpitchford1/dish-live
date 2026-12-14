@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Dish\Events\Admin\Settings;
+use Dish\Events\Data\ClassTemplateRepository;
 
 get_header();
 
@@ -28,6 +29,7 @@ while ( have_posts() ) :
 	$format          = $format_id ? get_post( $format_id ) : null;
 	$format_color    = $format ? ( (string) get_post_meta( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
 	$format_title    = $format ? $format->post_title : '';
+	$gallery_ids     = ClassTemplateRepository::get_gallery_ids( $template_id );
 
 	// Enquiry page URL.
 	$enquiry_page_id  = (int) Settings::get( 'enquiry_page', 0 );
@@ -51,7 +53,7 @@ while ( have_posts() ) :
         <div class="hero--text-block">
             <div class="hero--cta">
             <div class="hero--content">
-                <h1 class="hero-heading hero-heading--lg"><?php the_title(); ?></h1>
+                <h1 class="hero-heading hero-heading--lg">Private Event: <?php the_title(); ?></h1>
             </div>
            </div>
         </div>
@@ -61,38 +63,85 @@ while ( have_posts() ) :
 <div class="fluid-content breadcrumb"><?php dish_the_breadcrumb(); ?></div>
 
 <?php /* ── Main Content ─────────────────────────────────────────── */ ?>
-<div class="content--region has--aside fluid-content">
 
-    <main id="main-content" class="main--content inner--content">
-		<section id="post-<?php the_ID(); ?>" <?php post_class( 'private-event' ); ?>>
 
-            <div class="private-event__hero-content">
-                <?php if ( $format_title ) : ?>
-                    <p class="private-event__format-label" style="color:<?php echo esc_attr( $format_color ); ?>">
-                        <?php echo esc_html( $format_title ); ?>
-                    </p>
-                <?php endif; ?>
+<main id="main-content" class="main--content fluid-content event--region">
 
-                <?php if ( has_excerpt() ) : ?>
-                    <p class="private-event__intro"><?php echo wp_kses_post( get_the_excerpt() ); ?></p>
-                <?php endif; ?>
-            </div>
+    <section class="grid-general grid--2col" id="post-<?php the_ID(); ?>">
+
+    <!-- <section id="post-<?php the_ID(); ?>" <?php post_class( 'private-event' ); ?>> -->
 
         <?php // ── Body content ─────────────────────────────────────────── ?>
         <?php if ( get_the_content() ) : ?>
-            <article class="private-event__body entry--content">
+            <article class="layout--tweak entry--content">
                 <?php the_content(); ?>
             </article>
         <?php endif; ?>
 
-            <?php // ── Enquiry CTA ───────────────────────────────────────────── ?>
-            <p class="private-event__cta">
-                <a href="<?php echo esc_url( $enquiry_url ); ?>" class="button button--secondary"><?php esc_html_e( 'Enquire About This Event', 'dish-events' ); ?></a>
-            </p>
 
-		</section>
-	</main>
-</div>
+        <!-- <div class="private-event__hero-content">
+            <?php if ( $format_title ) : ?>
+                <p class="private-event__format-label" style="color:<?php echo esc_attr( $format_color ); ?>">
+                    <?php echo esc_html( $format_title ); ?>
+                </p>
+            <?php endif; ?>
+
+            <?php if ( has_excerpt() ) : ?>
+                <p class="private-event__intro"><?php echo wp_kses_post( get_the_excerpt() ); ?></p>
+            <?php endif; ?>
+        </div> -->
+
+    
+
+    <?php // ── Gallery ───────────────────────────────────────────────── ?>
+    <?php if ( ! empty( $gallery_ids ) ) : ?>
+        <section class="featured--gallery featured-sidebar--type" aria-label="<?php esc_attr_e( 'Private event gallery', 'dish-events' ); ?>">
+            <?php if ( $format_title ) : ?>
+                <p class="private-event__format-label" style="color:<?php echo esc_attr( $format_color ); ?>">
+                    <?php echo esc_html( $format_title ); ?>
+                </p>
+            <?php endif; ?>
+            <div class="content-wrapper">
+                <a href="<?php echo esc_url( $enquiry_url ); ?>" class="button button--secondary"><?php esc_html_e( 'Enquire About This Event', 'dish-events' ); ?></a>
+                <a class="button button--primary" href="https://www.dishcookingstudio.com/s/Dish-Event-Package-2026.pdf" download="Download Our Events Package">Download Our Events Package</a>
+            </div>
+            <div class="swiper dish-template-swiper private-event-swiper">
+                <div class="swiper-wrapper">
+                    <?php foreach ( $gallery_ids as $attachment_id ) :
+                        $image = wp_get_attachment_image( $attachment_id, 'basecamp-img-m', false, [ 'loading' => 'lazy' ] );
+                        if ( ! $image ) {
+                            continue;
+                        }
+                    ?>
+                        <div class="swiper-slide">
+                            <figure class="dish-template-swiper__item">
+                                <?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                            </figure>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <div class="swiper-pagination"></div>
+                <button type="button" class="swiper-button-prev" aria-label="<?php esc_attr_e( 'Previous image', 'dish-events' ); ?>"></button>
+                <button type="button" class="swiper-button-next" aria-label="<?php esc_attr_e( 'Next image', 'dish-events' ); ?>"></button>
+            </div>
+        </section>
+    <?php endif; ?>
+
+        <?php // ── Enquiry CTA ───────────────────────────────────────────── ?>
+        <!-- <p class="private-event__cta">
+            <a href="<?php echo esc_url( $enquiry_url ); ?>" class="button button--secondary"><?php esc_html_e( 'Enquire About This Event', 'dish-events' ); ?></a>
+        </p> -->
+
+    </section>
+    
+</main>
+
+<section class="fluid-content spotlight-wrapper content-region has-card--bg">
+    <h2 class="section-heading sizes-lg">Our Private Class Types</h2>
+    <p class="section-intro">Explore the different types of private classes we offer at Dish Cooking Studio.</p>
+    <?php echo do_shortcode('[dish_class_types format_id="38" columns="5"]'); ?>
+    <?php // echo do_shortcode('[dish_class_types private_only="1"]'); ?>
+</section>
 	<?php
 endwhile;
 

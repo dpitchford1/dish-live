@@ -10,7 +10,7 @@
  *   4. cancel()    — release hold and delete timer explicitly.
  *
  * All monetary values are in integer cents throughout.
- * Stub payment: bookings are created with status 'dish_pending'.
+ * Bookings are created with status 'dish_pending' before WooCommerce payment.
  * The dish_booking_created action fires after a successful create so that
  * email/notification modules (Phase 10+) can hook in without touching this class.
  *
@@ -165,7 +165,7 @@ final class BookingManager {
 	 * Complete a booking: validate session, create the booking post, and
 	 * release the hold.
 	 *
-	 * Payment is stubbed for Phase 9 — bookings are saved as 'dish_pending'.
+	 * Online bookings are saved as 'dish_pending' until WooCommerce confirms payment.
 	 *
 	 * @param string $session_key    Active checkout session UUID.
 	 * @param array{
@@ -201,7 +201,7 @@ final class BookingManager {
 		[ 'fees_cents' => $fees_cents ] = self::calculate_fees( $ticket_type, $qty );
 		$total_cents = $price_cents * $qty + $fees_cents;
 
-		// Create the booking post (status: pending — payment stub).
+		// Create the booking post before handing payment to WooCommerce.
 		$booking_id = BookingRepository::create( [
 			'class_id'         => $class_id,
 			'customer_name'    => $customer['name']  ?? '',
@@ -212,7 +212,7 @@ final class BookingManager {
 			'ticket_qty'       => $qty,
 			'total_cents'      => $total_cents,
 			'transaction_id'   => '',
-			'gateway'          => 'manual',
+			'gateway'          => $total_cents > 0 ? 'woocommerce' : 'free',
 			'attendees'        => $attendees,
 			'status'           => 'dish_pending',
 		] );

@@ -28,6 +28,7 @@
  *   dish_checkout_fields    json    — array of {label,value} pairs
  *   dish_transaction_id     string  — payment-gateway transaction reference
  *   dish_gateway            string  — gateway slug e.g. "manual"
+ *   dish_wc_order_id        int     — linked WooCommerce order
  *   dish_booking_source     string  — checkout or private_event
  *   dish_booking_notes      json    — array of {note,author,date} admin notes
  *
@@ -100,6 +101,7 @@ final class BookingMetaBox {
 		$total_cents = (int)    get_post_meta( $post->ID, 'dish_ticket_total_cents', true );
 		$txn_id      = (string) get_post_meta( $post->ID, 'dish_transaction_id',     true );
 		$gateway     = (string) get_post_meta( $post->ID, 'dish_gateway',            true );
+		$wc_order_id = (int)    get_post_meta( $post->ID, 'dish_wc_order_id',         true );
 		$source      = (string) get_post_meta( $post->ID, 'dish_booking_source',     true );
 
 		$raw_attendees = get_post_meta( $post->ID, 'dish_attendees',      true ) ?: '[]';
@@ -131,6 +133,10 @@ final class BookingMetaBox {
 					. esc_html( $user_obj->user_login ) . '</a>)';
 			}
 		}
+
+		// Linked WooCommerce order when online payment was used.
+		$wc_order      = $wc_order_id && function_exists( 'wc_get_order' ) ? wc_get_order( $wc_order_id ) : null;
+		$wc_order_link = $wc_order ? $wc_order->get_edit_order_url() : '';
 
 		// Total formatted. Zero is valid for complimentary/private events.
 		$total_fmt = MoneyHelper::cents_to_display( $total_cents );
@@ -272,10 +278,22 @@ final class BookingMetaBox {
 			<?php endif; ?>
 
 			<!-- Section: Transaction Log -->
-			<?php if ( $txn_id || $gateway ) : ?>
+			<?php if ( $txn_id || $gateway || $wc_order_id ) : ?>
 			<div class="dish-booking-section">
 				<h3 class="dish-booking-section__title"><?php esc_html_e( 'Transaction Log', 'dish-events' ); ?></h3>
 				<table class="dish-detail-table">
+					<?php if ( $wc_order_id ) : ?>
+					<tr>
+						<th><?php esc_html_e( 'WooCommerce order', 'dish-events' ); ?></th>
+						<td>
+							<?php if ( $wc_order_link ) : ?>
+								<a href="<?php echo esc_url( $wc_order_link ); ?>">#<?php echo esc_html( (string) $wc_order_id ); ?></a>
+							<?php else : ?>
+								#<?php echo esc_html( (string) $wc_order_id ); ?>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<?php endif; ?>
 					<?php if ( $gateway ) : ?>
 					<tr>
 						<th><?php esc_html_e( 'Gateway', 'dish-events' ); ?></th>

@@ -46,6 +46,7 @@ dish-events/
 │   ├── Frontend/            ← Shortcodes, template loader, assets, public AJAX
 │   ├── Helpers/             ← DateHelper, MoneyHelper (stateless utility classes)
 │   ├── Notifications/       ← Email dispatch (NotificationService, EmailTemplate)
+│   ├── Payments/            ← WooCommerce payment bridge and order-status sync
 │   ├── Recurrence/          ← RecurrenceManager (generates/deletes child instances)
 │   ├── REST/                ← REST API endpoints
 │   └── Taxonomy/            ← (Reserved for taxonomy extras beyond CPT registration)
@@ -140,6 +141,7 @@ Static classes that use their own `init()` pattern (e.g. `DishDocs`) call `add_a
 | `Dish\Events\Data` | Repository classes — all DB reads/writes |
 | `Dish\Events\Frontend` | Shortcodes, template loader, public assets, public AJAX |
 | `Dish\Events\Booking` | BookingManager, CapacityManager, CheckoutTimer |
+| `Dish\Events\Payments` | WooCommerceGateway bridge |
 | `Dish\Events\Recurrence` | RecurrenceManager |
 | `Dish\Events\Notifications` | NotificationService, EmailTemplate |
 | `Dish\Events\REST` | ClassesEndpoint |

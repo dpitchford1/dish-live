@@ -5,7 +5,7 @@
 .grid-general:not(.hide-text, .heading){
     display: grid;
     gap: 0.5rem;
-    margin-bottom: 1.3rem;
+    margin-bottom: .3rem;
     //content-visibility: auto;
 
     > * {
@@ -96,6 +96,7 @@
 
     .grid-general:not(.hide-text){
         gap: 0.5rem 1rem;
+        margin-bottom: 1.3rem;
     }
 
     .grid--3col{

@@ -7,11 +7,16 @@
  * simpler account templates.
  *
  * Shortcodes registered:
- *   [dish_classes  limit="12" format_id=""]   → Class instance archive grid
- *   [dish_chefs    limit="12"]                → Chef card grid
- *   [dish_login]                              → WordPress login form
- *   [dish_register]                           → WordPress registration form
- *   [dish_profile]                            → Logged-in user booking history
+ *   [dish_classes]       → Class instance grid or calendar
+ *   [dish_chefs]         → Chef card grid
+ *   [dish_formats]       → Public format card grid
+ *   [dish_class_types]   → Class-template cards for a format
+ *   [dish_upcoming_menus] → Upcoming public class menus
+ *   [dish_menus]         → Full class-template menu catalogue
+ *   [dish_login]         → WordPress login form
+ *   [dish_register]      → WordPress registration form
+ *   [dish_profile]       → Logged-in user booking history
+ *   [dish_reviews]       → Cached Google reviews
  *
  * @package Dish\Events\Frontend
  */
@@ -92,6 +97,12 @@ final class Shortcodes {
 	 * @param array<string,string> $atts  Unused; reserved for future use.
 	 * @return string HTML output.
 	 */
+	public function render_profile( array $atts = [] ): string {
+		ob_start();
+		include Frontend::locate( 'account/profile.php' );
+		return (string) ob_get_clean();
+	}
+
 	/**
 	 * [dish_reviews] — renders Google reviews from the server-side transient cache.
 	 * Outputs nothing when no API credentials are configured or when the cache

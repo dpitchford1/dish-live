@@ -121,6 +121,7 @@ function basecamp_get_link_list( ?int $post_id = null ): array {
 	return \Basecamp\ThemeFunctions\MetaLinkList::get( $post_id );
 }
 require_once __DIR__ . '/inc/theme-functions/basecamp-analytics.php';
+require_once __DIR__ . '/inc/theme-functions/class-basecamp-gallery-page.php';
 
 // CPT scaffold — copy/rename for each project CPT, then uncomment and call ::init()
 // require_once __DIR__ . '/inc/theme-functions/basecamp-cpt-scaffold.php';

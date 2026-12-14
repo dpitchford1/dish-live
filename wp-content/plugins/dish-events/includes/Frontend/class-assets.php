@@ -17,6 +17,7 @@ namespace Dish\Events\Frontend;
 
 use Dish\Events\Admin\Settings;
 use Dish\Events\Core\Loader;
+use Dish\Events\Data\ClassTemplateRepository;
 
 /**
  * Class Assets
@@ -55,6 +56,8 @@ final class Assets {
 			[ 'dish-calendar' ],
 			DISH_EVENTS_VERSION
 		);
+
+		$this->enqueue_private_template_gallery();
 
 		// Calendar JS — only on the classes/calendar page.
 		$classes_page = (int) Settings::get( 'classes_page', 0 );
@@ -104,6 +107,30 @@ final class Assets {
 				true
 			);
 		}
+	}
+
+	/**
+	 * Load and initialize Swiper for a private class template with gallery images.
+	 */
+	private function enqueue_private_template_gallery(): void {
+		if ( ! is_singular( 'dish_class_template' ) ) {
+			return;
+		}
+
+		$template_id = get_queried_object_id();
+		$format_id   = (int) get_post_meta( $template_id, 'dish_format_id', true );
+		$is_private  = $format_id && (bool) get_post_meta( $format_id, 'dish_format_is_private', true );
+
+		if ( ! $is_private || empty( ClassTemplateRepository::get_gallery_ids( $template_id ) ) ) {
+			return;
+		}
+
+		wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
+		wp_enqueue_script( 'dish-swiper', site_url( '/assets/js/resources/swiper.min.js' ), [], '11.2.7', true );
+		wp_add_inline_script(
+			'dish-swiper',
+			'(function(){"use strict";function init(){document.querySelectorAll(".private-event-swiper").forEach(function(el){if(el.swiper){return}new Swiper(el,{loop:el.querySelectorAll(".swiper-slide").length>1,slidesPerView:1,spaceBetween:0,keyboard:{enabled:true,onlyInViewport:true},pagination:{el:el.querySelector(".swiper-pagination"),clickable:true},navigation:{nextEl:el.querySelector(".swiper-button-next"),prevEl:el.querySelector(".swiper-button-prev")}})})}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",init)}else{init()}}());'
+		);
 	}
 
 }

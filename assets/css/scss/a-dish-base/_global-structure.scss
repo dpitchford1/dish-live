@@ -24,9 +24,9 @@
 
 .content-region{
     overflow: hidden;
-    padding-top: 2rem; 
-    padding-bottom: 1rem;
-    margin-bottom: 3vh;
+    padding-top: 1rem; 
+    padding-bottom: 1.1rem;
+    margin-bottom: 1.5vh;
     }
 .content-wrapper{
     overflow: hidden;
@@ -53,12 +53,12 @@
 }
 
 .has--aside, .event--region{
-    padding-top: 5vh;
+    padding-top: 3rem;
 
     // move to bp-1024
-    .aside{
-        padding-top: .7rem;
-    }
+    // .aside{
+    //     padding-top: .7rem;
+    // }
 }
 
 body .breadcrumb + .has--aside, body .breadcrumb + .event--region{
@@ -106,6 +106,12 @@ body .breadcrumb + .has--aside, body .breadcrumb + .event--region{
     .fluid-content{
         padding-left: 3%;
         padding-right: 3%;
+        }
+    
+    .content-region{
+        padding-top: 2rem; 
+        padding-bottom: 1rem;
+        margin-bottom: 3vh;
         }
 
     // Layout Target: 2 column layout with aside - main content and sidebar

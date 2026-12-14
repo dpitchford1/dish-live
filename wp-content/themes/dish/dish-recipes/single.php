@@ -80,23 +80,31 @@ if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) :
     // On a single recipe, highlight the recipe's own category.
     $recipe_terms   = get_the_terms( $recipe_id, 'dish_recipe_category' );
     $current_cat_id = ( $recipe_terms && ! is_wp_error( $recipe_terms ) ) ? $recipe_terms[0]->term_id : 0;
+    $subnav_items = [ [
+        'title'   => __( 'All', 'dish-recipes' ),
+        'url'     => get_post_type_archive_link( 'dish_recipe' ),
+        'current' => ! $current_cat_id,
+        'class'   => 'recipe-filter-btn',
+    ] ];
+    foreach ( $categories as $cat ) {
+        $category_link = get_term_link( $cat );
+        if ( is_wp_error( $category_link ) ) {
+            continue;
+        }
+        $subnav_items[] = [
+            'title'   => $cat->name,
+            'url'     => $category_link,
+            'current' => $current_cat_id && $current_cat_id === $cat->term_id,
+            'class'   => 'recipe-filter-btn',
+        ];
+    }
+    the_subnav( [
+        'label'      => __( 'Filter By category:', 'dish-recipes' ),
+        'aria_label' => __( 'Filter recipes by category', 'dish-recipes' ),
+        'items'      => $subnav_items,
+    ] );
+endif;
 ?>
-<nav class="subnav--global fluid-content" aria-label="<?php esc_attr_e( 'Filter recipes by category', 'dish-recipes' ); ?>">
-    <input type="checkbox" id="dropdown" class="subnav--checkbox" />
-    <label for="dropdown" class="dropdown-btn">
-        <span>Filter By category:</span>
-        <span class="arrow"></span>
-    </label>
-    <span class="filter-label">Filter By category: </span>
-    <ul class="subnav--menu">
-        <!-- <li><span class="filter-label"><?php esc_html_e( 'Filter by category', 'dish-recipes' ); ?></span></li> -->
-        <li><a href="<?php echo esc_url( get_post_type_archive_link( 'dish_recipe' ) ); ?>" class="recipe-filter-btn<?php echo ! $current_cat_id ? ' menu--selected' : ''; ?>"><?php esc_html_e( 'All', 'dish-recipes' ); ?></a></li>
-        <?php foreach ( $categories as $cat ) : ?>
-            <li><a href="<?php echo esc_url( get_term_link( $cat ) ); ?>" class="recipe-filter-btn<?php echo ( $current_cat_id && $current_cat_id === $cat->term_id ) ? ' menu--selected' : ''; ?>"><?php echo esc_html( $cat->name ); ?></a></li>
-        <?php endforeach; ?>
-    </ul>
-</nav>
-<?php endif; ?>
 
 <section class="content-region spotlight-wrapper fluid-content recipe--content">
     <div class="grid-general grid--2col">

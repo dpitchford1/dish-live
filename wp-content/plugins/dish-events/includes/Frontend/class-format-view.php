@@ -125,7 +125,7 @@ final class FormatView {
 		}
 
 		$order     = strtoupper( (string) $atts['order'] ) === 'DESC' ? 'DESC' : 'ASC';
-		$col_count = max( 2, min( 4, (int) $atts['columns'] ) );
+		$col_count = max( 2, min( 5, (int) $atts['columns'] ) );
 
 		$templates = get_posts( [
 			'post_type'      => 'dish_class_template',

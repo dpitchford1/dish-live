@@ -15,9 +15,8 @@ declare( strict_types=1 );
  *      "Reserve My Spot" button.
  *   4. Localise `dishBooking` for dish-booking.js (timer expiry, AJAX data).
  *
- * Payment stub: clicking "Reserve My Spot" submits the form via AJAX.
- * BookingManager::complete() creates a dish_pending booking.
- * On success the JS redirects to the confirmation page.
+ * Paid bookings continue to WooCommerce checkout. Free classes and configured
+ * pay-at-studio bookings continue directly to the confirmation page.
  *
  * Theme override: {theme}/dish-events/booking/checkout.php
  *
@@ -35,6 +34,7 @@ use Dish\Events\Data\ClassRepository;
 use Dish\Events\Data\CheckoutFieldRepository;
 use Dish\Events\Helpers\DateHelper;
 use Dish\Events\Helpers\MoneyHelper;
+use Dish\Events\Payments\WooCommerceGateway;
 
 // ── Resolve class instance ────────────────────────────────────────────────────
 $class_id      = absint( $_GET['class_id'] ?? 0 );
@@ -161,6 +161,7 @@ $max_qty         = $available_spots === PHP_INT_MAX ? 8 : min( 8, $available_spo
 
 $terms_enabled = (bool) Settings::get( 'terms_enabled', false );
 $terms_label   = Settings::get( 'terms_label' ) ?: __( 'I agree to the Terms &amp; Conditions.', 'dish-events' );
+$pay_at_studio = ! WooCommerceGateway::should_use_checkout();
 
 // ── Inline JS config ─────────────────────────────────────────────────────────
 // Must be registered via a late wp_enqueue_scripts hook (priority 20) so that
@@ -235,13 +236,8 @@ get_header();
     
 <?php /* ── Main Content ─────────────────────────────────────────── */ ?>
 <main id="main-content" class="main--content inner--content">
-    <div class="content-region fluid-content">
-    <h2><?php esc_html_e( 'Class you are booking: ', 'dish-events' ); ?><?php echo esc_html( get_the_title( $class_id ) ); ?></h2>
-    <ul>
-        <li><?php esc_html_e( 'Class: ', 'dish-events' ); ?><?php echo esc_html( get_the_title( $class_id ) ); ?></li>
-        <li><?php esc_html_e( 'Date and time: ', 'dish-events' ); ?><time datetime="<?php echo esc_attr( DateHelper::format( $start_epoch, 'c' ) ); ?>"><?php echo esc_html( $date_label ); ?></time> from <?php echo esc_html( $time_label ); ?></li>
-    </ul>
-    <p><?php esc_html_e( 'Please fill out the form below to get cooking!', 'dish-events' ); ?></p>
+    <div class="entry--content entry--intro text--centered">
+        <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Complete Your Booking for ', 'dish-events' ); ?><?php echo esc_html( get_the_title( $class_id ) ); ?>.</h2>
     </div>
     <?php if ( $error ) : ?>
         <div class="dish-checkout__error dish-notice dish-notice--error">
@@ -482,23 +478,37 @@ get_header();
                         <span class="form--required" aria-hidden="true">*</span>
                     </label>
                 </div>
+                <p>If you are booking with a paper or plastic gift card that is NOT an e-gift card, <a href="/contact-us/">please contact us</a> to complete your booking.</p>
             <?php endif; ?>
 
-            <?php /* ── Payment stub ───────────────────────────────── */ ?>
+            <?php /* ── Payment ───────────────────────────────────── */ ?>
             <div class="dish-checkout__payment">
-                <p class="dish-checkout__payment-note"><?php esc_html_e( 'Payment will be collected at the studio. Your spot is reserved when you submit this form.', 'dish-events' ); ?></p>
+                <p class="dish-checkout__payment-note">
+                    <?php
+                    if ( $price_cents && ! $pay_at_studio ) {
+                        esc_html_e( 'You will complete secure payment on the next screen.', 'dish-events' );
+                    } elseif ( $price_cents ) {
+                        esc_html_e( 'Payment will be collected at the studio. Your spot is reserved when you submit this form.', 'dish-events' );
+                    } else {
+                        esc_html_e( 'This class is free. Your spot is reserved when you submit this form.', 'dish-events' );
+                    }
+                    ?>
+                </p>
             </div>
 
             <?php /* ── Submit ─────────────────────────────────────── */ ?>
             <div class="dish-checkout__submit-row" id="dish-submit-area">
-                <div class="dish-checkout__form-error" id="form--error" hidden></div>
+                <div class="dish-checkout__form-error" id="dish-form-error" hidden></div>
 
                 <button type="submit" class="dish-checkout__submit button button--primary" id="dish-submit-btn">
                     <?php if ( $price_cents ) : ?>
                         <?php
+                        $submit_label = $pay_at_studio
+                            ? __( 'Reserve my spot — %s', 'dish-events' )
+                            : __( 'Continue to payment — %s', 'dish-events' );
                         echo esc_html( sprintf(
                             /* translators: %s: total price */
-                            __( 'Reserve my spot — %s', 'dish-events' ),
+                            $submit_label,
                             MoneyHelper::cents_to_display( $total_cents )
                         ) );
                         ?>
@@ -511,13 +521,26 @@ get_header();
             </div>
 
         </form>
+        <div class="content-wrapper">
+            <h3 class="section-heading sizes-lg"><?php esc_html_e( 'Cancellation Policy', 'dish-events' ); ?></h3>
+            <p>Payment in full required at the time of registration. Please bring your gift card to the class if this is your method of payment. It is client's responsibility to be aware of the date and time of a class, a courtesy email may be sent to remind guests of an upcoming class, but we are not responsible if you do not receive the email. If you fail to show up to a class, no credit is offered and there are no make up classes.</p>
+
+            <p>Unfortunately, there are no refunds for classes.</p>
+
+            <p>Dish reserves the right to cancel or reschedule a class due to insufficient enrollment or circumstances beyond our control, with a minimum of 72 hours prior notice given to you, with a class credit issued to you for a future class.</p>
+            <p>A credit will be issued for a future class if we are provided with at least 1 week class cancellation notice by you. No changes are allowed if the class is missed or less than 1 week cancellation notice is given, however, we welcome you to send someone in your place. This is a strict policy, absolutely NO exceptions due to weather, illness, traffic etc. Consider our cooking classes like cooking “events” or a concert. If you failed to show up to a concert, you cannot get a credit back from the concert venue, no matter the reason. Please think of our classes the same way!</p>
+
+            <p>Requests for exceptions will be referred back to our cancellation policy.</p>
+
+            <p>We reserve the right to alter the menu or change the instructor if necessary.</p>
+        </div>
     </div><!-- .dish-checkout__form-wrap -->
 
 		<?php endif; ?>
 </main>
 <?php /* ── Class summary (sidebar) ──────────────────────────────── */ ?>
 <aside class="checkout--summary"> 
-    <h2 class="card-title sizes-sm"><?php esc_html_e( 'Your booking details', 'dish-events' ); ?></h2>
+    <h2 class="card-title sizes-md"><?php esc_html_e( 'Your booking details', 'dish-events' ); ?></h2>
 
     <?php if ( $template && has_post_thumbnail( $template_id ) ) : ?>
         <div class="dish-checkout__summary-image">

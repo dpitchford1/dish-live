@@ -37,7 +37,8 @@
     </div>
 </section>
 
-<?php the_subnav(); ?>
+<?php the_subnav('label', 'Contact Dish About:'); ?>
+
 <div class="fluid-content has--aside">
 
     <main id="main-content" class="main--content inner--content">

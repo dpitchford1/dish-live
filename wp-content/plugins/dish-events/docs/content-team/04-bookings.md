@@ -10,12 +10,12 @@ A booking record is created automatically when a customer begins the checkout pr
 
 1. Customer visits a class page → clicks **Book Now** → lands on the checkout page
 2. They fill in their details, choose a quantity, and submit the form
-3. The PayPal payment window opens — a booking record is created at this point with status **Pending**
-4. Customer completes payment in PayPal → the booking status updates to **Completed**
+3. A booking record is created with status **Pending**. When the WooCommerce checkout option is enabled and WooCommerce is active, the customer continues to WooCommerce secure checkout
+4. The available WooCommerce gateway (for example Stripe or PayPal) collects payment and the booking updates to **Completed**. If the option is disabled, or WooCommerce is inactive, the native Dish Events flow is used instead
 5. Confirmation email is sent to the customer; admin notification email is sent to the studio
-6. Customer is redirected to their booking details page
+6. The customer is redirected to their booking details page
 
-If the customer closes the PayPal window without paying, or if their session expires, the booking remains **Pending** and is eventually treated as abandoned.
+If the customer does not complete online payment, the pending booking is automatically marked failed after one hour so its seats can be released. Free classes complete immediately. Classes configured for payment at the studio remain pending until an admin confirms payment.
 
 ## Creating a Private Event Booking in Admin
 
@@ -76,7 +76,7 @@ Click **Export CSV** (above the list) to download the current filtered view as a
 Click any booking's title or ID to open the full booking detail screen. This shows:
 
 - **General Info** — booking ID, class, date, customer details, attendee count, total, payment method, transaction reference
-- **Transaction Log** — a timestamped record of every payment event (useful for troubleshooting PayPal issues)
+- **Payment details** — WooCommerce order, payment method, and transaction reference when available
 - **Customer Details** — name, email, phone
 - **Custom Fields** — any additional information collected at checkout (dietary requirements, special requests, etc.)
 - **Admin Notes** — internal notes visible only to admins
@@ -112,7 +112,7 @@ Use this after you have processed a refund via PayPal (or other means) and want 
 
 **Effect:** Status changes to Refunded → the seat is released → a refund notification email is sent to the customer.
 
-> The plugin does **not** automatically issue a refund to PayPal — this must be done manually through the PayPal dashboard first. Marking Refunded here is purely a record-keeping step.
+> Refunding a linked WooCommerce order synchronizes the Dish booking to **Refunded**. The Dish Events status action itself is a record-keeping step and does not issue a refund with the gateway; process the refund from the WooCommerce order or payment provider.
 
 ---
 
@@ -141,7 +141,7 @@ To check remaining capacity for a class:
 ## Common Gotchas
 
 **"A customer says they paid but their booking shows Pending"**
-This usually means the PayPal callback didn't complete (browser closed early, network issue). Check the Transaction Log on the booking for clues. If payment was confirmed in PayPal, use **Mark as Completed** to update the status manually and send the confirmation email.
+Check the linked WooCommerce order and gateway logs for the payment. If WooCommerce confirms payment but the booking did not update, use **Mark as Completed** only after verifying the transaction.
 
 **"A booking shows Completed but the customer didn't receive an email"**
 The confirmation email fires when the status transitions to Completed. If you manually mark a Pending booking as Completed, the email will send. Check the studio's spam filter too — the email sends from whatever address is set in **Dish Events → Settings → Emails**.

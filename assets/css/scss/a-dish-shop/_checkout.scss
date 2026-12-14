@@ -4,6 +4,7 @@
 
 .woocommerce-checkout-layout {
 	width: 100%;
+    padding-top: 1rem;
 }
 
 .checkout.has--aside .aside{
@@ -15,6 +16,18 @@
         }
     }
 }
+.woocommerce-checkout.has--aside{
+    padding-top: .5rem
+}
+.woocommerce-billing-fields, .woocommerce-additional-fields{
+
+    h3{
+        font-size: 1.25rem;
+        color: var(--dish-text);
+        margin-bottom: 1.3rem;
+    }
+}
+
 
 // .checkout .main--content {
 // 	width: 100%;

@@ -61,32 +61,32 @@ $nav_parent_id       = $current_category instanceof \WP_Term ? (int) $current_ca
 $product_categories  = woocommerce_get_product_subcategories( $nav_parent_id );
 
 if ( ! empty( $product_categories ) ) :
-	?>
-	<nav class="product-categories subnav--global fluid-content" aria-label="<?php esc_attr_e( 'Product categories', 'basecamp' ); ?>">
-        <input type="checkbox" id="dropdown" class="subnav--checkbox" />
-        <label for="dropdown" class="dropdown-btn">
-            <span>Shop For:</span>
-            <span class="arrow"></span>
-        </label>
-        <span class="filter-label">Shop For: </span>
-		<ul class="subnav--menu"></ul>
-		<ul class="subnav--menu">
-			<?php if ( is_product_category() ) : ?>
-				<li>
-					<a href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>"><?php esc_html_e( 'All products', 'basecamp' ); ?></a>
-				</li>
-			<?php endif; ?>
-			<?php foreach ( $product_categories as $product_category ) : ?>
-				<?php $category_link = get_term_link( $product_category ); ?>
-				<?php if ( is_wp_error( $category_link ) ) continue; ?>
-				<li>
-					<a href="<?php echo esc_url( $category_link ); ?>"<?php echo is_product_category( $product_category->slug ) ? ' class="menu--selected" aria-current="page"' : ''; ?>><?php echo esc_html( $product_category->name ); ?></a>
-				</li>
-			<?php endforeach; ?>
-		</ul>
-	</nav>
-<?php endif; ?>
-
+	$subnav_items = [];
+	if ( is_product_category() ) {
+		$subnav_items[] = [
+			'title' => __( 'All products', 'basecamp' ),
+			'url'   => wc_get_page_permalink( 'shop' ),
+		];
+	}
+	foreach ( $product_categories as $product_category ) {
+		$category_link = get_term_link( $product_category );
+		if ( is_wp_error( $category_link ) ) {
+			continue;
+		}
+		$subnav_items[] = [
+			'title'   => $product_category->name,
+			'url'     => $category_link,
+			'current' => is_product_category( $product_category->slug ),
+		];
+	}
+	the_subnav( [
+		'label'      => __( 'Shop For:', 'basecamp' ),
+		'aria_label' => __( 'Product categories', 'basecamp' ),
+		'class'      => 'product-categories',
+		'items'      => $subnav_items,
+	] );
+endif;
+?>
 
 <?php /* ── Main Content ───────────────────────────────────── */ ?>
 <main id="main-content" class="main--content fluid-content">
@@ -100,12 +100,10 @@ if ( is_shop() ) {
 ?>
 
 <?php if ( $archive_content ) : ?>
-    <section class="content-region">
-        <article class="entry--content text--centered entry--blurb">
-            <?php echo wp_kses_post( apply_filters( 'the_content', $archive_content ) ); ?>
-        </article>
-    </section>
-    <?php the_subnav(); ?>
+    <article class="entry--content text--centered entry--intro">
+        <?php echo wp_kses_post( apply_filters( 'the_content', $archive_content ) ); ?>
+    </article>
+    <?php // the_subnav(); ?>
 <?php endif; ?>
 
 <?php
@@ -154,7 +152,7 @@ else :
 
             <h2 class="section-heading sizes-lg"><?php echo esc_html( $category->name ); ?></h2>
             <?php if ( ! empty( $category->description ) ) : ?>
-                <?php echo wp_kses_post( wpautop( $category->description ) ); ?>
+                <?php //echo wp_kses_post( wpautop( $category->description ) ); ?>
             <?php endif; ?>
 
 			<div class="products grid-general grid--4col">

@@ -74,7 +74,7 @@ $private_formats = get_posts( array_merge( $_base_args, [
     <?php endif; ?>
 
 	<?php if ( $_formats_page ) : ?>
-		<article class="entry--content entry--blurb">
+		<article class="content-wrapper">
 			<?php echo wp_kses_post( apply_filters( 'the_content', get_post_field( 'post_content', $_formats_page ) ) ); ?>
 		</article>
 	<?php endif; ?>

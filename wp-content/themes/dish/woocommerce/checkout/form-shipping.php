@@ -47,16 +47,6 @@ defined( 'ABSPATH' ) || exit;
 
 	<?php endif; ?>
 
-	<?php if ( true !== WC()->cart->needs_shipping_address() ) : ?>
-		<div class="woocommerce-shipping-fields__field-wrapper woocommerce-shipping-fields__pickup">
-			<?php
-			$pickup_field = $checkout->get_checkout_fields( 'shipping' )['shipping_pickup_datetime'] ?? null;
-			if ( $pickup_field ) {
-				woocommerce_form_field( 'shipping_pickup_datetime', $pickup_field, $checkout->get_value( 'shipping_pickup_datetime' ) );
-			}
-			?>
-		</div>
-	<?php endif; ?>
 </div>
 <div class="woocommerce-additional-fields">
 	<?php do_action( 'woocommerce_before_order_notes', $checkout ); ?>

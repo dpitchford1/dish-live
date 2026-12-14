@@ -37,7 +37,9 @@ $card_color  = (string) get_post_meta( $format->ID, 'dish_format_color', true ) 
 			<p class="card--excerpt"><?php echo esc_html( $format->post_excerpt ); ?></p>
 		<?php endif; ?>
 
-		<a href="<?php echo esc_url( $card_url ); ?>" class="button button--secondary"><?php printf( esc_html__( 'More about %s', 'dish-events' ), esc_html( $card_title ) ); ?></a>
+		<div class="card--actions">
+			<a href="<?php echo esc_url( $card_url ); ?>" class="button button--secondary"><?php printf( esc_html__( 'Explore %s', 'dish-events' ), esc_html( $card_title ) ); ?></a>
+		</div>
 	</div>
-
+ 
 </article>

@@ -86,6 +86,30 @@
     }
 }
 
+.button-link-delete{
+    align-items: center;
+	border: 1px solid var(--dish-primary);
+    background: var(--dish-primary);
+    color: #fff;
+	border-radius: 50%;
+	display: inline-flex;
+	height: 1.5rem;
+	justify-content: center;
+	line-height: 1;
+	text-decoration: none;
+	width: 1.5rem;
+    padding-top: 0.3rem;
+    font-size: 1.1rem;
+    margin-right: .5rem;
+
+    &:hover,
+    &:focus {
+        background: var(--dish-text);
+        border: 1px solid var(--dish-text);
+        color: #fff;
+    }
+}
+
 .woocommerce-cart-form__cart-item .quantity {
 	width: 5rem;
     display: inline-block;
@@ -146,7 +170,7 @@
     // top: 5rem;
     // overflow: hidden;
 
-    .card--title {
+    .card-title {
         padding: 0 2rem;
     }
     .table-row {

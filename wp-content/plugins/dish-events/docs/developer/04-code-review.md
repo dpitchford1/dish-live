@@ -149,13 +149,15 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 
 ### A8. Booking & Checkout Flow
 
-- Verify lifecycle: `dish_initiate_booking` → capacity hold + timer start → `dish_process_booking` → `dish_booking` post created with `dish_pending` → payment callback → `dish_completed`.
+- Verify lifecycle: booking form → capacity hold + timer start → `dish_booking` post created as `dish_pending` → WooCommerce checkout → paid/refunded/cancelled order callback → matching booking status.
 - `CheckoutTimer::cleanup_expired()` must fire via `dish_cleanup_expired_bookings` cron (every 15 min).
 - `dish_release_hold` AJAX handler must properly release capacity holds.
 - `dish_booking_created` action must fire with 4 params: `$booking_id`, `$class_id`, `$qty`, `$total_cents`.
 - `NotificationService` must hook `transition_post_status` for email dispatch on booking state changes.
-- **Payments are paused** — the booking flow reaches confirmation but no gateway is active. Flag any active payment gateway code that shouldn't be running yet, but do **not** suggest adding payment functionality.
-- Verify all 17 documented booking meta keys match the schema.
+- Payments use WooCommerce through `WooCommerceGateway`; Dish Events must not store gateway credentials or bypass WooCommerce callback/status handling.
+- Verify every paid booking is linked to a WooCommerce order, the booking amount is set on the hidden system product, and status changes release or reserve capacity correctly.
+- Verify unpaid online bookings expire and that free/manual bookings do not enter WooCommerce checkout.
+- Verify all 19 documented booking meta keys match the schema.
 
 ---
 
@@ -210,7 +212,7 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 
 - `functions.php` is the sole bootstrap. Every feature is a `require_once` in dependency order: Core → Settings → Frontend → Admin → SEO → Theme Functions → WebP → REST → Cron → Dev → WooCommerce.
 - Toggling a feature = commenting out its `require_once` line; nothing else should need to change.
-- WooCommerce is disabled by default — verify its `require_once` is commented out.
+- WooCommerce integration is enabled; its file still guards itself when WooCommerce is inactive. Dish Events payments depend on active WooCommerce gateways rather than direct PayPal/Stripe code.
 - Development tools (`class-basecamp-development.php`) must only load for `127.0.0.1` / `::1`.
 
 ---
@@ -320,7 +322,7 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 ### D3. Build Status Awareness
 
 - This is an **early-stage build** — single admin user, no custom roles beyond `subscriber` / `administrator`.
-- Payments are **stubbed/paused** — the booking flow reaches confirmation but no gateway is active. Do not suggest adding payment gateway functionality.
+- Payments use **WooCommerce**. Preserve the gateway-neutral bridge and do not add direct gateway credential handling to Dish Events.
 - Frontend JS is **not active** — do not suggest wiring JS unless explicitly requested.
 - The goal is **simple, clean, efficient, understandable code** — flag any over-engineering.
 

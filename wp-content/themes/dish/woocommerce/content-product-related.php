@@ -66,7 +66,7 @@ if ( 'outofstock' === $stock_status ) {
 ?>
 
 <article <?php // wc_product_class( 'card', $product ); ?> class="full--card">
-	<a href="<?php echo esc_url( $product_link ); ?>" class="card--img">
+	<a href="<?php echo esc_url( $product_link ); ?>" class="card--img" tabindex="-1">
 		<?php if ( $product->is_on_sale() ) : ?>
 			<span class="onsale"><?php esc_html_e( 'Sale!', 'woocommerce' ); ?></span>
 		<?php endif; ?>
@@ -100,7 +100,7 @@ if ( 'outofstock' === $stock_status ) {
         <?php if ( 'featured_products' !== wc_get_loop_prop( 'name' ) ) : ?>
             <p class="card--excerpt"><?php echo esc_html( $product->get_short_description() ); ?></p>
         <?php endif; ?>
-        <div class="product-card--actions">
+        <div class="card--actions">
         <a href="<?php echo esc_url( $cart_url ); ?>"
             class="<?php echo esc_attr( $button_classes ); ?>"
             data-quantity="1"
@@ -114,8 +114,8 @@ if ( 'outofstock' === $stock_status ) {
         >
             <?php echo esc_html( $product->add_to_cart_text() ); ?>
         </a>
-        </div> <!-- .product-card--actions -->
-    </div> <!-- .product-card--details -->
+        </div> <!-- .card--actions -->
+    </div> <!-- .card--body -->
 	<span id="woocommerce_loop_add_to_cart_link_describedby_<?php echo esc_attr( (string) $product->get_id() ); ?>" class="screen-reader-text">
 		<?php echo esc_html( $product->add_to_cart_aria_describedby() ); ?>
 	</span>

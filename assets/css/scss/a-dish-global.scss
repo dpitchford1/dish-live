@@ -15,10 +15,13 @@
 
 // Pages
 @use "a-dish-global/pages/article-content" as *;
+@use "a-dish-global/pages/calendar" as *;
 @use "a-dish-global/pages/events" as *;
-@use "a-dish-global/pages/checkout" as *;
-@use "a-dish-global/pages/recipes" as *;
+//@use "a-dish-global/pages/checkout" as *;
+@use "a-dish-global/pages/recipes" as *; 
 @use "a-dish-global/pages/shop" as *;
+
+@use "a-dish-shop" as *;
 
 // Plugins
 @use "a-dish-global/plugins/swiper" as *;

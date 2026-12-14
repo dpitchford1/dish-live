@@ -230,7 +230,7 @@ if ( document.readyState === "loading" ) { document.addEventListener( "DOMConten
 
     <?php if ( ! empty( $whats_included ) ) : ?>
         <div class="class-details-panel">
-            <h4 class="content--title"><?php esc_html_e( "What's Included", 'dish-events' ); ?></h4>
+            <h4 class="card-title sizes-sm"><?php esc_html_e( "What's Included", 'dish-events' ); ?></h4>
             <ul class="general--list">
                 <?php foreach ( $whats_included as $item ) : ?>
                     <li><?php echo esc_html( $item['label'] ); ?></li>
@@ -241,7 +241,7 @@ if ( document.readyState === "loading" ) { document.addEventListener( "DOMConten
 
     <?php if ( ! empty( $what_to_bring ) ) : ?>
         <div class="class-details-panel">
-            <h4 class="content--title"><?php esc_html_e( 'What to Bring', 'dish-events' ); ?></h4>
+            <h4 class="card-title sizes-sm"><?php esc_html_e( 'What to Bring', 'dish-events' ); ?></h4>
             <ul class="general--list">
                 <?php foreach ( $what_to_bring as $item ) : ?>
                     <li><?php echo esc_html( $item['label'] ); ?></li>
@@ -252,7 +252,7 @@ if ( document.readyState === "loading" ) { document.addEventListener( "DOMConten
 
     <?php if ( ! empty( $requirements ) ) : ?>
         <div class="class-details-panel">
-            <h4 class="content--title"><?php esc_html_e( 'Class Requirements', 'dish-events' ); ?></h4>
+            <h4 class="card-title sizes-sm"><?php esc_html_e( 'Class Requirements', 'dish-events' ); ?></h4>
             <ul class="general--list">
                 <?php foreach ( $requirements as $item ) : ?>
                     <li><?php echo esc_html( $item['label'] ); ?></li>
@@ -263,7 +263,7 @@ if ( document.readyState === "loading" ) { document.addEventListener( "DOMConten
 
     <?php if ( ! empty( $dietary_flags ) ) : ?>
         <div class="class-details-panel">
-            <h4 class="content--title"><?php esc_html_e( 'Dietary Information', 'dish-events' ); ?></h4>
+            <h4 class="card-title sizes-sm"><?php esc_html_e( 'Dietary Information', 'dish-events' ); ?></h4>
             <ul class="general--list">
                 <?php foreach ( $dietary_flags as $item ) : ?>
                     <li><?php echo esc_html( $item['label'] ); ?></li>

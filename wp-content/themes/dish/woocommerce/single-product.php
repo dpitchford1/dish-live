@@ -71,29 +71,29 @@ $nav_parent_id      = $current_category instanceof \WP_Term ? (int) $current_cat
 $product_categories = woocommerce_get_product_subcategories( $nav_parent_id );
 
 if ( ! empty( $product_categories ) ) :
-	?>
-	<nav class="product-categories subnav--global fluid-content" aria-label="<?php esc_attr_e( 'Product categories', 'basecamp' ); ?>">
-        <input type="checkbox" id="dropdown" class="subnav--checkbox" />
-        <label for="dropdown" class="dropdown-btn">
-            <span>Shop For:</span>
-            <span class="arrow"></span>
-        </label>
-        <span class="filter-label">Shop For: </span>
-		<ul class="subnav--menu">
-			<li>
-				<a href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>"><?php esc_html_e( 'All products', 'basecamp' ); ?></a>
-			</li>
-			<?php foreach ( $product_categories as $product_category ) : ?>
-				<?php $category_link = get_term_link( $product_category ); ?>
-				<?php if ( is_wp_error( $category_link ) ) continue; ?>
-				<li>
-					<?php $is_product_category = $current_category instanceof \WP_Term && (int) $current_category->term_id === (int) $product_category->term_id; ?>
-					<a href="<?php echo esc_url( $category_link ); ?>"<?php echo $is_product_category ? ' class="menu--selected" aria-current="page"' : ''; ?>><?php echo esc_html( $product_category->name ); ?></a>
-				</li>
-			<?php endforeach; ?>
-		</ul>
-	</nav>
-<?php endif; ?>
+	$subnav_items = [ [
+		'title' => __( 'All products', 'basecamp' ),
+		'url'   => wc_get_page_permalink( 'shop' ),
+	] ];
+	foreach ( $product_categories as $product_category ) {
+		$category_link = get_term_link( $product_category );
+		if ( is_wp_error( $category_link ) ) {
+			continue;
+		}
+		$subnav_items[] = [
+			'title'   => $product_category->name,
+			'url'     => $category_link,
+			'current' => $current_category instanceof \WP_Term && (int) $current_category->term_id === (int) $product_category->term_id,
+		];
+	}
+	the_subnav( [
+		'label'      => __( 'Shop For:', 'basecamp' ),
+		'aria_label' => __( 'Product categories', 'basecamp' ),
+		'class'      => 'product-categories',
+		'items'      => $subnav_items,
+	] );
+endif;
+?>
 
 <?php /* ── Breadcrumb ─────────────────────────────────────── */ ?>
 <div class="fluid-content breadcrumb">

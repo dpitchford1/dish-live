@@ -32,8 +32,8 @@
                 <h1 class="hero-heading hero-heading--lg"><?php the_title(); ?></h1>
             </div> 
             <div class="hero-buttons">
-                <a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>" class="button button--primary"><?php esc_html_e( 'Class Formats', 'dish-events' ); ?></a>
-                <a href="/classes/class-menus/" class="button button--primary"><?php esc_html_e( 'Class Menus', 'dish-events' ); ?></a>
+                <a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>" class="button button--primary"><?php esc_html_e( 'Explore Class Formats', 'dish-events' ); ?></a>
+                <a href="/classes/class-menus/" class="button button--primary"><?php esc_html_e( 'View Class Menus', 'dish-events' ); ?></a>
             </div>
             </div>
         </div>
@@ -42,11 +42,12 @@
 
 <main id="main-content" class="main--content inner--content">
 
-    <section class="content-region fluid-content">
-        <article class="entry--content entry--blurb text--centered"><?php the_content(); ?></article>
+    <section class="fluid-content">
+        <article class="entry--content text--centered entry--intro"><?php the_content(); ?></article>
         <?php echo do_shortcode( '[dish_classes view="calendar"]' ); ?>
 
         <p class="text--centered"><strong><a href="/about-dish/cancellation-policy/">Please review our cancellation policy for classes</a>.</strong></p>
+        <p class="text--centered"><a class="button button--secondary" href="/contact-us/waiting-list/">Join a Class Waiting List</a></p>
     </section> 
 <?php endif; ?><?php /* ── end while have_posts */ ?>
 </main>

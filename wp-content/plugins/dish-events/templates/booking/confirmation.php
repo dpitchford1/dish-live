@@ -13,7 +13,7 @@ declare( strict_types=1 );
  *   – Booking reference and status badge
  *   – Class name, date, time, and chef names
  *   – Customer name and number of tickets
- *   – Total amount (payment note: payable at studio)
+ *   – Total amount and payment status
  *   – Add-to-calendar links (Google Calendar + plain .ics stub)
  *   – "What happens next" guidance
  *
@@ -54,6 +54,8 @@ $customer_email = (string) get_post_meta( $booking_id, 'dish_customer_email',   
 $ticket_qty     = (int)    get_post_meta( $booking_id, 'dish_ticket_qty',         true );
 $total_cents    = (int)    get_post_meta( $booking_id, 'dish_ticket_total_cents', true );
 $class_id       = (int)    get_post_meta( $booking_id, 'dish_class_id',           true );
+$payment_gateway = (string) get_post_meta( $booking_id, 'dish_gateway',             true );
+$paid_online      = $total_cents > 0 && 'manual' !== $payment_gateway;
 
 // ── Class metadata ────────────────────────────────────────────────────────────
 $class       = $class_id ? get_post( $class_id ) : null;
@@ -200,7 +202,12 @@ get_header();
 
 			<?php if ( $total_cents ) : ?>
 				<p class="dish-confirmation__payment-note">
-					<?php esc_html_e( 'Payment is due at the studio on the day of your class.', 'dish-events' ); ?>
+					<?php
+					echo esc_html( $paid_online
+						? __( 'Payment received securely online.', 'dish-events' )
+						: __( 'Payment is due at the studio on the day of your class.', 'dish-events' )
+					);
+					?>
 				</p>
 			<?php endif; ?>
 
@@ -234,7 +241,7 @@ get_header();
 				<li><?php esc_html_e( 'A confirmation email is on its way to you.', 'dish-events' ); ?></li>
 				<li><?php esc_html_e( 'Arrive 10 minutes before your class starts — aprons are provided.', 'dish-events' ); ?></li>
 				<li><?php esc_html_e( 'Bring your appetite! All food and equipment is included.', 'dish-events' ); ?></li>
-				<?php if ( $total_cents ) : ?>
+				<?php if ( $total_cents && ! $paid_online ) : ?>
 					<li>
 						<?php echo esc_html( sprintf(
 							/* translators: %s: amount */

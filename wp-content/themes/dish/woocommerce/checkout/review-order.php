@@ -45,8 +45,11 @@ defined( 'ABSPATH' ) || exit;
 				?>
 				<tr class="<?php echo esc_attr( apply_filters( 'woocommerce_cart_item_class', 'cart_item', $cart_item, $cart_item_key ) ); ?> table-row">
 					<th class="product-name">
+						<?php $cart_item_name = WC()->cart->get_item_product_name( $cart_item, $_product ); ?>
+                        <button type="button" class="basecamp-checkout-remove button-link-delete" data-cart-item-key="<?php echo esc_attr( $cart_item_key ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Remove %s from cart', 'woocommerce' ), wp_strip_all_tags( $cart_item_name ) ) ); ?>">
+							<?php esc_html_e( 'X', 'woocommerce' ); ?>
+						</button>
 						<?php
-						$cart_item_name = WC()->cart->get_item_product_name( $cart_item, $_product );
 						/**
 						 * This filter is documented in woocommerce/templates/cart/cart.php.
 						 *
@@ -57,6 +60,7 @@ defined( 'ABSPATH' ) || exit;
 						<?php echo wp_kses_post( $product_name ) . '&nbsp;'; ?>
 						<?php echo apply_filters( 'woocommerce_checkout_cart_item_quantity', ' <strong class="product-quantity">' . sprintf( '&times;&nbsp;%s', esc_html( $cart_item['quantity'] ) ) . '</strong>', $cart_item, $cart_item_key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, WooCommerce.Commenting.CommentHooks.MissingHookComment -- pre-existing undocumented hook, out of scope here ?>
 						<?php echo wc_get_formatted_cart_item_data( $cart_item, false, $cart_item_name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+
 					</th>
 					<td class="product-total">
 						<?php echo apply_filters( 'woocommerce_cart_item_subtotal', WC()->cart->get_product_subtotal( $_product, $cart_item['quantity'] ), $cart_item, $cart_item_key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

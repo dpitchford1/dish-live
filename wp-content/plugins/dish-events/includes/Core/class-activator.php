@@ -193,7 +193,8 @@ CREATE TABLE {$wpdb->prefix}dish_checkout_fields (
 			// -----------------------------------------------------------------
 			// Payments
 			// -----------------------------------------------------------------
-			'active_gateway'               => 'paypal',
+			'use_woocommerce_checkout'     => true,
+			'active_gateway'               => 'woocommerce',
 			'paypal_mode'                  => 'sandbox',
 			'paypal_client_id'             => '',
 

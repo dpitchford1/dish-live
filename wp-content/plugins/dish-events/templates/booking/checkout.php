@@ -11,13 +11,11 @@ declare( strict_types=1 );
  *   1. Validate the class_id parameter.
  *   2. Resume an existing live checkout session (cookie) or initiate a new one.
  *   3. Render a countdown timer, class summary, quantity selector, customer
- *      fields, attendee fields (from checkout field config), and a payment-stub
- *      "Reserve My Spot" button.
+ *      fields, attendee fields (from checkout field config), and payment action.
  *   4. Localise `dishBooking` for dish-booking.js (timer expiry, AJAX data).
  *
- * Payment stub: clicking "Reserve My Spot" submits the form via AJAX.
- * BookingManager::complete() creates a dish_pending booking.
- * On success the JS redirects to the confirmation page.
+ * Paid bookings are redirected to WooCommerce checkout. Free classes and
+ * configured pay-at-studio bookings continue directly to confirmation.
  *
  * Theme override: {theme}/dish-events/booking/checkout.php
  *
@@ -35,6 +33,7 @@ use Dish\Events\Data\ClassRepository;
 use Dish\Events\Data\CheckoutFieldRepository;
 use Dish\Events\Helpers\DateHelper;
 use Dish\Events\Helpers\MoneyHelper;
+use Dish\Events\Payments\WooCommerceGateway;
 
 // ── Resolve class instance ────────────────────────────────────────────────────
 $class_id      = absint( $_GET['class_id'] ?? 0 );
@@ -160,6 +159,7 @@ $max_qty         = $available_spots === PHP_INT_MAX ? 8 : min( 8, $available_spo
 
 $terms_enabled = (bool) Settings::get( 'terms_enabled', false );
 $terms_label   = Settings::get( 'terms_label' ) ?: __( 'I agree to the Terms &amp; Conditions.', 'dish-events' );
+$pay_at_studio = ! WooCommerceGateway::should_use_checkout();
 
 // ── Inline JS config ─────────────────────────────────────────────────────────
 // Must be registered via a late wp_enqueue_scripts hook (priority 20) so that
@@ -563,10 +563,18 @@ get_header();
 							</div>
 						<?php endif; ?>
 
-						<!-- ── Payment stub ───────────────────────────────── -->
+						<!-- ── Payment ───────────────────────────────────── -->
 						<div class="dish-checkout__payment">
 							<p class="dish-checkout__payment-note">
-								<?php esc_html_e( 'Payment will be collected at the studio. Your spot is reserved when you submit this form.', 'dish-events' ); ?>
+								<?php
+								if ( $price_cents && ! $pay_at_studio ) {
+									esc_html_e( 'You will complete secure payment on the next screen.', 'dish-events' );
+								} elseif ( $price_cents ) {
+									esc_html_e( 'Payment will be collected at the studio. Your spot is reserved when you submit this form.', 'dish-events' );
+								} else {
+									esc_html_e( 'This class is free. Your spot is reserved when you submit this form.', 'dish-events' );
+								}
+								?>
 							</p>
 						</div>
 
@@ -577,9 +585,12 @@ get_header();
 							<button type="submit" class="dish-checkout__submit button button--primary" id="dish-submit-btn">
 								<?php if ( $price_cents ) : ?>
 									<?php
+									$submit_label = $pay_at_studio
+										? __( 'Reserve my spot — %s', 'dish-events' )
+										: __( 'Continue to payment — %s', 'dish-events' );
 									echo esc_html( sprintf(
 										/* translators: %s: total price */
-										__( 'Reserve my spot — %s', 'dish-events' ),
+										$submit_label,
 										MoneyHelper::cents_to_display( $total_cents )
 									) );
 									?>

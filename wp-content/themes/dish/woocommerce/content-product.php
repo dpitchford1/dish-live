@@ -66,7 +66,7 @@ if ( 'outofstock' === $stock_status ) {
 ?>
 
 <article <?php // wc_product_class( 'card', $product ); ?> class="full--card">
-	<a href="<?php echo esc_url( $product_link ); ?>" class="card--img">
+	<a href="<?php echo esc_url( $product_link ); ?>" class="card--img" tabindex="-1">
 		<?php if ( $product->is_on_sale() ) : ?>
 			<span class="onsale"><?php esc_html_e( 'Sale!', 'woocommerce' ); ?></span>
 		<?php endif; ?>

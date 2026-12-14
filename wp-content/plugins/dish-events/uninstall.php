@@ -53,6 +53,15 @@ foreach ( $post_types as $post_type ) {
 $wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE 'dish_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
 // ---------------------------------------------------------------------------
+// Delete the hidden WooCommerce product used for dynamic booking payments.
+// ---------------------------------------------------------------------------
+
+$payment_product_id = (int) get_option( 'dish_wc_booking_product_id', 0 );
+if ( $payment_product_id && '1' === (string) get_post_meta( $payment_product_id, '_dish_events_system_product', true ) ) {
+	wp_delete_post( $payment_product_id, true );
+}
+
+// ---------------------------------------------------------------------------
 // Delete options
 // ---------------------------------------------------------------------------
 
@@ -62,6 +71,7 @@ $options = [
 	'dish_activation_redirect',
 	'dish_encrypt_key',
 	'dish_flush_rewrite_rules',
+	'dish_wc_booking_product_id',
 ];
 
 foreach ( $options as $option ) {

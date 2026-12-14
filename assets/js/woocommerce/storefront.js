@@ -1,0 +1,27 @@
+/**
+ * WooCommerce storefront enhancements.
+ */
+( function () {
+	'use strict';
+
+	/** Add the theme button treatment to WooCommerce's AJAX view-cart link. */
+	function styleCartLinks( root ) {
+		var links = root.querySelectorAll( '.added_to_cart' );
+		links.forEach( function ( link ) {
+			link.classList.add( 'button', 'button--secondary' );
+		} );
+	}
+
+	styleCartLinks( document );
+
+	var observer = new MutationObserver( function ( mutations ) {
+		mutations.forEach( function ( mutation ) {
+			mutation.addedNodes.forEach( function ( node ) {
+				if ( 1 === node.nodeType ) {
+					styleCartLinks( node );
+				}
+			} );
+		} );
+	} );
+	observer.observe( document.body, { childList: true, subtree: true } );
+}() );

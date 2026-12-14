@@ -121,8 +121,10 @@ One post per customer booking. The native CPT "Add New" screen is disabled; publ
 | `dish_ticket_type_id` | `int` | FK → `dish_ticket_types.id` |
 | `dish_ticket_qty` | `int` | Number of attendees/seats booked |
 | `dish_ticket_total_cents` | `int` | Fixed booking total in cents |
-| `dish_transaction_id` | `string` | Gateway, invoice, or payment reference |
-| `dish_gateway` | `string` | Payment source such as `manual`, `invoice`, or `card` |
+| `dish_transaction_id` | `string` | Gateway, invoice, or WooCommerce transaction reference |
+| `dish_gateway` | `string` | Payment source, including the WooCommerce payment method slug or `manual` |
+| `dish_wc_order_id` | `int` | Linked WooCommerce order ID for online payments |
+| `dish_payment_expires_at` | `int` | One-hour expiry for an unpaid online booking |
 | `dish_booking_source` | `string` | Booking origin: `checkout` or `private_event` |
 | `dish_attendees` | `JSON array` | Attendee records containing name, email, and phone |
 | `dish_checkout_fields` | `JSON array` | Submitted checkout field values |

@@ -37,8 +37,8 @@ get_header();
                 <h1 class="hero-heading hero-heading--lg"><?php the_title(); ?></h1>
             </div>
             <div class="hero-buttons">
-                <a href="/classes/calendar/" class="button button--primary"><?php esc_html_e( 'View Calendar', 'dish-events' ); ?></a>
-                <a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>" class="button button--primary"><?php esc_html_e( 'Class Formats', 'dish-events' ); ?></a>
+                <a href="/classes/calendar/" class="button button--primary"><?php esc_html_e( 'View Class Calendar', 'dish-events' ); ?></a>
+                <a href="<?php echo esc_url( get_post_type_archive_link( 'dish_format' ) ); ?>" class="button button--primary"><?php esc_html_e( 'Explore Class Formats', 'dish-events' ); ?></a>
             </div>
             </div>
         </div>
@@ -48,7 +48,7 @@ get_header();
 <main id="main-content" class="main--content">
     <?php /* ── Homepage Blurb */ ?>
     <section class="content-region fluid-content">
-        <article class="entry--content text--centered entry--blurb"><?php the_content(); ?></article>
+        <article class="entry--content text--centered entry--intro"><?php the_content(); ?></article>
         <!-- <?php if ( has_excerpt() ) : ?>
             <p class="excerpt"><?php the_excerpt(); ?></p>
         <?php endif; ?> -->
@@ -161,7 +161,7 @@ $formats = get_posts( [
 <?php endif; ?>
 
 <?php /* ── Store featured products ───────────────────────────── */ ?>
-<section class="content-region fluid-content">
+<section class="content-wrapper fluid-content">
     <div class="text--centered entry--blurb">
         <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Let Us Take Care of Tonight\'s Dinner!', 'dish-events' ); ?></h2>
         <p class="">Online ordering now open for in store pick up, Monday to Friday 11am - 6pm! <a href="<?php echo esc_url( get_post_type_archive_link( 'product' ) ); ?>"><?php esc_html_e( 'Shop All  Dish &raquo;', 'dish-events' ); ?></a></p>
