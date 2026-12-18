@@ -228,7 +228,7 @@ defined( 'ABSPATH' ) || exit;
 <?php do_action( 'woocommerce_before_cart_collaterals' ); ?>
 
 <div class="cart-collaterals aside">
-    <h2 class="aside-heading"><?php esc_html_e( 'Order Summary', 'woocommerce' ); ?></h2>
+    <h3 class="section-title sizes-sm"><?php esc_html_e( 'Order Summary', 'woocommerce' ); ?></h3>
 	<?php
 		/**
 		 * Cart collaterals hook.

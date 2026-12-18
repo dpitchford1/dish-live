@@ -45,16 +45,16 @@
 }
 
 .wpcf7 form.sent .wpcf7-response-output {
-  border-color: #46b450; /* Green */
+  border-color: var(--dish-success); /* Green */
 }
 
 .wpcf7 form.failed .wpcf7-response-output,
 .wpcf7 form.aborted .wpcf7-response-output {
-  border-color: #dc3232; /* Red */
+  border-color: var(--dish-error); /* Red */
 }
 
 .wpcf7 form.spam .wpcf7-response-output {
-  border-color: #f56e28; /* Orange */
+  border-color: var(--dish-warn); /* Orange */
 }
 
 .wpcf7 form.invalid .wpcf7-response-output,
@@ -68,7 +68,7 @@
 }
 
 .wpcf7-not-valid-tip {
-  color: #dc3232; /* Red */
+  color: var(--dish-error); /* Red */
   font-size: 1em;
   font-weight: normal;
   display: block;
@@ -79,7 +79,7 @@
   top: -2ex;
   left: 1em;
   z-index: 100;
-  border: 1px solid #dc3232;
+  color: var(--dish-error); /* Red */
   background: #fff;
   padding: 0.2em 0.8em;
   width: 24em;

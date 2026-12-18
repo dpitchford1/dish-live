@@ -15,6 +15,7 @@ The dated, teachable session. Thin record — all rich content resolves via `dis
 | Public | `false` — no frontend URL |
 | Show in UI | `true` |
 | Has archive | `false` |
+| Supports | `title`, `revisions` |
 | Registered in | `CPT\ClassPost` |
 
 **Post meta:**

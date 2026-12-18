@@ -63,7 +63,7 @@ wp-config.php
 /wp-content/plugins/faqs/
 /wp-content/plugins/pymntpl-paypal-woocommerce/
 /wp-content/plugins/woo-stripe-payment/
-
+/wp-content/plugins/mailchimp-for-wp/
 
 
 # Uploads

@@ -2,28 +2,37 @@
  /* $ Chefs Pages 
 ====================================================================== */
 /* Chef card photo — rounded */
-.dish-chef-card .dish-card__image-link {
-	aspect-ratio: 1 / 1;
+.chef-card{
+
 }
 
-.dish-chef-card__role {
-	color: var( --dish-muted );
-	font-size: .875rem;
-	margin: 0;
-	font-style: italic;
+.chef-card--img {
+	aspect-ratio: 1 / 1;
 }
+.chef-card--body {
+	padding: 1rem;
+}
+.chef-card--excerpt {
+	margin: 0 0 1rem;
+}
+.chef-card--actions {
+	margin-top: 1rem;
+    display: flex;
+    gap: .5rem;
+    justify-content: flex-end;
+    margin-top: auto;
+}
+
+// .chef-card--role {
+// 	color: var( --dish-muted );
+// 	font-size: .875rem;
+// 	margin: 0;
+// 	font-style: italic;
+// }
 
 /* ==========================================================================
    Chef Single Page
    ========================================================================== */
-
-// .dish-chef-header {
-// 	display: flex;
-// 	gap: 2rem;
-// 	align-items: flex-start;
-// 	padding-top: 2.5rem;
-// 	padding-bottom: 2rem;
-// }
 
 .dish-chef-photo-wrap {
 	flex-shrink: 0;

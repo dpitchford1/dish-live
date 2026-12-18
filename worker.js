@@ -3,7 +3,7 @@
  * Provides asset caching for improved performance
  */
 
-const CACHE_NAME = 'dish-asset-cache-v0.0.2';
+const CACHE_NAME = 'dish-asset-cache-v0.0.5';
 const ASSETS_TO_CACHE = [
   // CSS files
   //'/assets/css/build/dish-base-layout.min.css',
@@ -15,15 +15,13 @@ const ASSETS_TO_CACHE = [
 //   '/assets/img/logos/dish-favicon-150x150.png',
   
   // Icons
-  //'/favicon.ico',
-//   '/assets/img/icon/safari-pinned-tab.svg',
-//   '/assets/img/icon/favicon-32x32.png',
-//   '/assets/img/icon/favicon-16x16.png',
-//   '/assets/img/icon/apple-touch-icon.png',
+    '/assets/img/icons/favicon-32x32.png',
+    '/assets/img/icons/favicon-16x16.png',
+    '/assets/img/icons/apple-touch-icon.png',
   
-// Add your font files here - examples:
-  '/assets/fonts/poppins/poppins-light.woff2', 
-  '/assets/fonts/brandon-grotesque/BrandonGrotesque-Regular.woff2', 
+// Fonts
+  '/assets/fonts/poppins/poppins-light.woff2',
+  '/assets/fonts/Avenir-Medium.woff2', 
 
    // JS files
    //'/assets/js/core/base.min.js',
@@ -62,7 +60,7 @@ self.addEventListener('activate', event => {
       return Promise.all(
         cacheNames.filter(cacheName => {
           // Delete any caches that match our pattern but aren't the current version
-          return cacheName.startsWith('mic-asset-cache-') && cacheName !== CACHE_NAME;
+          return cacheName.startsWith('dish-asset-cache-') && cacheName !== CACHE_NAME;
         }).map(cacheName => {
           console.log('Deleting old cache:', cacheName);
           return caches.delete(cacheName);

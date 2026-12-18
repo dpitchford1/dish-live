@@ -38,6 +38,10 @@
         height: 100vh;
         object-fit: cover;
         object-position: center;
+        transform: scale(1);
+        transition: transform 0.5s ease;
+        transform-origin: top;
+        will-change: transform;
     }
     // text wrapper
     .hero--cta{
@@ -55,6 +59,13 @@
         margin: 0 auto;
         width: 80%;
     }
+    .hero-heading{
+        transition-property: opacity;
+        transition-duration: 0.5s;
+        transition-timing-function: ease;
+        opacity: 1;
+        will-change: opacity;
+    }
     // .hero--excerpt{
     //     font-size: clamp( 1rem, 2vw, 1.25rem );
     //     line-height: 1.5;
@@ -65,24 +76,22 @@
     
 }
 
-/* Primary Hero heading - used on full screen images and sliders */
-.hero--heading{
-    //font-size: clamp(2.6rem, calc(3rem + 1vw), 6.5rem);
-    // font-size: clamp(2.5rem, 2.8302vw + 1.8278rem, 4.375rem);
-    // line-height: 1.1;
-    // letter-spacing: -1px;
-    // color: #fff;
-    // text-shadow: 3px 3px 9px rgba(0, 0, 0, .9);
-    // font-weight: 700;
-    // width: 85%;
-    // margin: 0 auto;
+body:has(.is--sticky) .global--hero{
+
+    .hero-heading{
+        opacity: 0.35;
+    }
+
+    .hero--img{
+        transform: scale(1.02);
+    }
 }
 
 // Hero structure for pages with feature content - smaller hero with text overlaid on the image, used on article pages and event pages
 .has--feature-content{
 
     .hero-feature--content{
-        position: absolute;
+        position: absolute; 
         top: 50%;
         left: 50%;
         transform: translate(-50%, -45%);

@@ -25,20 +25,20 @@
     font-display: swap;
     }
 /* headings */ 
-@font-face {
-    font-family: Brandon;
-    font-style: normal;
-    font-weight: normal;
-    src: url("/assets/fonts/brandon-grotesque/BrandonGrotesque-Regular.woff2") format("woff2");
-    font-display: swap; 
-}
-@font-face {
-    font-family: Proxima;
-    font-style: normal;
-    font-weight: normal;
-    src: url("/assets/fonts/proxima-light.woff2") format("woff2");
-    font-display: swap; 
-}
+// @font-face {
+//     font-family: Brandon;
+//     font-style: normal;
+//     font-weight: normal;
+//     src: url("/assets/fonts/brandon-grotesque/BrandonGrotesque-Regular.woff2") format("woff2");
+//     font-display: swap; 
+// }
+// @font-face {
+//     font-family: Proxima;
+//     font-style: normal;
+//     font-weight: normal;
+//     src: url("/assets/fonts/proxima-light.woff2") format("woff2");
+//     font-display: swap; 
+// }
 @font-face {
     font-family: WooCommerce;
     src: url("/assets/fonts/WooCommerce.woff2") format("woff2");
@@ -46,18 +46,39 @@
     font-style: normal;
     font-display: swap;
 }
-
+// @font-face {
+//     font-family: Avenir-Roman;
+//     src: url("/assets/fonts/Avenir-Roman.woff2") format("woff2");
+//     font-weight: normal;
+//     font-style: normal;
+//     font-display: swap;
+// }
+// @font-face {
+//     font-family: Avenir85;
+//     src: url("/assets/fonts/avenir85.woff") format("woff");
+//     font-weight: normal;
+//     font-style: normal;
+//     font-display: swap;
+// }
+@font-face {
+    font-family: Avenir;
+    src: url("/assets/fonts/Avenir-Medium.woff2") format("woff2");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+ 
 /**
 * Call them and instantiate early. 
 */
 body {
-    font-family: poppins, "Helvetica", Arial, sans-serif;
+    font-family: poppins, "Helvetica", Arial, sans-serif; 
     // or use the system stack
     //font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 /** HEADINGS - adjust which go where according to project specific html outline **/
 h1, h2, h3, h4, h5, h6 {
-    font-family: Proxima, "Helvetica", Arial, sans-serif;
+    font-family: Avenir, "Helvetica", Arial, sans-serif;
     font-weight: normal;
 }
 

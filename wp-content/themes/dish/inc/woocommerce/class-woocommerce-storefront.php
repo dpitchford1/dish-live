@@ -18,9 +18,12 @@ final class WooCommerceStorefront {
 	public static function init(): void {
 		add_action( 'after_setup_theme', [ __CLASS__, 'setup' ] );
 		add_action( 'init', [ __CLASS__, 'setup_layout' ] );
+		add_filter( 'wp_nav_menu_items', [ __CLASS__, 'append_cart_link' ], 10, 2 );
+		add_filter( 'woocommerce_add_to_cart_fragments', [ __CLASS__, 'cart_link_fragment' ] );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_product_gallery_assets' ] );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_product_button_classes' ] );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'remove_unused_frontend_scripts' ], 20 );
+		add_filter( 'woocommerce_loop_add_to_cart_link', [ __CLASS__, 'enqueue_product_button_classes_from_loop' ], 10, 3 );
 		add_filter( 'basecamp_menu_is_selected', [ __CLASS__, 'menu_is_selected' ], 10, 4 );
 		add_filter( 'do_shortcode_tag', [ __CLASS__, 'remove_shortcode_wrapper' ], 10, 4 );
 		add_filter( 'woocommerce_form_field_args', [ __CLASS__, 'checkout_field_classes' ], 10, 3 );
@@ -49,6 +52,37 @@ final class WooCommerceStorefront {
 
 	public static function setup_layout(): void {
 		remove_action( 'woocommerce_sidebar', 'woocommerce_get_sidebar', 10 );
+	}
+
+	public static function append_cart_link( string $items, \stdClass $args ): string {
+		if ( 'utility' !== (string) ( $args->theme_location ?? '' ) ) {
+			return $items;
+		}
+
+		return $items . '<li class="menu-item menu-item--cart">' . self::cart_link_markup() . '</li>';
+	}
+
+	/**
+	 * Update the utility cart count after AJAX add-to-cart requests.
+	 *
+	 * @param array<string, string> $fragments Existing WooCommerce cart fragments.
+	 * @return array<string, string>
+	 */
+	public static function cart_link_fragment( array $fragments ): array {
+		$fragments['.dish-cart-link'] = self::cart_link_markup();
+		return $fragments;
+	}
+
+	private static function cart_link_markup(): string {
+		$count = function_exists( 'WC' ) && WC()->cart ? (int) WC()->cart->get_cart_contents_count() : 0;
+
+		return sprintf(
+			'<a class="dish-cart-link%s has--icon ico--cart" href="%s" aria-label="%s">%s</a>',
+			( function_exists( 'is_cart' ) && is_cart() ) ? ' menu--selected' : '',
+			esc_url( wc_get_cart_url() ),
+			esc_attr( sprintf( _n( 'View cart, %s item', 'View cart, %s items', $count, 'basecamp' ), number_format_i18n( $count ) ) ),
+			sprintf( esc_html__( 'Cart (%s)', 'basecamp' ), '<span class="dish-cart-count">' . esc_html( number_format_i18n( $count ) ) . '</span>' )
+		);
 	}
 
 	public static function menu_is_selected( bool $is_active, $item, $args, int $depth ): bool {
@@ -96,15 +130,34 @@ final class WooCommerceStorefront {
 			return;
 		}
 
-		wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
+		// wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
 		wp_enqueue_script( 'dish-swiper', site_url( '/assets/js/resources/swiper.min.js' ), [], '11.2.7', true );
 	}
 
 	public static function enqueue_product_button_classes(): void {
-		if ( ! wp_script_is( 'wc-add-to-cart', 'enqueued' ) ) {
-			return;
-		}
+		$is_woocommerce_page = function_exists( 'is_woocommerce' ) && is_woocommerce();
+		$is_homepage         = is_front_page() || is_page_template( 'page-dish-home.php' );
 
+		if ( $is_woocommerce_page || $is_homepage ) {
+			self::enqueue_storefront_script();
+		}
+	}
+
+	/**
+	 * Ensure product shortcodes rendered outside standard WooCommerce pages get the enhancement script.
+	 *
+	 * @param string      $html    Add-to-cart link markup.
+	 * @param \WC_Product $product Current product.
+	 * @param array       $args    Link arguments.
+	 * @return string
+	 */
+	public static function enqueue_product_button_classes_from_loop( string $html, $product, array $args ): string {
+		unset( $product, $args );
+		self::enqueue_storefront_script();
+		return $html;
+	}
+
+	private static function enqueue_storefront_script(): void {
 		$path = ABSPATH . 'assets/js/woocommerce/storefront.js';
 		wp_enqueue_script(
 			'basecamp-woocommerce-storefront',

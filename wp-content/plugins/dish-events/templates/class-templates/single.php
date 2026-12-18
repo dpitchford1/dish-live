@@ -288,7 +288,7 @@ while ( have_posts() ) :
     <?php /* ── Gallery ──────────────────────────────────────────────────────────────── */ ?>
         <?php if ( ! empty( $gallery_ids ) ) :
             // Lazy-enqueue Swiper — only fires when the gallery actually renders.
-            wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
+            // wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
             wp_enqueue_script( 'dish-swiper', site_url( '/assets/js/resources/swiper.min.js' ), [], '11.2.7', true );
             
             wp_add_inline_script( 'dish-swiper', '(function(){"use strict";function initGallery(){var el=document.querySelector(".dish-template-swiper");if(!el){return}new Swiper(el,{loop:el.querySelectorAll(".swiper-slide").length>1,slidesPerView:1,spaceBetween:0,lazy:true,autoplay:false,keyboard:{enabled:true,onlyInViewport:true},pagination:{el:el.querySelector(".swiper-pagination"),clickable:true},navigation:{nextEl:el.querySelector(".swiper-button-next"),prevEl:el.querySelector(".swiper-button-prev")}})}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",initGallery)}else{initGallery()}}());' 

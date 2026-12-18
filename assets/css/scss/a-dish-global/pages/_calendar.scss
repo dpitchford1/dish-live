@@ -10,9 +10,16 @@
 }
 
 .fc .fc-toolbar-title {
-    padding: 0 .3rem
+    padding: 0 .3rem;
+    color: var( --dish-text );
 }
 
+.fc .fc-daygrid-day.fc-day-today {
+    background-color: var(--dish-input-bg);
+}
+.fc .fc-cell-shaded, .fc .fc-day-disabled {
+    background-color: var(--dish-border);
+}
 .fc th {
     font-weight: 400
 }
@@ -130,8 +137,8 @@
 .fc-daygrid-dot-event .dish-event__title {
     font-size: 1rem;
     line-height: 1.25;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    white-space: wrap;
+    // text-overflow: ellipsis;
     font-weight: 400
 }
 
@@ -186,13 +193,16 @@
 
 .dish-event__spots-label {
     display: block;
-    font-size: .8125rem;
-    font-weight: 700;
+    font-size: .8375rem;
+    //font-weight: 700;
     line-height: 1.2;
     margin-top: 5px;
-    opacity: .95;
+    //opacity: .95;
     white-space: normal;
-    color: var(--dish-primary)
+    color: var(--dish-primary);
+    text-transform: uppercase;
+    font-family: Avernir, sans-serif;
+    //opacity: .95;
 }
 
 .dish-calendar .fc-list-day-cushion {
@@ -235,7 +245,8 @@
     display: flex;
     align-items: center;
     gap: .3rem;
-    flex-wrap: wrap
+    flex-wrap: wrap;
+    padding-bottom: .2rem;
 }
 
 .dish-list-card__dot {
@@ -247,7 +258,7 @@
 }
 
 .dish-list-card__format {
-    font-size: .75rem;
+    font-size: .8rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: .04em;
@@ -265,9 +276,9 @@
 }
 
 .dish-list-card__title {
-    font-size: .9375rem;
+    //font-size: .9375rem;
     font-weight: 600;
-    color: var(--dish-text);
+    //color: var(--dish-text);
     line-height: 1.3;
     white-space: normal
 }
@@ -295,14 +306,14 @@
 }
 
 @media (max-width:540px) {
-    .dish-calendar .fc-toolbar {
-        flex-direction: column;
-        gap: .5rem;
-        align-items: flex-start
-    }
+    // .dish-calendar .fc-toolbar {
+    //     flex-direction: column;
+    //     gap: .5rem;
+    //     align-items: flex-start
+    // }
 
     .dish-calendar .fc-toolbar-title {
-        font-size: 1rem
+        font-size: 1.4rem
     }
 }
 

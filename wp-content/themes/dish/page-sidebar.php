@@ -39,6 +39,28 @@
     <main id="main-content" class="main--content inner--content">
         <?php // Edit the loop in /templates/loop. Or roll your own. ?>
         <?php get_template_part( 'templates/loop'); ?>
+
+        <?php if ( is_page( 'studio-rental' ) ) : ?>
+            <?php $gallery_ids = \Basecamp\ThemeFunctions\GalleryPage::get_gallery_ids(); ?>
+            <?php if ( ! empty( $gallery_ids ) ) : ?>
+                <section class="dish-template-gallery" aria-label="<?php esc_attr_e( 'Studio rental gallery', 'basecamp' ); ?>">
+                    <div class="swiper dish-template-swiper basecamp-gallery-swiper">
+                        <div class="swiper-wrapper">
+                            <?php foreach ( $gallery_ids as $attachment_id ) : ?>
+                                <div class="swiper-slide">
+                                    <figure class="studio-rental-swiper__item">
+                                        <?php echo wp_get_attachment_image( $attachment_id, 'basecamp-img-l', false, [ 'loading' => 'lazy' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                    </figure>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="swiper-pagination"></div>
+                        <button type="button" class="swiper-button-prev" aria-label="<?php esc_attr_e( 'Previous image', 'basecamp' ); ?>"></button>
+                        <button type="button" class="swiper-button-next" aria-label="<?php esc_attr_e( 'Next image', 'basecamp' ); ?>"></button>
+                    </div>
+                </section>
+            <?php endif; ?>
+        <?php endif; ?>
     </main>
 <?php get_sidebar(); ?>
 </div>

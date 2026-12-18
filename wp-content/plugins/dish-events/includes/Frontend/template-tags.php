@@ -199,7 +199,7 @@ function dish_the_menu( int $template_id ): void {
 	$friendly_labels = MenuMetaBox::FRIENDLY_FOR;
 	?>
 	<!-- <section class="dish-class-menus dish-containers" aria-label="<?php esc_attr_e( 'Class menu', 'dish-events' ); ?>"> -->
-		<h3 class="has--icon ico--menu card-title"><?php esc_html_e( 'The Menu', 'dish-events' ); ?></h3>
+		<h3 class="has--icon ico--menu card-title"><?php esc_html_e( 'Class Menu', 'dish-events' ); ?></h3>
 
 		<?php if ( $menu_items ) :
 			$items = array_filter( array_map( 'trim', explode( "\n", $menu_items ) ) );

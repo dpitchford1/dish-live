@@ -80,10 +80,11 @@ final class Assets {
 			);
 
 			wp_localize_script( 'dish-calendar', 'dishCalendar', [
-				'restUrl'        => rest_url( 'dish/v1/classes' ),
-				'locale'         => str_replace( '_', '-', (string) get_locale() ),
-				'currencySymbol' => Settings::get( 'currency_symbol', '$' ),
-				'spotsThreshold' => (int) Settings::get( 'spots_left_threshold', 0 ),
+				'restUrl'         => rest_url( 'dish/v1/classes' ),
+				'locale'          => str_replace( '_', '-', (string) get_locale() ),
+				'hidePastClasses' => (bool) Settings::get( 'hide_past_classes', false ),
+				'currencySymbol'  => Settings::get( 'currency_symbol', '$' ),
+				'spotsThreshold'  => (int) Settings::get( 'spots_left_threshold', 0 ),
 				'i18n'           => [
 					'allFormats'   => __( 'All Formats', 'dish-events' ),
 					'noEvents'     => __( 'No classes this period.', 'dish-events' ),
@@ -125,7 +126,7 @@ final class Assets {
 			return;
 		}
 
-		wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
+		// wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
 		wp_enqueue_script( 'dish-swiper', site_url( '/assets/js/resources/swiper.min.js' ), [], '11.2.7', true );
 		wp_add_inline_script(
 			'dish-swiper',

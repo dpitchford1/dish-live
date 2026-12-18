@@ -26,31 +26,33 @@ $card_url  = get_permalink( $chef->ID );
 $role      = (string) get_post_meta( $chef->ID, 'dish_chef_role', true );
 $has_thumb = has_post_thumbnail( $chef->ID );
 ?>
-<article class="dish-card dish-chef-card" id="dish-chef-<?php echo esc_attr( $chef->ID ); ?>">
+<article class="chef-card" id="dish-chef-<?php echo esc_attr( $chef->ID ); ?>">
 
 	<?php if ( $has_thumb ) : ?>
-		<a href="<?php echo esc_url( $card_url ); ?>" class="dish-card__image-link dish-chef-card__photo-link" tabindex="-1" aria-hidden="true">
+		<a href="<?php echo esc_url( $card_url ); ?>" class="chef-card--img" tabindex="-1" aria-hidden="true">
 			<?php Basecamp_Frontend::picture( get_post_thumbnail_id( $chef->ID ), [
 				'portrait_size'  => 'portait-m',
 				'landscape_size' => 'basecamp-img-m',
-				'img_class'      => 'dish-card__img',
+				'img_class'      => 'chef--img',
 				'loading'        => 'lazy',
-			] ); ?>
+			] ); ?> 
 		</a>
 	<?php endif; ?>
-	<div class="dish-card__body">
+	<div class="chef-card--body">
 
-		<h4 class="card-title sizes-sm"><a href="<?php echo esc_url( $card_url ); ?>"><?php echo esc_html( $chef->post_title ); ?></a></h4>
+		<h4 class="card-title sizes-md"><a href="<?php echo esc_url( $card_url ); ?>"><?php echo esc_html( $chef->post_title ); ?></a></h4>
 
 		<?php if ( $role ) : ?>
-			<p class="dish-chef-card__role"><?php echo esc_html( $role ); ?></p>
+			<p class="dish-chef-role"><?php echo esc_html( $role ); ?></p>
 		<?php endif; ?>
 
 		<?php if ( $chef->post_excerpt ) : ?>
-			<p class="dish-card__excerpt"><?php echo esc_html( $chef->post_excerpt ); ?></p>
+			<p class="chef-card--excerpt"><?php echo esc_html( $chef->post_excerpt ); ?></p>
 		<?php endif; ?>
-
+        
+        <div class="chef-card--actions">
 		<a href="<?php echo esc_url( $card_url ); ?>" class="button button--secondary"><?php esc_html_e( 'View Profile', 'dish-events' ); ?></a>
+        </div>
 
 	</div>
 </article>

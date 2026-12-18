@@ -71,6 +71,7 @@
                         <p><span>Phone:</span> <span itemprop="telephone"><a href="tel:+14169205559">1-416-920-5559</a></span></p>
                         <p class="hide-text">Url: <span itemprop="url">https://www.dishcookingstudio.com/</span></p>
                         <meta itemprop="openingHours" content="Mo,Tu,We,Th,Fr 11:00-18:00"  class="hide-text" datetime="Mo,Tu,We,Th,Fr 11:00-18:00">
+                        <p><strong>Retail Hours:</strong> Mon-Fri 11:00am - 6:00pm</p>
                         <div itemtype="http://schema.org/GeoCoordinates" itemscope="" itemprop="geo">
                             <meta itemprop="latitude" content="43.636167" />
                             <meta itemprop="longitude" content="-79.539360" />

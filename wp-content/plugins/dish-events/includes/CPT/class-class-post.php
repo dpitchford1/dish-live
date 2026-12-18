@@ -70,7 +70,7 @@ final class ClassPost {
 			'show_in_rest'       => false,  // No block editor.
 			'has_archive'        => false,
 			'hierarchical'       => false,
-			'supports'           => [ 'title', 'editor', 'revisions' ],
+			'supports'           => [ 'title', 'revisions' ],
 			'rewrite'            => false,
 			'capability_type'    => 'post',
 			'menu_icon'          => 'dashicons-calendar-alt',

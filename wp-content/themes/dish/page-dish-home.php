@@ -73,7 +73,7 @@ $_has_blocks = (bool) array_filter( $_blocks, fn( $b ) => $b['title'] !== '' || 
             <?php if ( $_block['title'] !== '' || $_block['text'] !== '' ) : ?>
             <div class="region">
                 <?php if ( $_block['title'] !== '' ) : ?>
-                    <h3 class="section-title sizes-md"><?php echo esc_html( $_block['title'] ); ?></h3>
+                    <h3 class="section-title sizes-md has-icon"><?php echo esc_html( $_block['title'] ); ?></h3>
                 <?php endif; ?>
                 <?php if ( $_block['text'] !== '' ) : ?>
                     <p><?php echo wp_kses_post( $_block['text'] ); ?></p>
@@ -115,10 +115,17 @@ $promo_pages = array_filter( [
             <?php if ( $excerpt ) : ?>
                 <p><?php echo esc_html( $excerpt ); ?></p>
             <?php endif; ?>
-                <a href="<?php echo esc_url( get_permalink( $promo_page->ID ) ); ?>" class="button button--secondary"><?php esc_html_e( 'Buy', 'basecamp' ); ?> <?php echo esc_html( get_the_title( $promo_page->ID ) ); ?></a>
+                <a href="<?php echo esc_url( get_permalink( $promo_page->ID ) ); ?>" class="button button--secondary"><?php esc_html_e( '', 'basecamp' ); ?> <?php echo esc_html( get_the_title( $promo_page->ID ) ); ?></a>
             </div>
         </div>
         <?php endforeach; ?>
+    </div>
+    <div class="region content--newsletter">
+        <h3 class="card-title sizes-md"><?php esc_html_e( 'Newsletter Sign Up', 'dish-events' ); ?></h3>
+        <p><?php esc_html_e( 'Chances are you\'re as obsessed with food as us, and we\'re always cooking up something delicious.', 'dish-events' ); ?></p>
+        <p><?php esc_html_e( 'Stay up to date on class schedules, classes we\'ve added to our offering & product releases in our weekly & monthly newsletters!', 'dish-events' ); ?></p>
+        <?php echo do_shortcode('[mc4wp_form id=525]'); ?>
+        <?php // echo do_shortcode('[mc4wp_form id=951]'); ?>
     </div>
 </section>
 <?php endif; ?>

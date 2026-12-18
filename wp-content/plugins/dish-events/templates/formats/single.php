@@ -6,7 +6,7 @@ declare( strict_types=1 );
  * Displays the format's editorial content (title, featured image, body)
  * followed by:
  *   1. Upcoming scheduled classes for this format (when any exist)
- *   2. All published class templates in this format — always present
+ *   2. Archived class types with no upcoming scheduled occurrence
  *
  * Theme override: {theme}/dish-events/formats/single.php
  *
@@ -16,6 +16,8 @@ declare( strict_types=1 );
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+use Dish\Events\Data\ClassRepository;
 
 get_header();
 
@@ -42,6 +44,31 @@ while ( have_posts() ) :
 	// Partition into featured and standard templates.
 	$featured_templates = array_values( array_filter( $templates, fn( $t ) => (bool) get_post_meta( $t->ID, 'dish_is_featured', true ) ) );
 	$standard_templates = array_values( array_filter( $templates, fn( $t ) => ! (bool) get_post_meta( $t->ID, 'dish_is_featured', true ) ) );
+
+	// Archive the standard class types that are not currently scheduled.
+	$standard_template_ids = wp_list_pluck( $standard_templates, 'ID' );
+	$upcoming_template_ids = [];
+
+	if ( ! empty( $standard_template_ids ) ) {
+		$upcoming_classes = ClassRepository::query( [
+			'template_ids' => $standard_template_ids,
+			'start_after'  => time(),
+			'is_private'   => false,
+			'limit'        => -1,
+		] );
+
+		foreach ( $upcoming_classes as $class ) {
+			$template_id = (int) get_post_meta( $class->ID, 'dish_template_id', true );
+			if ( $template_id ) {
+				$upcoming_template_ids[] = $template_id;
+			}
+		}
+	}
+
+	$other_templates = array_values( array_filter(
+		$standard_templates,
+		fn( $template ) => ! in_array( (int) $template->ID, $upcoming_template_ids, true )
+	) );
 
 	?>
 
@@ -84,7 +111,7 @@ while ( have_posts() ) :
 				</section>
 			<?php endif; ?>
 
-			<?php if ( ! empty( $standard_templates ) ) : ?>
+			<?php if ( ! empty( $other_templates ) ) : ?>
 				<section class="dish-template-listing dish-template-listing--standard">
 					<h2 class="dish-template-listing__heading">
 						<?php
@@ -97,12 +124,12 @@ while ( have_posts() ) :
 					</h2>
 					<div class="dish-template-grid">
 						<?php $suppress_format_pill = true; ?>
-						<?php foreach ( $standard_templates as $template ) : ?>
+						<?php foreach ( $other_templates as $template ) : ?>
 							<?php include __DIR__ . '/../class-templates/card.php'; ?>
 						<?php endforeach; ?>
 					</div>
 				</section>
-			<?php elseif ( empty( $featured_templates ) ) : ?>
+			<?php elseif ( empty( $featured_templates ) && empty( $upcoming_template_ids ) ) : ?>
 				<p class="dish-no-classes">
 					<?php esc_html_e( 'No classes currently available in this format.', 'dish-events' ); ?>
 				</p>

@@ -106,6 +106,33 @@
     right: 0;
     }
 
+.footer--newsletter{
+    margin-bottom: 2rem;
+    padding-top: 1.5rem;
+    label{
+        display: block;
+        margin-bottom: .5rem;
+    }
+}
+.content--newsletter{
+    border-top: 1px solid var(--dish-border);
+    padding-top: 1.5rem;
+    margin-top: 2rem;
+    text-align: center;
+    p:not(.mc4wp-form-fields p){
+        margin-bottom: .3rem;
+        font-size: 1.2rem;
+    }
+    .mc4wp-form-fields{
+        margin-top: 1rem;
+    }
+    label{
+        display: block;
+        margin-bottom: .5rem;
+        //text-align: left;
+    }
+}
+
 /* Min width 480px
 ---------------------------------------------- */
 @mixin bp-480() { 

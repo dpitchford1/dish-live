@@ -181,7 +181,7 @@ while ( have_posts() ) :
 <?php /* ── Gallery ─────────────────────────────────────────── */ ?>
     <?php if ( ! empty( $gallery_ids ) ) :
         // Lazy-enqueue Swiper — only fires when the gallery actually renders.
-        wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
+        // wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
         wp_enqueue_script( 'dish-swiper', site_url( '/assets/js/resources/swiper.min.js' ), [], '11.2.7', true );
         wp_add_inline_script( 'dish-swiper', '(function () { "use strict"; function initGallery() {
 var el = document.querySelector( ".dish-template-swiper" ); if ( ! el ) { return; }
@@ -277,7 +277,8 @@ if ( document.readyState === "loading" ) { document.addEventListener( "DOMConten
 </main>
 
 <aside class="aside class--aside">
-    <h3 class="section-subtitle"><?php esc_html_e( 'Class Details', 'dish-events' ); ?></h3>
+    <h3 class="section-title sizes-sm"><?php esc_html_e( 'Class Details', 'dish-events' ); ?></h3>
+    
     
 <?php /* ── Class Meta ─────────────────────────────────────────── */ ?>
 <?php if ( ! $display_class && ( ( ! $is_enquiry && $price_cents ) || $capacity ) ) : ?>

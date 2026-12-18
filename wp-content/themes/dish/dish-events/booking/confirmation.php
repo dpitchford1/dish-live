@@ -252,7 +252,7 @@ get_header();
 
         <?php /* ── Calendar links ─────────────────────────────────────────── */ ?>
 		<?php if ( $gcal_url ) : ?>
-			<div class="dish-confirmation--calendar">
+			<div class="dish-confirmation--calendar content-region">
 				<h3 class="card-title sizes-sm"><?php esc_html_e( "Don't forget to add it to your calendar!", 'dish-events' ); ?></h3>
 				<div class="dish-confirmation--calendar-actions">
 					<a href="<?php echo esc_url( $gcal_url ); ?>" class="button button--secondary" target="_blank" rel="noopener noreferrer"><?php esc_html_e( '+ Add to Google Calendar', 'dish-events' ); ?></a>

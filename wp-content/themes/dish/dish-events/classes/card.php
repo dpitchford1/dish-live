@@ -115,7 +115,7 @@ if ( $is_private ) {
 		<div class="card--meta">
 			<?php if ( ! $is_past ) : ?>
 				<?php if ( $price_label && $spots_class !== 'card-spots--soldout' && ! $is_enquiry ) : ?>
-					<span class="card--price"><?php echo esc_html( $price_label ); ?> - </span>
+					<span class="card--price"><?php echo esc_html( $price_label ); ?></span>
 				<?php endif; ?>
 
 				<?php if ( $spots_label && ! $is_enquiry ) : ?>

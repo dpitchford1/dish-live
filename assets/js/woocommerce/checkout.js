@@ -20,22 +20,16 @@
 		}
 	}
 
-	/** Show the pickup field only while a pickup shipping method is selected. */
+	/** Keep the pickup field visible for every shippable shop checkout. */
 	function updatePickupField() {
 		var field = document.querySelector( '[name="shipping_pickup_datetime"]' );
 		var wrapper = field ? field.closest( '.form-row' ) : null;
-		var selected = document.querySelector( '[name^="shipping_method"]:checked' );
-		if ( ! selected ) {
-			selected = document.querySelector( '[name^="shipping_method"]' );
-		}
-		if ( ! field || ! wrapper || ! selected ) {
+		if ( ! field || ! wrapper ) {
 			return;
 		}
 
-		var methodId = ( selected.value || '' ).split( ':' )[0];
-		var isPickup = ( config.pickupMethods || [] ).indexOf( methodId ) !== -1;
-		wrapper.hidden = ! isPickup;
-		field.required = isPickup;
+		wrapper.hidden = false;
+		field.required = true;
 	}
 
 	/** Remove an item from the current checkout cart. */
@@ -72,12 +66,6 @@
 			window.alert( config.error );
 		}
 	}
-
-	document.addEventListener( 'change', function ( event ) {
-		if ( event.target.matches( '[name^="shipping_method"]' ) ) {
-			updatePickupField();
-		}
-	} );
 
 	document.addEventListener( 'click', function ( event ) {
 		var button = event.target.closest( '.basecamp-checkout-remove' );

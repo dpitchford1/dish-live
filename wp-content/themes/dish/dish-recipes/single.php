@@ -404,7 +404,7 @@ endif;
 
     </main>
     <aside class="aside class--aside">
-        <h2 class="section-subtitle"><?php esc_html_e( 'More Dish', 'dish-recipes' ); ?></h2>
+        <h3 class="section-title sizes-sm">Dish A La Carte</h3>
 
     <?php /* ── Related Class Templates (if dish-events active) ─────────────────────────────────────────── */ ?>
     <?php

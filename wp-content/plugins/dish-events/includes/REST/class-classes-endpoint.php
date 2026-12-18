@@ -134,13 +134,14 @@ final class ClassesEndpoint {
 	 * @return WP_REST_Response
 	 */
 	public function get_items( WP_REST_Request $request ): WP_REST_Response {
-		$start_str = (string) $request->get_param( 'start' );
-		$end_str   = (string) $request->get_param( 'end' );
-		$format_id = (int) $request->get_param( 'format_id' );
+		$start_str        = (string) $request->get_param( 'start' );
+		$end_str          = (string) $request->get_param( 'end' );
+		$format_id        = (int) $request->get_param( 'format_id' );
+		$hide_past_classes = (bool) Settings::get( 'hide_past_classes', false );
 
 		// ── Cache ─────────────────────────────────────────────────────────────
 		$cache_version = (int) wp_cache_get( 'dish_classes_feed_version', 'dish_events' );
-		$cache_key     = 'dish_classes_feed_' . max( 1, $cache_version ) . '_' . md5( $start_str . '_' . $end_str . '_' . $format_id );
+		$cache_key     = 'dish_classes_feed_' . max( 1, $cache_version ) . '_' . md5( $start_str . '_' . $end_str . '_' . $format_id . '_' . (int) $hide_past_classes );
 		$cached        = wp_cache_get( $cache_key, 'dish_events' );
 
 		if ( false !== $cached ) {
@@ -150,6 +151,10 @@ final class ClassesEndpoint {
 		// ── Resolve timestamps ────────────────────────────────────────────────
 		$start_ts = ( $start_str !== '' ) ? (int) strtotime( $start_str ) : 0;
 		$end_ts   = ( $end_str !== '' )   ? (int) strtotime( $end_str )   : 0;
+
+		if ( $hide_past_classes ) {
+			$start_ts = max( $start_ts, time() );
+		}
 
 		// ── Format filter — resolve template IDs ──────────────────────────────
 		$filter_template_ids = [];

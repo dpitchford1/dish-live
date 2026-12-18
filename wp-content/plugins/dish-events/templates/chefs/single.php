@@ -35,40 +35,19 @@ while ( have_posts() ) :
 	$raw_gallery   = get_post_meta( $chef_id, 'dish_chef_gallery_ids', true ) ?: '[]';
 	$chef_gallery  = array_values( array_filter( array_map( 'absint', (array) json_decode( $raw_gallery, true ) ) ) );
 
-	// Upcoming public classes taught by this chef.
-	$class_ids = get_posts( [
-		'post_type'      => 'dish_class',
-		'post_status'    => 'publish',
-		'posts_per_page' => 6,
-		'fields'         => 'ids',
-		'meta_query'     => [
-			'relation' => 'AND',
-			[
-				'key'     => 'dish_start_datetime',
-				'value'   => time(),
-				'compare' => '>=',
-				'type'    => 'NUMERIC',
-			],
-			// Exclude private class instances.
-			[
-				'relation' => 'OR',
-				[ 'key' => 'dish_is_private', 'compare' => 'NOT EXISTS' ],
-				[ 'key' => 'dish_is_private', 'value'   => '1', 'compare' => '!=' ],
-			],
-		],
+	// Query all upcoming public classes before filtering by chef. Limiting the
+	// unfiltered query can omit chef classes that occur later in the schedule.
+	$classes = ClassRepository::query( [
+		'start_after' => time(),
+		'is_private'  => false,
+		'limit'       => -1,
+		'order'       => 'ASC',
 	] );
 
-	// Filter to classes where this chef is assigned.
-	// NOTE: Do NOT use $post here — it would overwrite the global WP $post and
-	// corrupt the_title() / get_the_ID() calls that follow in the template.
 	$upcoming = [];
-	foreach ( $class_ids as $cid ) {
-		$ids = ClassRepository::get_chef_ids( (int) $cid );
-		if ( in_array( $chef_id, $ids, true ) ) {
-			$class_post = get_post( (int) $cid );
-			if ( $class_post ) {
-				$upcoming[] = $class_post;
-			}
+	foreach ( $classes as $class ) {
+		if ( in_array( $chef_id, ClassRepository::get_chef_ids( $class->ID ), true ) ) {
+			$upcoming[] = $class;
 		}
 	}
 	?>

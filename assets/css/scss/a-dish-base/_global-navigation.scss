@@ -124,6 +124,10 @@
     li:last-child a{
         border-right: none;
     }
+    .dish-cart-link{
+        padding-left: 0;
+    }
+    .has--icon:before{display: none;}
 }
 .store-hours {
     border-top: 1px solid #ddd;
@@ -211,6 +215,12 @@
         a:hover, a:focus{
             background-color: transparent;
             text-decoration: none;
+        }
+        .dish-cart-link{
+            padding-left: 1.5em;
+        }
+        .has--icon:before{
+            display: block;
         }
     }
     .store-hours, .utility-menu--account {

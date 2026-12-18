@@ -16,8 +16,9 @@
  *
  * Config is passed from PHP via wp_localize_script as window.dishCalendar:
  *   restUrl  string   Full URL to /wp-json/dish/v1/classes
- *   locale   string   BCP 47 locale code, e.g. "en-AU"
- *   i18n     object   { allFormats, noEvents, privateEvent }
+ *   locale          string   BCP 47 locale code, e.g. "en-AU"
+ *   hidePastClasses boolean  Whether past events should be hidden
+ *   i18n            object   { allFormats, noEvents, privateEvent }
  *
  * @package Dish\Events
  */
@@ -237,11 +238,13 @@
 		var mql      = window.matchMedia( '(max-width: 767px)' );
 		var isMobile = mql.matches;
 
-		// Grid view: start of month so the full grid renders without greyed-out days.
-		// List view (mobile): today, so past classes in the current month are hidden.
-		var validRangeStart = isMobile
-			? new Date( now.getFullYear(), now.getMonth(), now.getDate() )
-			: new Date( now.getFullYear(), now.getMonth(), 1 );
+		// When configured, prevent past dates from being rendered or navigated to.
+		var validRange = {};
+		if ( config.hidePastClasses ) {
+			validRange.start = isMobile
+				? new Date( now.getFullYear(), now.getMonth(), now.getDate() )
+				: new Date( now.getFullYear(), now.getMonth(), 1 );
+		}
 
 		// Responsive view: list on mobile, grid on desktop.
 
@@ -286,8 +289,8 @@
 			slotMaxTime : '23:00:00', // 11 pm — hide later slots in week view
 			scrollTime  : '16:00:00', // scroll week view to 4 pm on open
 
-			// Prevent backwards navigation — no past months.
-			validRange : { start: validRangeStart },
+			// The setting controls whether past dates remain navigable.
+			validRange : validRange,
 
 			headerToolbar : calToolbar( isMobile ),
 

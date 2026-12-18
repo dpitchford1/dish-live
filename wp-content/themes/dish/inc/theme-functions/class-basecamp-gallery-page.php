@@ -16,6 +16,7 @@ if ( ! \defined( 'ABSPATH' ) ) {
 final class GalleryPage {
 
 	private const TEMPLATE = 'page-gallery.php';
+	private const STUDIO_RENTAL_SLUG = 'studio-rental';
 	private const GALLERY_META_KEY = '_basecamp_gallery_ids';
 	private const CONTENT_META_KEY = '_basecamp_content_2';
 
@@ -30,10 +31,10 @@ final class GalleryPage {
 	}
 
 	/**
-	 * Register controls only while editing a page using the gallery template.
+	 * Register gallery controls for gallery templates and the studio rental page.
 	 */
 	public static function register_meta_boxes( \WP_Post $post ): void {
-		if ( ! self::uses_gallery_template( $post ) ) {
+		if ( ! self::supports_gallery( $post ) ) {
 			return;
 		}
 
@@ -45,14 +46,17 @@ final class GalleryPage {
 			'normal',
 			'high'
 		);
-		add_meta_box(
-			'basecamp_secondary_content',
-			__( 'Secondary Content', 'basecamp' ),
-			[ __CLASS__, 'render_content_meta_box' ],
-			'page',
-			'normal',
-			'default'
-		);
+
+		if ( self::uses_gallery_template( $post ) ) {
+			add_meta_box(
+				'basecamp_secondary_content',
+				__( 'Secondary Content', 'basecamp' ),
+				[ __CLASS__, 'render_content_meta_box' ],
+				'page',
+				'normal',
+				'default'
+			);
+		}
 	}
 
 	/**
@@ -64,7 +68,7 @@ final class GalleryPage {
 		}
 
 		global $post;
-		if ( ! $post instanceof \WP_Post || ! self::uses_gallery_template( $post ) ) {
+		if ( ! $post instanceof \WP_Post || ! self::supports_gallery( $post ) ) {
 			return;
 		}
 
@@ -216,7 +220,7 @@ final class GalleryPage {
 	 * Sanitize and save both gallery page fields.
 	 */
 	public static function save( int $post_id, \WP_Post $post ): void {
-		if ( ! self::uses_gallery_template( $post ) ) {
+		if ( ! self::supports_gallery( $post ) ) {
 			return;
 		}
 		if ( wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) ) {
@@ -247,14 +251,16 @@ final class GalleryPage {
 		}
 		update_post_meta( $post_id, self::GALLERY_META_KEY, wp_json_encode( array_values( array_unique( $gallery_ids ) ) ) );
 
-		$raw_content = isset( $_POST['basecamp_content_2'] ) && \is_string( $_POST['basecamp_content_2'] )
-			? wp_unslash( $_POST['basecamp_content_2'] )
-			: '';
-		$content = wp_kses_post( $raw_content );
-		if ( '' === trim( $content ) ) {
-			delete_post_meta( $post_id, self::CONTENT_META_KEY );
-		} else {
-			update_post_meta( $post_id, self::CONTENT_META_KEY, $content );
+		if ( self::uses_gallery_template( $post ) ) {
+			$raw_content = isset( $_POST['basecamp_content_2'] ) && \is_string( $_POST['basecamp_content_2'] )
+				? wp_unslash( $_POST['basecamp_content_2'] )
+				: '';
+			$content = wp_kses_post( $raw_content );
+			if ( '' === trim( $content ) ) {
+				delete_post_meta( $post_id, self::CONTENT_META_KEY );
+			} else {
+				update_post_meta( $post_id, self::CONTENT_META_KEY, $content );
+			}
 		}
 	}
 
@@ -287,11 +293,12 @@ final class GalleryPage {
 	 * Load Swiper only on pages that can render the gallery.
 	 */
 	public static function enqueue_frontend_assets(): void {
-		if ( ! is_page_template( self::TEMPLATE ) || empty( self::get_gallery_ids() ) ) {
+		$is_gallery_page = is_page_template( self::TEMPLATE ) || is_page( self::STUDIO_RENTAL_SLUG );
+		if ( ! $is_gallery_page || empty( self::get_gallery_ids() ) ) {
 			return;
 		}
 
-		wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
+		// wp_enqueue_style( 'dish-swiper', site_url( '/assets/css/resources/swiper.min.css' ), [], '11.2.7' );
 		wp_enqueue_script( 'dish-swiper', site_url( '/assets/js/resources/swiper.min.js' ), [], '11.2.7', true );
 		wp_add_inline_script(
 			'dish-swiper',
@@ -299,8 +306,16 @@ final class GalleryPage {
 		);
 	}
 
+	private static function supports_gallery( \WP_Post $post ): bool {
+		return self::uses_gallery_template( $post ) || self::is_studio_rental_page( $post );
+	}
+
 	private static function uses_gallery_template( \WP_Post $post ): bool {
 		return 'page' === $post->post_type && self::TEMPLATE === get_page_template_slug( $post );
+	}
+
+	private static function is_studio_rental_page( \WP_Post $post ): bool {
+		return 'page' === $post->post_type && self::STUDIO_RENTAL_SLUG === $post->post_name;
 	}
 }
 

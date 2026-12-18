@@ -144,7 +144,9 @@ if ( $next_class_id && $capacity > 0 ) {
 		</div>
         
         <div class="card--actions">
-		<?php if ( $is_enquiry ) : ?>
+		<?php if ( ! empty( $view_details_only ) ) : ?>
+			<a href="<?php echo esc_url( $card_url ); ?>" class="button button--secondary"><?php esc_html_e( 'View Details', 'dish-events' ); ?></a>
+		<?php elseif ( $is_enquiry ) : ?>
 			<a href="<?php echo esc_url( dish_get_enquiry_url() ); ?>" class="button button--secondary">
 				<?php esc_html_e( 'Enquire to Book', 'dish-events' ); ?>
 			</a>

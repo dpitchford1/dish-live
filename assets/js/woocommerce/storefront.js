@@ -6,6 +6,10 @@
 
 	/** Add the theme button treatment to WooCommerce's AJAX view-cart link. */
 	function styleCartLinks( root ) {
+		if ( root.matches && root.matches( '.added_to_cart' ) ) {
+			root.classList.add( 'button', 'button--secondary' );
+		}
+
 		var links = root.querySelectorAll( '.added_to_cart' );
 		links.forEach( function ( link ) {
 			link.classList.add( 'button', 'button--secondary' );

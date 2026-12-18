@@ -68,7 +68,7 @@
     box-shadow: var( --dish-card-shadow );
     overflow: hidden;
 
-    .card--title {
+    .card-title {
         padding: 1rem 1.25rem .75rem;
         margin: 0;
     }
@@ -333,14 +333,14 @@
     transform: none;
 }
 
-.dish-checkout__back {
-    text-align: center;
-    margin: 0;
-}
-.dish-checkout__back a,
-.dish-checkout__back .button {
-    font-size: .875rem;
-}
+// .dish-checkout__back {
+//     text-align: center;
+//     margin: 0;
+// }
+// .dish-checkout__back a,
+// .dish-checkout__back .button {
+//     font-size: .875rem;
+// }
 
 /* ── Responsive ────────────────────────────────────────────────────── */
 

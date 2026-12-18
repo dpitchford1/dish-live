@@ -478,7 +478,7 @@ get_header();
                         <span class="form--required" aria-hidden="true">*</span>
                     </label>
                 </div>
-                <p>If you are booking with a paper or plastic gift card that is NOT an e-gift card, <a href="/contact-us/">please contact us</a> to complete your booking.</p>
+                <p class="content-wrapper txt--sm">If you are booking with a paper or plastic gift card that is NOT an e-gift card, <a href="/contact-us/">please contact us</a> to complete your booking.</p>
             <?php endif; ?>
 
             <?php /* ── Payment ───────────────────────────────────── */ ?>
@@ -517,11 +517,11 @@ get_header();
                     <?php endif; ?>
                 </button>
 
-                <p class="dish-checkout__back"><a href="<?php echo esc_url( wp_get_referer() ?: home_url( '/' ) ); ?>"><?php esc_html_e( '← Back to class details', 'dish-events' ); ?></a></p>
+                <p class="text--centered"><a href="<?php echo esc_url( wp_get_referer() ?: home_url( '/' ) ); ?>"><?php esc_html_e( '← Back to class details', 'dish-events' ); ?></a></p>
             </div>
 
         </form>
-        <div class="content-wrapper">
+        <div class="content-region txt--sm">
             <h3 class="section-heading sizes-lg"><?php esc_html_e( 'Cancellation Policy', 'dish-events' ); ?></h3>
             <p>Payment in full required at the time of registration. Please bring your gift card to the class if this is your method of payment. It is client's responsibility to be aware of the date and time of a class, a courtesy email may be sent to remind guests of an upcoming class, but we are not responsible if you do not receive the email. If you fail to show up to a class, no credit is offered and there are no make up classes.</p>
 
@@ -540,7 +540,7 @@ get_header();
 </main>
 <?php /* ── Class summary (sidebar) ──────────────────────────────── */ ?>
 <aside class="checkout--summary"> 
-    <h2 class="card-title sizes-md"><?php esc_html_e( 'Your booking details', 'dish-events' ); ?></h2>
+    <h2 class="card-title sizes-sm"><?php esc_html_e( 'Your booking details', 'dish-events' ); ?></h2>
 
     <?php if ( $template && has_post_thumbnail( $template_id ) ) : ?>
         <div class="dish-checkout__summary-image">

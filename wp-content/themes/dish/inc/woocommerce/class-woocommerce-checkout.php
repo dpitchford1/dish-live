@@ -48,10 +48,9 @@ final class WooCommerceCheckout {
 			true
 		);
 		wp_localize_script( 'basecamp-woocommerce-checkout', 'basecampCheckoutCart', [
-			'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
-			'nonce'         => wp_create_nonce( self::REMOVE_NONCE ),
-			'error'         => __( 'The item could not be removed. Please reload the page and try again.', 'basecamp' ),
-			'pickupMethods' => self::local_pickup_method_ids(),
+			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+			'nonce'   => wp_create_nonce( self::REMOVE_NONCE ),
+			'error'   => __( 'The item could not be removed. Please reload the page and try again.', 'basecamp' ),
 		] );
 	}
 
@@ -120,32 +119,10 @@ final class WooCommerceCheckout {
 		return $fields;
 	}
 
-	private static function local_pickup_method_ids(): array {
-		return array_values( array_unique( array_map(
-			'sanitize_key',
-			(array) apply_filters(
-				'woocommerce_local_pickup_methods',
-				[ 'legacy_local_pickup', 'local_pickup', 'pickup_location' ]
-			)
-		) ) );
-	}
-
 	private static function cart_requires_pickup_time(): bool {
-		if ( ! function_exists( 'WC' ) || ! WC()->cart || ! WC()->cart->needs_shipping() || ! WC()->session ) {
-			return false;
-		}
-
-		$pickup_method_ids = self::local_pickup_method_ids();
-		$chosen_methods = (array) WC()->session->get( 'chosen_shipping_methods', [] );
-
-		foreach ( $chosen_methods as $chosen_method ) {
-			$method_id = explode( ':', (string) $chosen_method, 2 )[0];
-			if ( \in_array( $method_id, $pickup_method_ids, true ) ) {
-				return true;
-			}
-		}
-
-		return false;
+		return function_exists( 'WC' )
+			&& WC()->cart
+			&& WC()->cart->needs_shipping();
 	}
 
 	public static function remove_checkout_item(): void {

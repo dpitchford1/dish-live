@@ -14,12 +14,12 @@ use Dish\Events\Data\ChefRepository;
 use Dish\Events\Frontend\Frontend;
 ?>
 <aside class="aside">
-    <h2 class="section-subtitle">More Dish</h2>
+    <h2 class="section-subtitle">Dish A La Carte</h2>
     <?php /* ── Chefs ───────────────────────────────────────────────────── */ ?>
     <?php $chefs = ChefRepository::query( [ 'exclude_team' => true, 'limit' => 4 ] ); ?>
     <?php if ( ! empty( $chefs ) ) : ?>
     <section class="aside-section aside-chefs">
-        <h3 class="aside-heading"><?php esc_html_e( 'Meet the Chefs', 'dish-events' ); ?></h3>
+        <h4 class="aside-heading"><?php esc_html_e( 'Meet the Chefs', 'dish-events' ); ?></h4>
         <div class="content-wrapper">
             <?php foreach ( $chefs as $chef ) : ?>
                 <?php include Frontend::locate( 'chefs/mini-card.php' ); ?>
@@ -41,8 +41,7 @@ use Dish\Events\Frontend\Frontend;
     ?>
     <?php if ( ! empty( $formats ) ) : ?>
     <section class="aside-section aside-formats">
-        <h3 class="aside-heading"><?php esc_html_e( 'Class Formats', 'dish-events' ); ?></h3>
-        
+        <h4 class="aside-heading"><?php esc_html_e( 'Class Formats', 'dish-events' ); ?></h4>
             <?php foreach ( $formats as $format ) : ?>
                 <?php include Frontend::locate( 'formats/card-mini.php' ); ?>
             <?php endforeach; ?>

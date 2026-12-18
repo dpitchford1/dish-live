@@ -89,12 +89,13 @@ final class Calendar {
 
 		// 3. Pass config to JS.
 		wp_localize_script( 'dish-calendar', 'dishCalendar', [
-			'restUrl'        => rest_url( 'dish/v1/classes' ),
-			'locale'         => str_replace( '_', '-', (string) get_locale() ),
-			'timeZone'       => 'local',
-			'waitlistUrl'    => dish_get_waitlist_url(),
-			'currencySymbol' => Settings::get( 'currency_symbol', '$' ),
-			'spotsThreshold' => (int) Settings::get( 'spots_left_threshold', 0 ),
+			'restUrl'         => rest_url( 'dish/v1/classes' ),
+			'locale'          => str_replace( '_', '-', (string) get_locale() ),
+			'timeZone'        => 'local',
+			'hidePastClasses' => (bool) Settings::get( 'hide_past_classes', false ),
+			'waitlistUrl'     => dish_get_waitlist_url(),
+			'currencySymbol'  => Settings::get( 'currency_symbol', '$' ),
+			'spotsThreshold'  => (int) Settings::get( 'spots_left_threshold', 0 ),
 			'i18n'           => [
 				'allFormats'   => __( 'All Formats', 'dish-events' ),
 				'noEvents'     => __( 'No classes this period.', 'dish-events' ),

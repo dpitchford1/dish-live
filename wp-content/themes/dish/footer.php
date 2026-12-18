@@ -78,9 +78,11 @@
                     <li class="flex"><a class="ico-list--item" href="https://www.facebook.com/dishcookingstudio/" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="svg-inline i--linkedin" style="enable-background:new 0 0 216 216" viewBox="0 0 216 216"><path fill="currentColor" d="M52.3 208.8H10.5V74.2h41.8v134.6zm-20.9-153c-13.4 0-24.2-11-24.2-24.4C7.2 18 18 7.2 31.4 7.2c13.4 0 24.2 10.8 24.2 24.2 0 13.4-10.8 24.4-24.2 24.4zm177.4 153H167v-65.5c0-15.6-.3-35.6-21.7-35.6-21.7 0-25.1 17-25.1 34.5v66.6H78.5V74.2h40.1v18.4h.6c5.6-10.6 19.2-21.7 39.5-21.7 42.3 0 50.1 27.9 50.1 64v73.9z"/></svg><span class="hide-text">LinkedIn</span></a></li>
                 </ul>
                 <p class="footer--contact footer--contact-email"><a href="mailto:info@dishcookingstudio.com">info@dishcookingstudio.com</a></p>
-                
-                <?php // echo do_shortcode('[mc4wp_form id=164]'); ?>
-                <?php // echo do_shortcode('[mc4wp_form id=583]'); ?>
+                 <!-- <div class="footer--newsletter">
+                    <h3 class="footer--subtitle">Newsletter Sign Up</h3> -->
+                    <?php //echo do_shortcode('[mc4wp_form id=525]'); ?>
+                    <?php //echo do_shortcode('[mc4wp_form id=951]'); ?>
+                <!--</div> -->
                 <a class="js-BackToTop" href="#page-body" onclick="return false">Top of page</a>
             </div>
         </div>

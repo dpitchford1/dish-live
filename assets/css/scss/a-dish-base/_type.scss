@@ -44,15 +44,17 @@
 
 /* Section heading */
 .section-heading{
-    letter-spacing: -.05rem;
-    line-height: 1.15;
+    letter-spacing: -.06rem;
+    line-height: 1.25;
     color: var(--dish-text);
     word-spacing: .05rem;
 
     // &:has(+ p){
     //     margin-bottom: .5rem;
     // }
+    
 }
+
 
 /* Section title - Main titles within a section */
 .section-title{
@@ -64,6 +66,16 @@
     &:has(+ .entry--content){
         margin-bottom: 1.3rem;
     }
+
+    &.has-icon{
+        padding-left: 2.2rem;
+        background-repeat: no-repeat;
+        background-position: 0 0;
+    }
+}
+.aside .section-title{
+    margin-bottom: 1.3rem; 
+    text-transform: uppercase;
 }
 
 /* Card title - Events, Recipes, and other cards */
@@ -72,14 +84,8 @@
     margin-bottom: .1rem;
     letter-spacing: -0.03rem;
     color: var(--dish-text);
-    // color: lime;
 
     a{
-        //text-decoration: underline;
-
-        // &:hover, &:focus{
-        //     text-decoration: none;
-        // }
         &:focus{
             color: var(--dish-primary);
         }
@@ -87,6 +93,15 @@
     &:has(+ p){
         margin-bottom: .7rem;
     }
+    &:has(+ .menu--list){
+        margin-bottom: .7rem;
+    }
+}
+
+.aside-heading{
+    letter-spacing: .05px;
+    background-color: var(--dish-input-bg);
+    padding: .5rem .7rem;
 }
 
 

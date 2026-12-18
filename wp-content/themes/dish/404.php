@@ -1,12 +1,12 @@
 <?php get_header(); ?>
 
-<main id="main-content" class="main--content fluid">
+<main id="main-content" class="main--content">
 
-    <section class="error-404 not-found">
+    <section class="content-region fluid-content">
 
         <?php get_template_part( 'templates/header', 'title'); ?>
 
-        <article id="post-not-found" class="">
+        <article id="post-not-found" class="error-404 not-found">
 
             <div class="404-txt">
 

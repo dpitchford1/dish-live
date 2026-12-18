@@ -15,7 +15,7 @@ use Dish\Events\Data\ClassRepository;
 use Dish\Events\Frontend\Frontend;
 ?>
 <aside class="aside">
-    <h2 class="section-subtitle">More Dish</h2>
+    <h2 class="section-title sizes-sm">Dish A La Carte</h2>
     <?php /* ── FAQs ─────────────────────────────────────────────────────── */ ?>
     <?php
     $faqs = get_posts( [
@@ -28,7 +28,7 @@ use Dish\Events\Frontend\Frontend;
     ?>
     <?php if ( ! empty( $faqs ) ) : ?>
     <section class="aside-section aside-faqs">
-        <h3 class="aside-heading"><?php esc_html_e( 'FAQs', 'basecamp' ); ?></h3>
+        <h4 class="aside-heading"><?php esc_html_e( 'FAQs', 'basecamp' ); ?></h4>
         <?php foreach ( $faqs as $faq ) : ?>
             <details class="aside-faq">
                 <summary><?php echo esc_html( $faq->post_title ); ?></summary>
