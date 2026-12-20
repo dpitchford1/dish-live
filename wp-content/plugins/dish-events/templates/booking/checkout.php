@@ -123,33 +123,31 @@ $ticket_type_id = $session ? (int) $session['ticket_type_id'] : 0;
 $expires_at     = $session ? (int) $session['expires_at']     : 0;
 $fee_lines      = $session ? ( $session['fee_lines'] ?? [] )  : [];
 
-// ── Checkout fields ───────────────────────────────────────────────────────────
-// Per-class override takes precedence; fall back to global active fields.
-$checkout_override = (bool) get_post_meta( $template_id, 'dish_checkout_override', true );
-$checkout_fields   = [];
+// Merchandise already in the WooCommerce cart is carried through checkout.
+$cart_products       = [];
+$cart_products_cents = 0;
+if ( function_exists( 'WC' ) && WC()->cart ) {
+	WC()->cart->calculate_totals();
+	foreach ( WC()->cart->get_cart() as $cart_item ) {
+		if ( ! empty( $cart_item['dish_booking_id'] ) || empty( $cart_item['data'] ) || ! $cart_item['data'] instanceof \WC_Product ) {
+			continue;
+		}
 
-if ( $checkout_override && $template_id ) {
-	$raw_json       = (string) get_post_meta( $template_id, 'dish_checkout_fields_json', true );
-	$decoded        = $raw_json ? json_decode( $raw_json, true ) : null;
-	$checkout_fields = is_array( $decoded ) ? $decoded : [];
-	// Normalise key names (class-override format uses 'type', 'required', 'per_attendee').
-	$checkout_fields = array_map( static function ( array $f ): array {
-		return [
-			'label'             => $f['label']        ?? '',
-			'field_type'        => $f['type']         ?? 'text',
-			'is_required'       => ! empty( $f['required'] ),
-			'apply_per_attendee' => ! empty( $f['per_attendee'] ),
+		$quantity   = max( 1, (int) ( $cart_item['quantity'] ?? 1 ) );
+		$line_cents = (int) round( (float) ( $cart_item['line_total'] ?? 0 ) * 100 );
+		$cart_products[] = [
+			'name'     => $cart_item['data']->get_name(),
+			'quantity' => $quantity,
+			'total'    => $line_cents,
 		];
-	}, $checkout_fields );
-} else {
-	$global_fields  = CheckoutFieldRepository::get_active();
-	$checkout_fields = array_map( static fn( object $f ): array => [
-		'label'              => $f->label,
-		'field_type'         => $f->field_type,
-		'is_required'        => (bool) $f->is_required,
-		'apply_per_attendee' => (bool) $f->apply_per_attendee,
-	], $global_fields );
+		$cart_products_cents += $line_cents;
+	}
 }
+$combined_total_cents = $total_cents + $cart_products_cents;
+
+// ── Checkout fields ───────────────────────────────────────────────────────────
+// Class-instance custom fields are appended to the global fields when enabled.
+$checkout_fields = CheckoutFieldRepository::get_for_class( $class_id );
 
 $qty             = $session ? max( 1, (int) $session['qty'] ) : $requested_qty;
 $available_spots = CapacityManager::get_available( $class_id );
@@ -160,6 +158,43 @@ $max_qty         = $available_spots === PHP_INT_MAX ? 8 : min( 8, $available_spo
 $terms_enabled = (bool) Settings::get( 'terms_enabled', false );
 $terms_label   = Settings::get( 'terms_label' ) ?: __( 'I agree to the Terms &amp; Conditions.', 'dish-events' );
 $pay_at_studio = ! WooCommerceGateway::should_use_checkout();
+
+/** Render one configured checkout control. */
+$render_checkout_control = static function ( array $field, string $id, string $name ): void {
+	$required = ! empty( $field['is_required'] );
+	$type     = (string) ( $field['field_type'] ?? 'text' );
+	$options  = is_array( $field['options'] ?? null ) ? $field['options'] : [];
+
+	switch ( $type ) {
+		case 'textarea':
+			printf(
+				'<textarea id="%1$s" name="%2$s" class="form--textarea"%3$s></textarea>',
+				esc_attr( $id ),
+				esc_attr( $name ),
+				$required ? ' required' : ''
+			);
+			break;
+		case 'select':
+			printf( '<select id="%1$s" name="%2$s" class="form--select"%3$s>', esc_attr( $id ), esc_attr( $name ), $required ? ' required' : '' );
+			printf( '<option value="">%s</option>', esc_html__( 'Select an option', 'dish-events' ) );
+			foreach ( $options as $option ) {
+				printf( '<option value="%1$s">%2$s</option>', esc_attr( (string) $option ), esc_html( (string) $option ) );
+			}
+			echo '</select>';
+			break;
+		case 'checkbox':
+			printf( '<input type="checkbox" id="%1$s" name="%2$s" value="1"%3$s>', esc_attr( $id ), esc_attr( $name ), $required ? ' required' : '' );
+			break;
+		case 'radio':
+			foreach ( $options as $index => $option ) {
+				$option_id = 0 === (int) $index ? $id : $id . '-' . $index;
+				printf( '<label for="%1$s"><input type="radio" id="%1$s" name="%2$s" value="%3$s"%4$s> %5$s</label>', esc_attr( $option_id ), esc_attr( $name ), esc_attr( (string) $option ), $required ? ' required' : '', esc_html( (string) $option ) );
+			}
+			break;
+		default:
+			printf( '<input type="text" id="%1$s" name="%2$s" class="form--input"%3$s>', esc_attr( $id ), esc_attr( $name ), $required ? ' required' : '' );
+	}
+};
 
 // ── Inline JS config ─────────────────────────────────────────────────────────
 // Must be registered via a late wp_enqueue_scripts hook (priority 20) so that
@@ -175,13 +210,18 @@ if ( $session ) {
 		'classId'      => $class_id,
 		'ticketTypeId' => $ticket_type_id,
 		'priceCents'   => $price_cents,
-		'feeLines'     => array_map( function ( array $fl ): array {
+		'cartCents'    => $cart_products_cents,
+		'feeLines'     => array_values( array_filter( array_map( static function ( $fee_line ): ?array {
+			if ( ! \is_array( $fee_line ) ) {
+				return null;
+			}
+
 			return [
-				'label'       => $fl['label'],
-				'amountCents' => (int) $fl['amount_cents'],
-				'perTicket'   => (bool) $fl['per_ticket'],
+				'label'       => (string) ( $fee_line['label'] ?? '' ),
+				'amountCents' => (int) ( $fee_line['amount_cents'] ?? 0 ),
+				'perTicket'   => (bool) ( $fee_line['per_ticket'] ?? false ),
 			];
-		}, $fee_lines ),
+		}, $fee_lines ) ) ),
 		'classUrl'     => $template_id ? ( get_permalink( $template_id ) ?: home_url( '/' ) ) : home_url( '/' ),
 		'currency'     => Settings::get( 'currency_symbol', '$' ),
 		'i18n'         => [
@@ -261,7 +301,7 @@ get_header();
 						<?php endif; ?>
 					</ul>
 
-					<?php if ( $price_cents ) : ?>
+					<?php if ( $price_cents || ! empty( $cart_products ) ) : ?>
 					<?php if ( ! empty( $fee_lines ) ) : ?>
 						<div class="dish-checkout__price-row">
 							<span class="dish-checkout__price-label" id="dish-ticket-label">
@@ -290,10 +330,16 @@ get_header();
 							); ?></span>
 						</div>
 						<?php endforeach; ?>
+						<?php foreach ( $cart_products as $cart_product ) : ?>
+						<div class="dish-checkout__price-row">
+							<span class="dish-checkout__price-label"><?php echo esc_html( sprintf( '%s × %d', $cart_product['name'], $cart_product['quantity'] ) ); ?></span>
+							<span class="dish-checkout__price-subtotal"><?php echo esc_html( MoneyHelper::cents_to_display( $cart_product['total'] ) ); ?></span>
+						</div>
+						<?php endforeach; ?>
 						<div class="dish-checkout__price-row dish-checkout__price-row--total">
 							<span class="dish-checkout__price-label"><?php esc_html_e( 'Total', 'dish-events' ); ?></span>
 							<span class="dish-checkout__price-total" id="dish-total-display">
-								<?php echo esc_html( MoneyHelper::cents_to_display( $total_cents ) ); ?>
+								<?php echo esc_html( MoneyHelper::cents_to_display( $combined_total_cents ) ); ?>
 							</span>
 						</div>
 					<?php else : ?>
@@ -307,9 +353,19 @@ get_header();
 									)
 								); ?>
 							</span>
-							<span class="dish-checkout__price-total" id="dish-total-display">
+							<span class="dish-checkout__price-subtotal" id="dish-ticket-subtotal">
 								<?php echo esc_html( MoneyHelper::cents_to_display( $total_cents ) ); ?>
 							</span>
+						</div>
+						<?php foreach ( $cart_products as $cart_product ) : ?>
+						<div class="dish-checkout__price-row">
+							<span class="dish-checkout__price-label"><?php echo esc_html( sprintf( '%s × %d', $cart_product['name'], $cart_product['quantity'] ) ); ?></span>
+							<span class="dish-checkout__price-subtotal"><?php echo esc_html( MoneyHelper::cents_to_display( $cart_product['total'] ) ); ?></span>
+						</div>
+						<?php endforeach; ?>
+						<div class="dish-checkout__price-row dish-checkout__price-row--total">
+							<span class="dish-checkout__price-label"><?php esc_html_e( 'Total', 'dish-events' ); ?></span>
+							<span class="dish-checkout__price-total" id="dish-total-display"><?php echo esc_html( MoneyHelper::cents_to_display( $combined_total_cents ) ); ?></span>
 						</div>
 					<?php endif; ?>
 					<?php endif; ?>
@@ -473,7 +529,7 @@ get_header();
 									</legend>
 									<?php foreach ( $per_booking as $idx => $field ) :
 										$fid   = 'dish-field-' . $idx;
-										$fname = 'attendees[0][field_' . $idx . ']';
+										$fname = 'checkout_fields[' . $idx . ']';
 									?>
 										<div class="dish-form-row">
 											<label for="<?php echo esc_attr( $fid ); ?>" class="dish-form-label">
@@ -482,22 +538,7 @@ get_header();
 													<span class="dish-form-required" aria-hidden="true">*</span>
 												<?php endif; ?>
 											</label>
-											<?php if ( 'textarea' === $field['field_type'] ) : ?>
-												<textarea
-													id="<?php echo esc_attr( $fid ); ?>"
-													name="<?php echo esc_attr( $fname ); ?>"
-													class="dish-form-textarea"
-													<?php echo $field['is_required'] ? 'required' : ''; ?>
-												></textarea>
-											<?php else : ?>
-												<input
-													type="text"
-													id="<?php echo esc_attr( $fid ); ?>"
-													name="<?php echo esc_attr( $fname ); ?>"
-													class="dish-form-input"
-													<?php echo $field['is_required'] ? 'required' : ''; ?>
-												>
-											<?php endif; ?>
+											<?php $render_checkout_control( $field, $fid, $fname ); ?>
 										</div>
 									<?php endforeach; ?>
 								</fieldset>
@@ -521,7 +562,7 @@ get_header();
 										</legend>
 										<?php foreach ( $per_attendee as $idx => $field ) :
 											$fid   = 'dish-attendee-' . $t . '-field-' . $idx;
-											$fname = 'attendees[' . $t . '][field_' . $idx . ']';
+											$fname = 'attendee_fields[' . $t . '][' . $idx . ']';
 										?>
 											<div class="dish-form-row">
 												<label for="<?php echo esc_attr( $fid ); ?>" class="dish-form-label">
@@ -530,13 +571,7 @@ get_header();
 														<span class="dish-form-required" aria-hidden="true">*</span>
 													<?php endif; ?>
 												</label>
-												<input
-													type="text"
-													id="<?php echo esc_attr( $fid ); ?>"
-													name="<?php echo esc_attr( $fname ); ?>"
-													class="dish-form-input"
-													<?php echo $field['is_required'] ? 'required' : ''; ?>
-												>
+												<?php $render_checkout_control( $field, $fid, $fname ); ?>
 											</div>
 										<?php endforeach; ?>
 									</fieldset>
@@ -591,7 +626,7 @@ get_header();
 									echo esc_html( sprintf(
 										/* translators: %s: total price */
 										$submit_label,
-										MoneyHelper::cents_to_display( $total_cents )
+										MoneyHelper::cents_to_display( $combined_total_cents )
 									) );
 									?>
 								<?php else : ?>

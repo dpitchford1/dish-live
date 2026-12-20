@@ -19,7 +19,8 @@
  *   dish_transaction_id     str    — payment gateway reference
  *   dish_gateway            str    — 'paypal'|'manual'|…
  *   dish_booking_source     str    — 'checkout'|'private_event'|…
- *   dish_attendees          json   — array of {name,email,…}
+ *   dish_attendees          json   — array of attendee-specific data
+ *   dish_checkout_fields    json   — submitted custom field label/value pairs
  *   dish_booking_notes      json   — array of {note,author,date}
  *
  * @package Dish\Events\Data
@@ -173,6 +174,7 @@ final class BookingRepository {
 	 *   gateway?:           string,
 	 *   booking_source?:    string,
 	 *   attendees?:         array,
+	 *   checkout_fields?:   array,
 	 *   status?:            string,
 	 * } $data
 	 * @return int|null  New post ID, or null on failure.
@@ -206,6 +208,7 @@ final class BookingRepository {
 			'dish_gateway'            => sanitize_key( $data['gateway']             ?? '' ),
 			'dish_booking_source'     => sanitize_key( $data['booking_source']      ?? 'checkout' ),
 			'dish_attendees'          => wp_json_encode( $data['attendees'] ?? [] ),
+			'dish_checkout_fields'    => wp_json_encode( $data['checkout_fields'] ?? [] ),
 			'dish_booking_notes'      => '[]',
 		];
 

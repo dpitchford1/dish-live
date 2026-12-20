@@ -77,7 +77,7 @@
 }
 
 .woocommerce-checkout .form-row select {
-	appearance: auto;
+	appearance: none;
 }
 
 .woocommerce-checkout .form-row .input-checkbox {
@@ -115,10 +115,10 @@
 	margin-top: 2rem;
 }
 
-.woocommerce-checkout-review-order {
-	// background: var(--dish-secondary);
-	//padding: 1.5rem;
-}
+// .woocommerce-checkout-review-order {
+// 	background: var(--dish-secondary);
+// 	padding: 1.5rem;
+// }
 
 .woocommerce-checkout-review-order-table {
 	border-collapse: collapse;
@@ -163,6 +163,10 @@
 	margin-top: 1rem;
 }
 
+
+// .totals-table tbody .cart_item th, .totals-table tbody .cart_item td{
+//     display: block;
+// }
 
 /* Min width 480px
 ---------------------------------------------- */
@@ -234,6 +238,10 @@
 ---------------------------------------------- */
 @mixin bp-1024() { 
 
+    // .totals-table tbody .cart_item th, .totals-table tbody .cart_item td{
+    //     display: flex;
+    //     justify-content: flex-start;
+    // }
 }
 
 /* Min width 1280px

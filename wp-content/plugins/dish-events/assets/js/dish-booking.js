@@ -22,6 +22,7 @@
  *       classId:      number,
  *       ticketTypeId: number,
  *       priceCents:   number,
+ *       cartCents:    number,   ← existing WooCommerce merchandise subtotal
  *       feeLines:     Array<{label: string, amountCents: number, perTicket: boolean}>,
  *       classUrl:     string,
  *       currency:     string,   ← currency symbol prefix
@@ -138,7 +139,8 @@
 		} );
 
 		const subtotal   = cfg.priceCents * qty;
-		const total      = subtotal + perTicketFees * qty + perBookingFees;
+		const cartTotal  = cfg.cartCents || 0;
+		const total      = subtotal + perTicketFees * qty + perBookingFees + cartTotal;
 
 		// Update the ticket subtotal row (only present when fees exist).
 		const subtotalEl = document.getElementById( 'dish-ticket-subtotal' );
@@ -168,6 +170,45 @@
 			submitBtn.dataset.baseLabel = submitBtn.dataset.baseLabel || submitBtn.textContent.replace( /—.*$/, '' ).trim();
 			submitBtn.textContent = submitBtn.dataset.baseLabel + ' — ' + centsToCurrency( total );
 		}
+	}
+
+	function syncAttendeeFields( qty ) {
+		if ( ! form ) return;
+		const fieldsets = Array.from( form.querySelectorAll( '.dish-checkout__attendee-fieldset' ) );
+		if ( ! fieldsets.length ) return;
+
+		const template = fieldsets[0].cloneNode( true );
+		fieldsets.slice( qty ).forEach( function ( fieldset ) {
+			fieldset.remove();
+		} );
+
+		for ( let ticket = fieldsets.length; ticket < qty; ticket++ ) {
+			const fieldset = template.cloneNode( true );
+			fieldset.dataset.ticket = String( ticket );
+			fieldset.querySelectorAll( '[id]' ).forEach( function ( el ) {
+				el.id = el.id.replace( /dish-attendee-\d+-field-/, 'dish-attendee-' + ticket + '-field-' );
+			} );
+			fieldset.querySelectorAll( '[for]' ).forEach( function ( el ) {
+				el.htmlFor = el.htmlFor.replace( /dish-attendee-\d+-field-/, 'dish-attendee-' + ticket + '-field-' );
+			} );
+			fieldset.querySelectorAll( '[name]' ).forEach( function ( el ) {
+				el.name = el.name.replace( /attendee_fields\[\d+\]/, 'attendee_fields[' + ticket + ']' );
+				if ( el.type === 'checkbox' || el.type === 'radio' ) {
+					el.checked = false;
+				} else {
+					el.value = '';
+				}
+			} );
+			const legend = fieldset.querySelector( 'legend' );
+			if ( legend ) legend.textContent = 'Ticket ' + ( ticket + 1 ) + ' – attendee details';
+			fieldsets[ fieldsets.length - 1 ].after( fieldset );
+			fieldsets.push( fieldset );
+		}
+
+		form.querySelectorAll( '.dish-checkout__attendee-fieldset' ).forEach( function ( fieldset, index ) {
+			const legend = fieldset.querySelector( 'legend' );
+			if ( legend ) legend.textContent = qty > 1 ? 'Ticket ' + ( index + 1 ) + ' – attendee details' : 'Attendee details';
+		} );
 	}
 
 	if ( qtySelect ) {
@@ -221,6 +262,9 @@
 						if ( skInput ) skInput.value = d.session_key;
 						if ( ttInput ) ttInput.value = d.ticket_type_id;
 					}
+
+					// Keep repeatable attendee controls aligned with the new quantity.
+					syncAttendeeFields( newQty );
 
 					// Restart countdown with the new session’s expiry.
 					restartTimer();

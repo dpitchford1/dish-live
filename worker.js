@@ -3,7 +3,7 @@
  * Provides asset caching for improved performance
  */
 
-const CACHE_NAME = 'dish-asset-cache-v0.0.5';
+const CACHE_NAME = 'dish-asset-cache-v0.0.7';
 const ASSETS_TO_CACHE = [
   // CSS files
   //'/assets/css/build/dish-base-layout.min.css',

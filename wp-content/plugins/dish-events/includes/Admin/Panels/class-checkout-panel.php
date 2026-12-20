@@ -48,15 +48,15 @@ final class CheckoutPanel {
 		<div class="dish-metabox__panel" data-panel="checkout" hidden>
 			<table class="form-table dish-form-table">
 				<tr>
-					<th><?php esc_html_e( 'Override global fields', 'dish-events' ); ?></th>
+					<th><?php esc_html_e( 'Add class fields', 'dish-events' ); ?></th>
 					<td>
 						<label>
 							<input type="checkbox" name="dish_checkout_override" value="1"
 								<?php checked( $override ); ?>>
-							<?php esc_html_e( 'Use custom checkout fields for this class only', 'dish-events' ); ?>
+							<?php esc_html_e( 'Add custom checkout fields to this class', 'dish-events' ); ?>
 						</label>
 						<p class="description">
-							<?php esc_html_e( 'When checked, the global checkout fields are ignored for this class.', 'dish-events' ); ?>
+							<?php esc_html_e( 'These fields are appended to the global checkout fields for this class.', 'dish-events' ); ?>
 						</p>
 					</td>
 				</tr>
@@ -88,9 +88,15 @@ final class CheckoutPanel {
 									name="dish_cf[<?php echo $idx; ?>][label]"
 									value="<?php echo esc_attr( (string) ( $field['label'] ?? '' ) ); ?>"
 									placeholder="<?php esc_attr_e( 'Field label', 'dish-events' ); ?>">
+								<span class="dish-cf-opts" style="margin-top:4px;"<?php echo in_array( $field['type'] ?? 'text', [ 'select', 'radio' ], true ) ? '' : ' hidden'; ?>>
+									<input type="text" class="widefat"
+										name="dish_cf[<?php echo $idx; ?>][options]"
+										value="<?php echo esc_attr( (string) ( $field['options'] ?? '' ) ); ?>"
+										placeholder="<?php esc_attr_e( 'Options — comma-separated', 'dish-events' ); ?>">
+								</span>
 							</td>
 							<td>
-								<select name="dish_cf[<?php echo $idx; ?>][type]" class="widefat">
+								<select name="dish_cf[<?php echo $idx; ?>][type]" class="widefat dish-cf-type">
 									<?php foreach ( $field_types as $val => $label ) : ?>
 										<option value="<?php echo esc_attr( $val ); ?>"
 											<?php selected( ( $field['type'] ?? 'text' ), $val ); ?>>
@@ -156,6 +162,7 @@ final class CheckoutPanel {
 			$cf_fields[] = [
 				'label'        => $label,
 				'type'         => $type,
+				'options'      => sanitize_text_field( $row['options'] ?? '' ),
 				'required'     => ! empty( $row['required'] ),
 				'per_attendee' => ! empty( $row['per_attendee'] ),
 			];

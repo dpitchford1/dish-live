@@ -19,6 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Dish\Events\Admin\Settings;
 use Dish\Events\Data\ClassRepository;
 use Dish\Events\Data\ClassTemplateRepository;
+use Dish\Events\Data\ProductRepository;
 use Dish\Events\Helpers\DateHelper;
 use Dish\Events\Helpers\MoneyHelper;
 
@@ -91,7 +92,9 @@ while ( have_posts() ) :
 	$first = ! empty( $first_arr ) ? $first_arr[0] : null;
 
 	// ── Display class: specific if URL param provided, else first upcoming ──
-	$display_class = $requested_class ?? $first;
+	$display_class    = $requested_class ?? $first;
+	$display_start    = $display_class ? (int) get_post_meta( $display_class->ID, 'dish_start_datetime', true ) : 0;
+	$related_products = $display_start > time() ? ProductRepository::get_related_products( $display_class->ID ) : [];
 
 	// ── Duration ──────────────────────────────────────────────────────────────────────────
 	$duration_label = '';
@@ -160,7 +163,7 @@ while ( have_posts() ) :
         <div class="hero--text-block">
             <div class="hero--cta">
             <div class="hero--content">
-                <h1 class="hero-heading hero-heading--lg"><?php the_title(); ?></h1>
+                <h1 class="hero-heading hero-heading--lg">Class: <?php the_title(); ?></h1>
             </div>
            </div>
         </div>
@@ -176,7 +179,7 @@ while ( have_posts() ) :
 <?php /* ── Description ─────────────────────────────────────────── */ ?>
 <?php if ( get_the_content() ) : ?>
     <article class="entry--content">
-         <?php the_content(); ?>
+         <?php the_content(); ?> 
     
 <?php /* ── Gallery ─────────────────────────────────────────── */ ?>
     <?php if ( ! empty( $gallery_ids ) ) :
@@ -274,6 +277,8 @@ if ( document.readyState === "loading" ) { document.addEventListener( "DOMConten
     </section>
 
 <?php endif; ?>
+
+<?php include \Dish\Events\Frontend\Frontend::locate( 'products/related.php' ); ?>
 </main>
 
 <aside class="aside class--aside">
@@ -339,6 +344,9 @@ if ( $display_class ) :
 ?>
 
 <div class="class--instance-panel aside-section">
+    <?php if ( $format ) : ?>
+        <p>Class Format: <?php echo esc_html( $format->post_title ); ?></p>
+    <?php endif; ?>
     <h4 class="card-title sizes-sm"><?php echo $_is_past ? esc_html__( 'Previous Class', 'dish-events' ) : esc_html__( 'Next Class:', 'dish-events' ); ?></h4>
     <ul class="icon-list--default" aria-label="<?php esc_attr_e( 'Next class details', 'dish-events' ); ?>">
     <?php if ( $_date_label ) : ?>

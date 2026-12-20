@@ -16,9 +16,12 @@ if ( ! \defined( 'ABSPATH' ) ) {
 final class WooCommerceCheckout {
 
 	private const REMOVE_NONCE = 'basecamp_remove_checkout_item';
-	private const PICKUP_FIELD = 'shipping_pickup_datetime';
-	private const PICKUP_META  = '_dish_pickup_datetime';
-	private const PICKUP_SESSION = 'dish_pickup_datetime';
+	private const PICKUP_FIELD      = 'shipping_pickup_datetime';
+	private const PICKUP_META       = '_dish_pickup_datetime';
+	private const PICKUP_TYPE_META  = '_dish_pickup_type';
+	private const PICKUP_CLASS_META = '_dish_pickup_class_id';
+	private const PICKUP_BOOKING_META = '_dish_pickup_booking_id';
+	private const PICKUP_SESSION    = 'dish_pickup_datetime';
 
 	public static function init(): void {
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_assets' ], 20 );
@@ -39,10 +42,10 @@ final class WooCommerceCheckout {
 			return;
 		}
 
-		$path = ABSPATH . 'assets/js/woocommerce/checkout.js';
+		$path = ABSPATH . 'assets/js/woocommerce/checkout.min.js';
 		wp_enqueue_script(
 			'basecamp-woocommerce-checkout',
-			site_url( '/assets/js/woocommerce/checkout.js' ),
+			site_url( '/assets/js/woocommerce/checkout.min.js' ),
 			[ 'wc-checkout' ],
 			file_exists( $path ) ? (string) filemtime( $path ) : '',
 			true
@@ -59,7 +62,7 @@ final class WooCommerceCheckout {
 	 *
 	 * @return array<string, string>
 	 */
-	public static function pickup_datetime_options(): array {
+	public static function regular_pickup_datetime_options(): array {
 		static $options = null;
 
 		if ( null !== $options ) {
@@ -98,6 +101,18 @@ final class WooCommerceCheckout {
 		}
 
 		return $options;
+	}
+
+	/**
+	 * Return regular pickup slots plus options supplied by integrations.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function pickup_datetime_options(): array {
+		return (array) apply_filters(
+			'basecamp_pickup_datetime_options',
+			self::regular_pickup_datetime_options()
+		);
 	}
 
 	public static function add_pickup_datetime_field( array $fields ): array {
@@ -189,10 +204,27 @@ final class WooCommerceCheckout {
 
 		$raw_value = $data[ self::PICKUP_FIELD ] ?? '';
 		$value     = \is_string( $raw_value ) ? sanitize_text_field( $raw_value ) : '';
+		$options   = self::pickup_datetime_options();
 
-		if ( \array_key_exists( $value, self::pickup_datetime_options() ) ) {
-			$order->update_meta_data( self::PICKUP_META, $value );
+		if ( ! \array_key_exists( $value, $options ) ) {
+			return;
 		}
+
+		if ( 0 === strpos( $value, 'class:' ) ) {
+			$booking_id = absint( substr( $value, 6 ) );
+			$class_id   = (int) get_post_meta( $booking_id, 'dish_class_id', true );
+			$start      = (int) get_post_meta( $class_id, 'dish_start_datetime', true );
+			if ( $booking_id && $class_id && $start ) {
+				$order->update_meta_data( self::PICKUP_META, wp_date( 'Y-m-d H:i', $start ) );
+				$order->update_meta_data( self::PICKUP_TYPE_META, 'class' );
+				$order->update_meta_data( self::PICKUP_CLASS_META, (string) $class_id );
+				$order->update_meta_data( self::PICKUP_BOOKING_META, (string) $booking_id );
+			}
+			return;
+		}
+
+		$order->update_meta_data( self::PICKUP_META, $value );
+		$order->update_meta_data( self::PICKUP_TYPE_META, 'scheduled' );
 	}
 
 	public static function show_pickup_datetime( string $label, $method ): string {
@@ -207,10 +239,21 @@ final class WooCommerceCheckout {
 		return isset( $options[ $value ] ) ? $label . ' — ' . esc_html( $options[ $value ] ) : $label;
 	}
 
-	private static function pickup_datetime_label( \WC_Order $order ): string {
+	public static function pickup_datetime_label( \WC_Order $order ): string {
 		$value = (string) $order->get_meta( self::PICKUP_META );
 		$date  = \DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $value, wp_timezone() );
-		return $date ? $date->format( 'D, M j — g:i A' ) : '';
+		$label = $date ? $date->format( 'D, M j — g:i A' ) : '';
+
+		if ( 'class' === $order->get_meta( self::PICKUP_TYPE_META ) ) {
+			$class_id    = (int) $order->get_meta( self::PICKUP_CLASS_META );
+			$template_id = (int) get_post_meta( $class_id, 'dish_template_id', true );
+			$title       = $template_id ? get_the_title( $template_id ) : get_the_title( $class_id );
+			if ( $title && $label ) {
+				return \sprintf( __( 'During %1$s — %2$s', 'basecamp' ), $title, $label );
+			}
+		}
+
+		return $label;
 	}
 
 	public static function show_pickup_datetime_admin( \WC_Order $order ): void {

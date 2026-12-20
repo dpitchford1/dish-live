@@ -8,7 +8,7 @@
 	function styleCartLinks( root ) {
 		if ( root.matches && root.matches( '.added_to_cart' ) ) {
 			root.classList.add( 'button', 'button--secondary' );
-		}
+		} 
 
 		var links = root.querySelectorAll( '.added_to_cart' );
 		links.forEach( function ( link ) {
@@ -17,6 +17,15 @@
 	}
 
 	styleCartLinks( document );
+
+	if ( window.jQuery ) {
+		window.jQuery( document.body ).on( 'added_to_cart', function ( event, fragments, hash, button ) {
+			if ( ! button || ! button.length ) {
+				return;
+			}
+			button.addClass( 'is--added' ).text( 'Added!' ).attr( 'aria-label', 'Added to cart' );
+		} );
+	}
 
 	var observer = new MutationObserver( function ( mutations ) {
 		mutations.forEach( function ( mutation ) {

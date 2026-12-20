@@ -48,6 +48,7 @@ final class WooCommerceGateway {
 		$loader->add_action( 'woocommerce_payment_complete', $this, 'mark_booking_paid', 10, 1 );
 		$loader->add_filter( 'woocommerce_get_checkout_order_received_url', $this, 'filter_order_received_url', 10, 2 );
 		$loader->add_filter( 'woocommerce_checkout_get_value', $this, 'prefill_checkout_value', 10, 2 );
+		$loader->add_filter( 'basecamp_pickup_datetime_options', $this, 'add_class_pickup_options' );
 	}
 
 	/**
@@ -122,6 +123,55 @@ final class WooCommerceGateway {
 
 		update_post_meta( $booking_id, 'dish_payment_expires_at', time() + HOUR_IN_SECONDS );
 		return wc_get_checkout_url();
+	}
+
+	/**
+	 * Add an explicit pickup option for a pending class booking in the cart.
+	 *
+	 * @param array<string,string> $options
+	 * @return array<string,string>
+	 */
+	public function add_class_pickup_options( array $options ): array {
+		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return $options;
+		}
+
+		$class_options = [];
+		foreach ( WC()->cart->get_cart() as $cart_item ) {
+			$booking_id = (int) ( $cart_item[ self::CART_BOOKING_ID ] ?? 0 );
+			if ( ! $booking_id ) {
+				continue;
+			}
+
+			$booking = BookingRepository::get( $booking_id );
+			if ( ! $booking || 'dish_pending' !== $booking->post_status ) {
+				continue;
+			}
+
+			$class_id = (int) get_post_meta( $booking_id, 'dish_class_id', true );
+			$class    = get_post( $class_id );
+			$start    = (int) get_post_meta( $class_id, 'dish_start_datetime', true );
+			if (
+				! $class
+				|| 'dish_class' !== $class->post_type
+				|| 'publish' !== $class->post_status
+				|| $start <= time()
+			) {
+				continue;
+			}
+
+			$template_id = (int) get_post_meta( $class_id, 'dish_template_id', true );
+			$title       = $template_id ? get_the_title( $template_id ) : get_the_title( $class_id );
+			$date        = wp_date( 'D, M j — g:i A', $start );
+			$class_options[ 'class:' . $booking_id ] = \sprintf(
+				/* translators: 1: class title, 2: class date and time */
+				__( 'Pick up during %1$s — %2$s', 'dish-events' ),
+				$title,
+				$date
+			);
+		}
+
+		return $class_options + $options;
 	}
 
 	/**
@@ -370,6 +420,20 @@ final class WooCommerceGateway {
 	private static function ensure_product(): int|WP_Error {
 		$product_id = (int) get_option( self::PRODUCT_OPTION, 0 );
 		if ( $product_id && 'product' === get_post_type( $product_id ) && 'publish' === get_post_status( $product_id ) ) {
+			$product = wc_get_product( $product_id );
+			if ( ! $product instanceof \WC_Product ) {
+				return new WP_Error( 'product_load_failed', __( 'Could not prepare secure checkout. Please try again.', 'dish-events' ) );
+			}
+
+			try {
+				if ( 'taxable' !== $product->get_tax_status() ) {
+					$product->set_tax_status( 'taxable' );
+					$product->save();
+				}
+			} catch ( \Throwable $e ) {
+				return new WP_Error( 'product_update_failed', __( 'Could not prepare secure checkout. Please try again.', 'dish-events' ) );
+			}
+
 			return $product_id;
 		}
 
@@ -381,7 +445,8 @@ final class WooCommerceGateway {
 			$product->set_virtual( true );
 			$product->set_sold_individually( true );
 			$product->set_manage_stock( false );
-			$product->set_tax_status( 'none' );
+			$product->set_tax_status( 'taxable' );
+			$product->set_tax_class( '' );
 			$product->set_regular_price( '0' );
 			$product->update_meta_data( '_dish_events_system_product', '1' );
 			$product_id = $product->save();

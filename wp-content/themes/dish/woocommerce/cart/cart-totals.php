@@ -23,7 +23,6 @@ defined( 'ABSPATH' ) || exit;
 	<?php do_action( 'woocommerce_before_cart_totals' ); ?>
 
     <h3 class="card-title sizes-sm"><?php esc_html_e( 'Your Totals', 'woocommerce' ); ?></h3>
-	
 
 	<table cellspacing="0" class="shop_table totals-table">
 
@@ -92,7 +91,6 @@ defined( 'ABSPATH' ) || exit;
 			}
 		}
 		?>
-
 		<?php do_action( 'woocommerce_cart_totals_before_order_total' ); ?>
 
 		<tr class="table-row order-total">

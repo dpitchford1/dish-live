@@ -28,6 +28,7 @@ use Dish\Events\Booking\BookingManager;
 use Dish\Events\Booking\CheckoutTimer;
 use Dish\Events\Core\Loader;
 use Dish\Events\Data\BookingRepository;
+use Dish\Events\Data\CheckoutFieldRepository;
 use Dish\Events\Payments\WooCommerceGateway;
 
 /**
@@ -177,9 +178,19 @@ final class PublicAjax {
 			$raw      = is_array( $raw_attendees[ $i ] ?? null ) ? $raw_attendees[ $i ] : [];
 			$attendee = [];
 			foreach ( $raw as $key => $val ) {
-				$attendee[ sanitize_key( $key ) ] = sanitize_text_field( wp_unslash( (string) $val ) );
+				if ( \is_scalar( $val ) ) {
+					$attendee[ sanitize_key( $key ) ] = sanitize_text_field( (string) wp_unslash( (string) $val ) );
+				}
 			}
 			$attendees[] = $attendee;
+		}
+
+		$checkout_fields = self::collect_checkout_fields( (int) $timer['class_id'], $qty );
+		if ( is_wp_error( $checkout_fields ) ) {
+			wp_send_json_error( [
+				'message' => $checkout_fields->get_error_message(),
+				'field'   => $checkout_fields->get_error_data(),
+			], 422 );
 		}
 
 		// ── Complete booking ──────────────────────────────────────────────────
@@ -187,7 +198,8 @@ final class PublicAjax {
 			$session_key,
 			[ 'name' => $name, 'email' => $email, 'phone' => $phone ],
 			$attendees,
-			$ticket_type_id
+			$ticket_type_id,
+			$checkout_fields
 		);
 
 		if ( is_wp_error( $result ) ) {
@@ -259,6 +271,71 @@ final class PublicAjax {
 			'booking_id'   => $booking_id,
 			'redirect_url' => esc_url_raw( $redirect_url ),
 		] );
+	}
+
+	/**
+	 * Validate and format configured checkout field responses.
+	 *
+	 * @return array<int,array{label:string,value:string}>|\WP_Error
+	 */
+	private static function collect_checkout_fields( int $class_id, int $qty ): array|\WP_Error {
+		$fields          = CheckoutFieldRepository::get_for_class( $class_id );
+		$booking_values  = isset( $_POST['checkout_fields'] ) && \is_array( $_POST['checkout_fields'] ) ? $_POST['checkout_fields'] : [];
+		$attendee_values = isset( $_POST['attendee_fields'] ) && \is_array( $_POST['attendee_fields'] ) ? $_POST['attendee_fields'] : [];
+		$responses       = [];
+
+		foreach ( $fields as $index => $field ) {
+			$per_attendee = ! empty( $field['apply_per_attendee'] );
+			$copies      = $per_attendee ? $qty : 1;
+
+			for ( $copy = 0; $copy < $copies; $copy++ ) {
+				if ( $per_attendee ) {
+					$ticket_values = \is_array( $attendee_values[ $copy ] ?? null ) ? $attendee_values[ $copy ] : [];
+					$raw_value     = $ticket_values[ $index ] ?? '';
+					$field_name    = \sprintf( 'attendee_fields[%d][%d]', $copy, $index );
+					$label         = \sprintf( __( 'Ticket %1$d — %2$s', 'dish-events' ), $copy + 1, $field['label'] );
+				} else {
+					$raw_value  = $booking_values[ $index ] ?? '';
+					$field_name = \sprintf( 'checkout_fields[%d]', $index );
+					$label      = (string) $field['label'];
+				}
+
+				if ( ! \is_scalar( $raw_value ) && null !== $raw_value ) {
+					return new \WP_Error( 'invalid_checkout_field', __( 'Please check the selected field and try again.', 'dish-events' ), $field_name );
+				}
+
+				$value = '';
+				if ( \is_scalar( $raw_value ) ) {
+					$unslashed = (string) wp_unslash( (string) $raw_value );
+					$value     = 'textarea' === $field['field_type']
+						? sanitize_textarea_field( $unslashed )
+						: sanitize_text_field( $unslashed );
+				}
+
+				$options = \is_array( $field['options'] ?? null ) ? $field['options'] : [];
+				if ( \in_array( $field['field_type'], [ 'select', 'radio' ], true ) && '' !== $value && ! \in_array( $value, $options, true ) ) {
+					return new \WP_Error( 'invalid_checkout_field', __( 'Please select a valid option.', 'dish-events' ), $field_name );
+				}
+
+				if ( 'checkbox' === $field['field_type'] && '1' === $value ) {
+					$value = __( 'Yes', 'dish-events' );
+				}
+
+				if ( ! empty( $field['is_required'] ) && '' === $value ) {
+					return new \WP_Error(
+						'required_checkout_field',
+						\sprintf( __( '%s is required.', 'dish-events' ), $label ),
+						$field_name
+					);
+				}
+
+				if ( '' !== $value ) {
+					$responses[] = [ 'label' => $label, 'value' => $value ];
+				}
+			}
+		}
+
+		return $responses;
 	}
 
 	/**

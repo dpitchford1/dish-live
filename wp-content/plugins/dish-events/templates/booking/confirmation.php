@@ -56,6 +56,36 @@ $total_cents    = (int)    get_post_meta( $booking_id, 'dish_ticket_total_cents'
 $class_id       = (int)    get_post_meta( $booking_id, 'dish_class_id',           true );
 $payment_gateway = (string) get_post_meta( $booking_id, 'dish_gateway',             true );
 $paid_online      = $total_cents > 0 && 'manual' !== $payment_gateway;
+$wc_order_id      = (int) get_post_meta( $booking_id, 'dish_wc_order_id', true );
+$wc_order         = $wc_order_id && function_exists( 'wc_get_order' ) ? wc_get_order( $wc_order_id ) : null;
+$addon_items      = [];
+$pickup_label     = '';
+$pickup_method    = '';
+
+if ( $wc_order instanceof \WC_Order ) {
+	foreach ( $wc_order->get_items( 'line_item' ) as $item ) {
+		if ( $item->get_meta( '_dish_booking_id', true ) ) {
+			continue;
+		}
+
+		$addon_items[] = [
+			'name'     => $item->get_name(),
+			'quantity' => (int) $item->get_quantity(),
+			'total'    => $wc_order->get_formatted_line_subtotal( $item ),
+		];
+	}
+
+	$pickup_value = (string) $wc_order->get_meta( '_dish_pickup_datetime' );
+	$pickup_date  = \DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $pickup_value, wp_timezone() );
+	$pickup_label  = $pickup_date ? $pickup_date->format( 'D, M j — g:i A' ) : '';
+	$pickup_method = $wc_order->get_shipping_method();
+	if ( $pickup_label ) {
+		$updated_method = preg_replace( '/set\s+a\s+time/i', $pickup_label, $pickup_method );
+		$pickup_method  = $updated_method && $updated_method !== $pickup_method
+			? $updated_method
+			: trim( $pickup_method . ' — ' . $pickup_label );
+	}
+}
 
 // ── Class metadata ────────────────────────────────────────────────────────────
 $class       = $class_id ? get_post( $class_id ) : null;
@@ -199,6 +229,26 @@ get_header();
 				</li>
 
 			</ul>
+
+			<?php if ( ! empty( $addon_items ) ) : ?>
+				<div class="dish-confirmation__addons">
+					<h4 class="dish-confirmation__addons-title"><?php esc_html_e( 'Add-on products', 'dish-events' ); ?></h4>
+					<ul class="dish-confirmation__addon-list">
+						<?php foreach ( $addon_items as $addon_item ) : ?>
+							<li>
+								<span><?php echo esc_html( $addon_item['name'] ); ?> × <?php echo esc_html( (string) $addon_item['quantity'] ); ?></span>
+								<strong><?php echo wp_kses_post( $addon_item['total'] ); ?></strong>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+					<?php if ( $pickup_method ) : ?>
+						<p class="dish-confirmation__pickup">
+							<strong><?php esc_html_e( 'Pickup:', 'dish-events' ); ?></strong>
+							<?php echo esc_html( $pickup_method ); ?>
+						</p>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
 
 			<?php if ( $total_cents ) : ?>
 				<p class="dish-confirmation__payment-note">

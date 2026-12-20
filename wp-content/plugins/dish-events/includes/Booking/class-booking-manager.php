@@ -175,13 +175,15 @@ final class BookingManager {
 	 * }            $customer       Customer contact details.
 	 * @param array  $attendees     Per-ticket attendee data (may be empty).
 	 * @param int    $ticket_type_id dish_ticket_types.id
+	 * @param array  $checkout_fields Validated custom checkout responses.
 	 * @return int|WP_Error  New booking post ID, or error.
 	 */
 	public static function complete(
 		string $session_key,
 		array  $customer,
 		array  $attendees,
-		int    $ticket_type_id
+		int    $ticket_type_id,
+		array  $checkout_fields = []
 	): int|WP_Error {
 		$timer = CheckoutTimer::get( $session_key );
 
@@ -214,6 +216,7 @@ final class BookingManager {
 			'transaction_id'   => '',
 			'gateway'          => $total_cents > 0 ? 'woocommerce' : 'free',
 			'attendees'        => $attendees,
+			'checkout_fields'  => $checkout_fields,
 			'status'           => 'dish_pending',
 		] );
 

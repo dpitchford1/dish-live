@@ -8,7 +8,8 @@
  *  2. Template     -- class template selection, booking-opens override
  *  3. Details      -- chefs, class type, admin notes
  *  4. Checkout     -- per-class checkout field overrides
- *  5. Settings     -- private flag, featured, QR, template override
+ *  5. Products     -- WooCommerce product recommendations
+ *  6. Settings     -- private flag, featured, QR, template override
  *
  * Each tab's render and save logic lives in its own Panel class under
  * includes/Admin/Panels/. This file is a thin orchestrator only.
@@ -24,6 +25,7 @@ use Dish\Events\Admin\Panels\DatetimePanel;
 use Dish\Events\Admin\Panels\TemplatePanel;
 use Dish\Events\Admin\Panels\DetailsPanel;
 use Dish\Events\Admin\Panels\CheckoutPanel;
+use Dish\Events\Admin\Panels\ProductsPanel;
 use Dish\Events\Admin\Panels\SettingsPanel;
 
 /**
@@ -39,6 +41,7 @@ final class ClassMetaBox {
 	private TemplatePanel $template;
 	private DetailsPanel  $details;
 	private CheckoutPanel $checkout;
+	private ProductsPanel $products;
 	private SettingsPanel $settings;
 
 	public function __construct() {
@@ -46,6 +49,7 @@ final class ClassMetaBox {
 		$this->template = new TemplatePanel();
 		$this->details  = new DetailsPanel();
 		$this->checkout = new CheckoutPanel();
+		$this->products = new ProductsPanel();
 		$this->settings = new SettingsPanel();
 	}
 
@@ -86,6 +90,7 @@ final class ClassMetaBox {
 			'template'       => __( 'Template',    'dish-events' ),
 			'details'        => __( 'Details',     'dish-events' ),
 			'checkout'       => __( 'Checkout',    'dish-events' ),
+			'products'       => __( 'Products',    'dish-events' ),
 			'class-settings' => __( 'Settings',    'dish-events' ),
 		];
 		?>
@@ -108,6 +113,7 @@ final class ClassMetaBox {
 				<?php $this->template->render( $meta ); ?>
 				<?php $this->details->render( $meta ); ?>
 				<?php $this->checkout->render( $meta ); ?>
+				<?php $this->products->render( $meta ); ?>
 				<?php $this->settings->render( $meta ); ?>
 			</div>
 
@@ -127,6 +133,8 @@ final class ClassMetaBox {
 	 * @param \WP_Post $post
 	 */
 	public function save( int $post_id, \WP_Post $post ): void {
+		unset( $post );
+
 		// Bail during the shutdown phase — RecurrenceManager calls wp_insert_post()
 		// programmatically; $_POST still holds the parent form data so the nonce
 		// would pass, causing every child's dates to be overwritten with the
@@ -141,10 +149,7 @@ final class ClassMetaBox {
 
 		if (
 			! isset( $_POST[ self::NONCE_FIELD ] )
-			|| ! wp_verify_nonce(
-				sanitize_text_field( wp_unslash( $_POST[ self::NONCE_FIELD ] ) ),
-				self::NONCE_ACTION
-			)
+			|| ! wp_verify_nonce( self::input_string( self::NONCE_FIELD ), self::NONCE_ACTION )
 		) {
 			return;
 		}
@@ -163,12 +168,13 @@ final class ClassMetaBox {
 		$this->template->save( $post_id );
 		$this->details->save( $post_id );
 		$this->checkout->save( $post_id );
+		$this->products->save( $post_id );
 		$this->settings->save( $post_id );
 
 		// If the "apply to series" checkbox was ticked, propagate to all children.
 		if ( $this->datetime->should_apply_to_series() ) {
 			add_action( 'shutdown', function () use ( $post_id ): void {
-				( new \Dish\Events\Recurrence\RecurrenceManager() )->update_series( $post_id );
+				new \Dish\Events\Recurrence\RecurrenceManager()->update_series( $post_id );
 			} );
 		}
 	}
@@ -184,8 +190,8 @@ final class ClassMetaBox {
 	 */
 	private static function validate_post_data(): array {
 		$errors    = [];
-		$start_raw = sanitize_text_field( wp_unslash( $_POST['dish_start_datetime'] ?? '' ) );
-		$end_raw   = sanitize_text_field( wp_unslash( $_POST['dish_end_datetime']   ?? '' ) );
+		$start_raw = self::input_string( 'dish_start_datetime' );
+		$end_raw   = self::input_string( 'dish_end_datetime' );
 		$template  = absint( $_POST['dish_template_id'] ?? 0 );
 
 		if ( empty( $start_raw ) ) {
@@ -225,16 +231,16 @@ final class ClassMetaBox {
 	 * @return array<string,mixed>
 	 */
 	public function maybe_force_draft( array $data, array $postarr ): array {
-		if ( ( $data['post_type'] ?? '' ) !== 'dish_class' ) {
+		unset( $postarr );
+
+		$post_type = (string) ( $data['post_type'] ?? '' );
+		if ( 'dish_class' !== $post_type ) {
 			return $data;
 		}
 
 		if (
 			! isset( $_POST[ self::NONCE_FIELD ] )
-			|| ! wp_verify_nonce(
-				sanitize_text_field( wp_unslash( $_POST[ self::NONCE_FIELD ] ) ),
-				self::NONCE_ACTION
-			)
+			|| ! wp_verify_nonce( self::input_string( self::NONCE_FIELD ), self::NONCE_ACTION )
 		) {
 			return $data;
 		}
@@ -264,7 +270,7 @@ final class ClassMetaBox {
 
 		$key    = self::ERRORS_TRANSIENT . $post_id;
 		$errors = get_transient( $key );
-		if ( empty( $errors ) || ! is_array( $errors ) ) {
+		if ( empty( $errors ) || ! \is_array( $errors ) ) {
 			return;
 		}
 
@@ -286,7 +292,7 @@ final class ClassMetaBox {
 
 	/**
 	 * Load all single post meta for a class into a flat associative array.
-	 * JSON fields (dish_recurrence, dish_chef_ids) are decoded to arrays.
+	 * JSON fields are decoded to arrays.
 	 *
 	 * @param  int $post_id
 	 * @return array<string,mixed>
@@ -299,13 +305,25 @@ final class ClassMetaBox {
 			$out[ $key ] = $values[0] ?? null;
 		}
 
-		foreach ( [ 'dish_recurrence', 'dish_chef_ids' ] as $json_key ) {
-			if ( isset( $out[ $json_key ] ) && is_string( $out[ $json_key ] ) ) {
+		foreach ( [ 'dish_recurrence', 'dish_chef_ids', 'dish_related_product_ids' ] as $json_key ) {
+			if ( isset( $out[ $json_key ] ) && \is_string( $out[ $json_key ] ) ) {
 				$decoded          = json_decode( $out[ $json_key ], true );
-				$out[ $json_key ] = is_array( $decoded ) ? $decoded : null;
+				$out[ $json_key ] = \is_array( $decoded ) ? $decoded : null;
 			}
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Read and sanitize a scalar POST string without coercing arrays.
+	 */
+	private static function input_string( string $key ): string {
+		$value = $_POST[ $key ] ?? '';
+		if ( ! \is_string( $value ) ) {
+			return '';
+		}
+
+		return sanitize_text_field( (string) wp_unslash( $value ) );
 	}
 }

@@ -137,8 +137,9 @@ final class WooCommerceStorefront {
 	public static function enqueue_product_button_classes(): void {
 		$is_woocommerce_page = function_exists( 'is_woocommerce' ) && is_woocommerce();
 		$is_homepage         = is_front_page() || is_page_template( 'page-dish-home.php' );
+		$is_class_page       = is_singular( 'dish_class_template' );
 
-		if ( $is_woocommerce_page || $is_homepage ) {
+		if ( $is_woocommerce_page || $is_homepage || $is_class_page ) {
 			self::enqueue_storefront_script();
 		}
 	}
@@ -159,10 +160,11 @@ final class WooCommerceStorefront {
 
 	private static function enqueue_storefront_script(): void {
 		$path = ABSPATH . 'assets/js/woocommerce/storefront.js';
+		wp_enqueue_script( 'wc-cart-fragments' );
 		wp_enqueue_script(
 			'basecamp-woocommerce-storefront',
 			site_url( '/assets/js/woocommerce/storefront.js' ),
-			[ 'wc-add-to-cart' ],
+			[ 'wc-add-to-cart', 'wc-cart-fragments' ],
 			file_exists( $path ) ? (string) filemtime( $path ) : '',
 			true
 		);

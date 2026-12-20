@@ -128,9 +128,12 @@ A Class Instance is a dated session of a Class Template. This is where you set t
    - The summary card will populate with the format, ticket type, price, and capacity
 5. In the **Details** tab:
    - Assign one or more **Chefs** using the checkboxes
-6. **Publish**
+6. In the **Products** tab (optional):
+   - Select one or more published WooCommerce products to recommend for this specific class date
+   - Product selections belong to the instance, so each occurrence can promote different merchandise
+7. **Publish**
 
-> Once published, this instance will appear in the "Upcoming Dates" list on the template's page, on the calendar, and on the class archive.
+> Once published, this instance will appear in the "Upcoming Dates" list on the template's page, on the calendar, and on the class archive. When a customer adds a recommended product before booking the class, WooCommerce checkout offers **Pick up during class** in addition to the regular pickup schedule.
 
 ---
 

@@ -166,23 +166,24 @@
     padding: 1.2rem 0;
     border: 1px solid var(--dish-border);
     box-shadow: var(--dish-card-shadow);
-    // position: sticky;
-    // top: 5rem;
-    // overflow: hidden;
 
     .card-title {
-        padding: 0 2rem;
+        padding: 0 1rem;
     }
     .table-row {
         border-top: 1px solid var(--dish-border);
+        display: flex;
+        justify-content: space-between;
+        padding: 1.5rem 1rem;
 
-        th, td{
-            padding: 1.5rem 2rem .3rem;
-        }
+        // th, td{
+        //     padding: 1.5rem 2rem .3rem;
+        // }
     }
     th{
         font-weight: normal;
         text-align: left;
+        display: inherit;
     }
     td {
         text-align: right;
@@ -190,6 +191,10 @@
     .cart-subtotal, .tax-rate, .shipping.table-row, .cart-discount {
         font-size: 85%;
     }
+}
+.order-receipt--footer{
+    padding: 1rem 1rem 0;
+    font-family: Avenir, sans-serif; 
 }
 
 .order-total {
@@ -202,7 +207,7 @@
 }
 
 .wc-proceed-to-checkout {
-	padding: 1rem 1.5rem 0;
+	padding: 1rem 1rem 0;
 }
 
 .return-to-shop, .wc-empty-cart-message{

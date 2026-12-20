@@ -145,6 +145,7 @@ final class RecurrenceManager {
 			'dish_max_attendees',
 			'dish_checkout_override',
 			'dish_checkout_fields_json',
+			'dish_related_product_ids',
 			'dish_social_override',
 			'dish_share_title',
 			'dish_share_description',

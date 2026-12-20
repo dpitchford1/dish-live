@@ -19,6 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Dish\Events\Admin\Settings;
 use Dish\Events\Data\ClassRepository;
 use Dish\Events\Data\ClassTemplateRepository;
+use Dish\Events\Data\ProductRepository;
 use Dish\Events\Helpers\DateHelper;
 use Dish\Events\Helpers\MoneyHelper;
 
@@ -91,7 +92,9 @@ while ( have_posts() ) :
 	$first = ! empty( $first_arr ) ? $first_arr[0] : null;
 
 	// ── Display class: specific if URL param provided, else first upcoming ────────────
-	$display_class = $requested_class ?? $first;
+	$display_class    = $requested_class ?? $first;
+	$display_start    = $display_class ? (int) get_post_meta( $display_class->ID, 'dish_start_datetime', true ) : 0;
+	$related_products = $display_start > time() ? ProductRepository::get_related_products( $display_class->ID ) : [];
 
 	// ── Duration ──────────────────────────────────────────────────────────────────────────
 	$duration_label = '';
@@ -418,12 +421,12 @@ while ( have_posts() ) :
         <?php endif; ?>
 
         <?php include __DIR__ . '/upcoming.php'; ?>
+        <?php include \Dish\Events\Frontend\Frontend::locate( 'products/related.php' ); ?>
 
     </article>
 </main>
 
 <?php
-declare( strict_types=1 );
 /**
  * Fires after the main class template content.
  * dish-recipes hooks in here to render related recipes when active.

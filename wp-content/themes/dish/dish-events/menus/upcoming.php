@@ -72,7 +72,7 @@ $_friendly_labels = MenuMetaBox::FRIENDLY_FOR;
 							echo esc_html( $_chef['name'] );
 						endif;
 					endforeach; ?>
-				</p>
+				</p> 
 			<?php endif; ?>
 
 			<?php if ( $_format ) : ?>

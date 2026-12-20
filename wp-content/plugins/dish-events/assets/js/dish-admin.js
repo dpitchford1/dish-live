@@ -284,6 +284,12 @@
 			reindexCfRows();
 		} );
 
+		body.addEventListener( 'change', function ( e ) {
+			if ( ! e.target.matches( '.dish-cf-type' ) ) return;
+			const options = e.target.closest( 'tr' ).querySelector( '.dish-cf-opts' );
+			if ( options ) options.hidden = e.target.value !== 'select' && e.target.value !== 'radio';
+		} );
+
 		// Add new blank row.
 		addBtn.addEventListener( 'click', function () {
 			const idx = body.querySelectorAll( 'tr.dish-cf-row' ).length;
@@ -302,8 +308,9 @@
 	function buildCfRow( idx ) {
 		return '<tr class="dish-cf-row">' +
 			'<td><span class="dashicons dashicons-move dish-cf-handle" style="cursor:move;color:#aaa;"></span></td>' +
-			'<td><input type="text" class="widefat" name="dish_cf[' + idx + '][label]" value="" placeholder="Field label"></td>' +
-			'<td><select name="dish_cf[' + idx + '][type]" class="widefat">' +
+			'<td><input type="text" class="widefat" name="dish_cf[' + idx + '][label]" value="" placeholder="Field label">' +
+				'<span class="dish-cf-opts" hidden style="margin-top:4px;"><input type="text" class="widefat" name="dish_cf[' + idx + '][options]" value="" placeholder="Options — comma-separated"></span></td>' +
+			'<td><select name="dish_cf[' + idx + '][type]" class="widefat dish-cf-type">' +
 				'<option value="text">Text</option>' +
 				'<option value="textarea">Textarea</option>' +
 				'<option value="select">Select</option>' +
