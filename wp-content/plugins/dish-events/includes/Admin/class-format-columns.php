@@ -88,7 +88,7 @@ final class FormatColumns {
 				break;
 
 			case 'dish_visibility':
-				$is_private = (bool) get_post_meta( $post_id, 'dish_format_is_private', true );
+				$is_private = (bool) \Dish\Events\Data\MetaRepository::get( $post_id, 'dish_format_is_private', true );
 				if ( $is_private ) {
 					echo '<span style="color:#92400e;background:#fef9c3;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:600;">Private</span>';
 				} else {
@@ -97,12 +97,7 @@ final class FormatColumns {
 				break;
 
 			case 'dish_ticket_types':
-				global $wpdb;
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$count = (int) $wpdb->get_var( $wpdb->prepare(
-					"SELECT COUNT(*) FROM {$wpdb->prefix}dish_ticket_types WHERE format_id = %d",
-					$post_id
-				) );
+				$count = \Dish\Events\Data\TicketTypeRepository::count_for_format( $post_id );
 				echo esc_html( (string) $count );
 				break;
 		}

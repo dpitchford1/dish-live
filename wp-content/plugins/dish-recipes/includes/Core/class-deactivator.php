@@ -6,7 +6,7 @@
  * runtime state — transient flags.
  *
  * Does NOT delete any persistent data (options, post content, post meta).
- * Data removal happens in uninstall.php if ever written.
+ * Data removal is governed by the intentionally non-destructive uninstall policy.
  *
  * @package Dish\Recipes\Core
  */

@@ -26,6 +26,15 @@ namespace Dish\Recipes\CPT;
 final class RecipePost {
 
 	/**
+	 * Register lifecycle and permalink hooks through the plugin Loader.
+	 */
+	public function register_hooks( \Dish\Recipes\Core\Loader $loader ): void {
+		$loader->add_action( 'init', $this, 'register' );
+		$loader->add_filter( 'post_type_link', $this, 'filter_post_type_link', 10, 2 );
+		$loader->add_filter( 'post_type_archive_link', $this, 'filter_archive_link', 10, 2 );
+	}
+
+	/**
 	 * Register the CPT and taxonomy.
 	 * Hooked to 'init'.
 	 */
@@ -155,13 +164,6 @@ final class RecipePost {
 	// -------------------------------------------------------------------------
 
 	private function register_post_type(): void {
-		// Replace %dish_recipe_category% in single permalinks with the actual term slug.
-		add_filter( 'post_type_link', [ $this, 'filter_post_type_link' ], 10, 2 );
-
-		// Strip the %dish_recipe_category% token from the CPT archive URL so it
-		// resolves to /recipes/ rather than /recipes/%dish_recipe_category%/.
-		add_filter( 'post_type_archive_link', [ $this, 'filter_archive_link' ], 10, 2 );
-
 		$labels = [
 			'name'                  => __( 'Recipes',                        'dish-recipes' ),
 			'singular_name'         => __( 'Recipe',                         'dish-recipes' ),

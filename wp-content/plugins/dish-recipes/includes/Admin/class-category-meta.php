@@ -14,7 +14,7 @@ namespace Dish\Recipes\Admin;
 /**
  * Class CategoryMeta
  */
-class CategoryMeta {
+final class CategoryMeta {
 
 	private const META_KEY = 'dish_recipe_category_image_id';
 
@@ -51,8 +51,8 @@ class CategoryMeta {
 		wp_enqueue_script(
 			'dish-recipes-term-image',
 			plugin_dir_url( dirname( __DIR__ ) ) . 'assets/js/dish-recipes-term-image.js',
-			[ 'jquery' ],
-			'1.0.0',
+			[],
+			DISH_RECIPES_VERSION,
 			true
 		);
 	}
@@ -65,6 +65,7 @@ class CategoryMeta {
 	 * Field on the Add Term screen (plain <div>, no <tr>).
 	 */
 	public function render_add_field(): void {
+		wp_nonce_field( 'dish_recipe_save_category_image', 'dish_recipe_category_image_nonce' );
 		?>
 		<div class="form-field dish-term-image-wrap">
 			<label for="dish-term-image-id"><?php esc_html_e( 'Category Image', 'dish-recipes' ); ?></label>
@@ -82,7 +83,7 @@ class CategoryMeta {
 	 * @param \WP_Term $term
 	 */
 	public function render_edit_field( \WP_Term $term ): void {
-		$image_id  = (int) get_term_meta( $term->term_id, self::META_KEY, true );
+		$image_id  = self::get_image_id( $term );
 		$image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'medium' ) : '';
 		?>
 		<tr class="form-field dish-term-image-wrap">
@@ -90,6 +91,7 @@ class CategoryMeta {
 				<label for="dish-term-image-id"><?php esc_html_e( 'Category Image', 'dish-recipes' ); ?></label>
 			</th>
 			<td>
+				<?php wp_nonce_field( 'dish_recipe_save_category_image', 'dish_recipe_category_image_nonce' ); ?>
 				<div id="dish-term-image-preview">
 					<?php if ( $image_url ) : ?>
 						<img src="<?php echo esc_url( $image_url ); ?>" style="max-width:300px;height:auto;display:block;margin-bottom:8px;" alt="">
@@ -116,11 +118,19 @@ class CategoryMeta {
 	 * @param int $term_id
 	 */
 	public function save( int $term_id ): void {
-		if ( ! isset( $_POST['dish_recipe_category_image_id'] ) ) {
+		if (
+			! isset( $_POST['dish_recipe_category_image_nonce'], $_POST['dish_recipe_category_image_id'] )
+			|| ! wp_verify_nonce(
+				sanitize_text_field( wp_unslash( $_POST['dish_recipe_category_image_nonce'] ) ),
+				'dish_recipe_save_category_image'
+			)
+			|| ! current_user_can( 'edit_term', $term_id )
+		) {
 			return;
 		}
-		$image_id = absint( $_POST['dish_recipe_category_image_id'] );
-		if ( $image_id ) {
+
+		$image_id = absint( wp_unslash( $_POST['dish_recipe_category_image_id'] ) );
+		if ( self::is_valid_image_id( $image_id ) ) {
 			update_term_meta( $term_id, self::META_KEY, $image_id );
 		} else {
 			delete_term_meta( $term_id, self::META_KEY );
@@ -138,7 +148,18 @@ class CategoryMeta {
 	 * @return int  0 if none set.
 	 */
 	public static function get_image_id( int|\WP_Term $term ): int {
-		$term_id = $term instanceof \WP_Term ? $term->term_id : $term;
-		return (int) get_term_meta( $term_id, self::META_KEY, true );
+		$term_id  = $term instanceof \WP_Term ? $term->term_id : $term;
+		$image_id = (int) get_term_meta( $term_id, self::META_KEY, true );
+		return self::is_valid_image_id( $image_id ) ? $image_id : 0;
+	}
+
+	/**
+	 * Check whether an ID identifies an image attachment.
+	 */
+	private static function is_valid_image_id( int $attachment_id ): bool {
+		$attachment = get_post( $attachment_id );
+		return $attachment instanceof \WP_Post
+			&& 'attachment' === $attachment->post_type
+			&& wp_attachment_is_image( $attachment );
 	}
 }

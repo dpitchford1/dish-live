@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+
+namespace Basecamp\ThemeFunctions;
+
 /**
  * Custom Post Type Scaffold
  *
@@ -21,7 +24,7 @@ declare(strict_types=1);
  * 4. Flush rewrite rules: WP Admin → Settings → Permalinks → Save.
  *
  * This file is intentionally NOT loaded by default. Nothing below runs
- * unless you require_once it and call Basecamp_CPT_Scaffold::init().
+ * unless you require_once it and call CPTScaffold::init() in the Basecamp\ThemeFunctions namespace.
  *
  * @package basecamp
  */
@@ -34,7 +37,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // CPT Registration
 // =============================================================================
 
-class Basecamp_CPT_Scaffold {
+final class CPTScaffold {
 
 	/**
 	 * Register hooks.
@@ -207,7 +210,7 @@ function basecamp_get_portfolio_posts( array $args = [] ): array {
  * To activate, add to functions.php (inside the Theme Functions section):
  *
  *   require_once get_template_directory() . '/inc/theme-functions/basecamp-cpt-scaffold.php';
- *   Basecamp_CPT_Scaffold::init();
+ *   \Basecamp\ThemeFunctions\CPTScaffold::init();
  *
  * Then flush rewrite rules: WP Admin → Settings → Permalinks → Save Changes.
  */

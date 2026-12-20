@@ -119,8 +119,8 @@ final class Assets {
 		}
 
 		$template_id = get_queried_object_id();
-		$format_id   = (int) get_post_meta( $template_id, 'dish_format_id', true );
-		$is_private  = $format_id && (bool) get_post_meta( $format_id, 'dish_format_is_private', true );
+		$format_id   = (int) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_format_id', true );
+		$is_private  = $format_id && (bool) \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_is_private', true );
 
 		if ( ! $is_private || empty( ClassTemplateRepository::get_gallery_ids( $template_id ) ) ) {
 			return;

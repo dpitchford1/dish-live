@@ -203,8 +203,8 @@ final class DatetimePanel {
 		$start = $this->local_to_epoch( sanitize_text_field( wp_unslash( $_POST['dish_start_datetime'] ?? '' ) ) );
 		$end   = $this->local_to_epoch( sanitize_text_field( wp_unslash( $_POST['dish_end_datetime']   ?? '' ) ) );
 
-		update_post_meta( $post_id, 'dish_start_datetime', $start );
-		update_post_meta( $post_id, 'dish_end_datetime', $end );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_start_datetime', $start );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_end_datetime', $end );
 
 		$rec = wp_unslash( $_POST['dish_recurrence'] ?? [] );
 		$this->save_recurrence( $post_id, is_array( $rec ) ? $rec : [], $start, $end );
@@ -224,8 +224,8 @@ final class DatetimePanel {
 		$type = sanitize_key( $raw['type'] ?? 'none' );
 
 		if ( $type === 'none' ) {
-			delete_post_meta( $post_id, 'dish_recurrence' );
-			delete_post_meta( $post_id, 'dish_recurrence_parent_id' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_recurrence' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_recurrence_parent_id' );
 			return;
 		}
 
@@ -271,10 +271,10 @@ final class DatetimePanel {
 		}
 
 		// Preserve any previously generated child IDs.
-		$existing         = json_decode( (string) get_post_meta( $post_id, 'dish_recurrence', true ), true );
+		$existing         = json_decode( (string) \Dish\Events\Data\MetaRepository::get( $post_id, 'dish_recurrence', true ), true );
 		$rule['child_ids'] = $existing['child_ids'] ?? [];
 
-		update_post_meta( $post_id, 'dish_recurrence', wp_json_encode( $rule ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_recurrence', wp_json_encode( $rule ) );
 
 		// Generate children after save_post completes (avoids recursive hook firing).
 		add_action( 'shutdown', function () use ( $post_id, $rule, $start, $end ): void {

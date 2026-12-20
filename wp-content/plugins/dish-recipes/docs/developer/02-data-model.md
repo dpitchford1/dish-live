@@ -32,7 +32,8 @@ Reference for all post meta fields, taxonomy data, and structured data formats u
 | `dish_recipe_method` | `JSON` | Sectioned method steps (see structure below) |
 | `dish_recipe_dietary_flags` | `JSON` | Array of dietary flag keys (see flags table below) |
 | `dish_recipe_template_ids` | `JSON` | Array of related `dish_class_template` post IDs (string-cast ints) |
-| `dish_recipe_pdf_id` | `int` | Attachment ID of legacy PDF — absent if no PDF |
+| `dish_recipe_pdf_id` | `int` | Attachment ID of a valid PDF — absent if none |
+| `dish_recipe_is_spotlight` | `0` / `1` | Marks the recipe exposed to the cross-plugin spotlight link. Cardinality is one: saving a checked recipe clears this key from every other post. |
 
 ---
 
@@ -117,14 +118,13 @@ Stored as a JSON-encoded string array, e.g. `["gluten-free","vegan"]`.
 | `shellfish` | Contains Shellfish |
 | `halal` | Halal |
 
-These keys are intentionally kept in sync with `Dish\Events\Admin\MenuMetaBox::DIETARY_FLAGS`. If flags are added or changed, update both plugins.
+These keys are intentionally kept in sync with `Dish\Events\Admin\MenuMetaBox::DIETARY_FLAGS`. If flags are added or changed, update both plugins. Only flags with a real Schema.org diet enum are emitted as `suitableForDiet`; `dairy-free`, `nut-free`, `egg-free`, and the shellfish flag are still stored and displayed but are not mapped to a diet URI.
 
 **Schema mapping** — dietary flags that have a `schema.org` diet equivalent are output as `suitableForDiet`:
 
 | Key | Schema.org value |
 |---|---|
 | `gluten-free` | `https://schema.org/GlutenFreeDiet` |
-| `dairy-free` | `https://schema.org/DiabeticDiet` *(closest available)* |
 | `vegetarian` | `https://schema.org/VegetarianDiet` |
 | `vegan` | `https://schema.org/VeganDiet` |
 | `halal` | `https://schema.org/HalalDiet` |
@@ -192,6 +192,10 @@ Category slugs become the first URL segment after `/recipes/` in single recipe p
 Tags are rendered on recipe cards and single recipe pages and provide browsable tag archive links.
 
 ---
+
+## Collection Bounds
+
+Public repository methods cap collection sizes. General collections are at most 100 items, related-recipe collections are at most 24, related class-template IDs are at most 20, and the Complete the Menu feature considers at most 12 categories and 72 candidate recipes. The `[dish_recipes]` public entry point is narrower (1–24 items).
 
 ## Recipe ↔ Class Template Relationship
 

@@ -64,7 +64,7 @@ final class ClassTemplateListAdmin {
 		$add_new_url = admin_url( 'post-new.php?post_type=dish_class_template' );
 
 		// All published formats ordered by menu_order then title.
-		$formats = get_posts( [
+		$formats = \Dish\Events\Data\PostRepository::query( [
 			'post_type'   => 'dish_format',
 			'post_status' => 'publish',
 			'numberposts' => -1,
@@ -72,7 +72,7 @@ final class ClassTemplateListAdmin {
 		] );
 
 		// All class templates — one query, PHP grouping.
-		$all_templates = get_posts( [
+		$all_templates = \Dish\Events\Data\PostRepository::query( [
 			'post_type'              => 'dish_class_template',
 			'post_status'            => [ 'publish', 'draft', 'pending' ],
 			'numberposts'            => -1,
@@ -85,7 +85,7 @@ final class ClassTemplateListAdmin {
 		// Index by format_id.
 		$by_format = [];
 		foreach ( $all_templates as $tpl ) {
-			$fid = (int) get_post_meta( $tpl->ID, 'dish_format_id', true );
+			$fid = (int) \Dish\Events\Data\MetaRepository::get( $tpl->ID, 'dish_format_id', true );
 			$by_format[ $fid ][] = $tpl;
 		}
 		?>
@@ -112,7 +112,7 @@ final class ClassTemplateListAdmin {
 			if ( empty( $rows ) ) {
 				continue;
 			}
-			$color = (string) get_post_meta( $format->ID, 'dish_format_color', true ) ?: '#c0392b';
+			$color = (string) \Dish\Events\Data\MetaRepository::get( $format->ID, 'dish_format_color', true ) ?: '#c0392b';
 			foreach ( $rows as $r ) {
 				$rendered_ids[] = $r->ID;
 			}
@@ -134,28 +134,14 @@ final class ClassTemplateListAdmin {
 	 * @param \WP_Post[] $rows    Template posts in this section.
 	 */
 	private function render_format_section( string $heading, string $color, array $rows ): void {
-		global $wpdb;
-
-		// Pre-fetch ticket type names for all templates in this section in one query.
 		$ticket_ids = array_filter( array_map(
-			fn( $t ) => (int) get_post_meta( $t->ID, 'dish_ticket_type_id', true ),
+			fn( $t ) => (int) \Dish\Events\Data\MetaRepository::get( $t->ID, 'dish_ticket_type_id', true ),
 			$rows
 		) );
-
+		$ticket_rows = \Dish\Events\Data\TicketTypeRepository::get_batch( $ticket_ids );
 		$ticket_names = [];
-		if ( ! empty( $ticket_ids ) ) {
-			$placeholders = implode( ',', array_fill( 0, count( $ticket_ids ), '%d' ) );
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery
-			$results = $wpdb->get_results(
-				$wpdb->prepare(
-					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-					"SELECT id, name FROM {$wpdb->prefix}dish_ticket_types WHERE id IN ($placeholders)",
-					...$ticket_ids
-				)
-			);
-			foreach ( $results as $r ) {
-				$ticket_names[ (int) $r->id ] = $r->name;
-			}
+		foreach ( $ticket_rows as $ticket_id => $row ) {
+			$ticket_names[ $ticket_id ] = $row->name;
 		}
 		?>
 		<div style="margin-top:2em">
@@ -179,10 +165,10 @@ final class ClassTemplateListAdmin {
 					$view_url  = get_permalink( $tpl->ID );
 					$trash_url = get_delete_post_link( $tpl->ID );
 
-					$tid          = (int) get_post_meta( $tpl->ID, 'dish_ticket_type_id', true );
+					$tid          = (int) \Dish\Events\Data\MetaRepository::get( $tpl->ID, 'dish_ticket_type_id', true );
 					$ticket_label = $tid && isset( $ticket_names[ $tid ] ) ? $ticket_names[ $tid ] : '—';
 
-					$booking_type = (string) get_post_meta( $tpl->ID, 'dish_booking_type', true );
+					$booking_type = (string) \Dish\Events\Data\MetaRepository::get( $tpl->ID, 'dish_booking_type', true );
 					if ( $booking_type === 'enquiry' ) {
 						$ticket_label = __( 'By Request', 'dish-events' );
 					}
@@ -194,7 +180,7 @@ final class ClassTemplateListAdmin {
 					][ $tpl->post_status ] ?? esc_html( $tpl->post_status );
 
 					$status_color = $tpl->post_status === 'publish' ? '#00a32a' : '#787c82';
-					$is_featured  = (bool) get_post_meta( $tpl->ID, 'dish_is_featured', true );
+					$is_featured  = (bool) \Dish\Events\Data\MetaRepository::get( $tpl->ID, 'dish_is_featured', true );
 				?>
 					<tr>
 						<td>

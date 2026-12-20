@@ -83,7 +83,7 @@ require_once __DIR__ . '/inc/theme-functions/class-basecamp-gallery-page.php';
 
 // CPT scaffold — copy/rename for each project CPT, then uncomment and call ::init()
 // require_once __DIR__ . '/inc/theme-functions/basecamp-cpt-scaffold.php';
-// Basecamp_CPT_Scaffold::init();
+// \Basecamp\ThemeFunctions\CPTScaffold::init();
 
 // ---------------------------------------------------------------------------
 // Image Optimization (WebP)
@@ -113,7 +113,11 @@ require_once __DIR__ . '/inc/core/basecamp-scheduled-events.php';
 // Development Tools (local only)
 // ---------------------------------------------------------------------------
 
-if ( in_array( $_SERVER['REMOTE_ADDR'], [ '127.0.0.1', '::1' ] ) ) {
+$basecamp_remote_addr = isset( $_SERVER['REMOTE_ADDR'] )
+	? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) )
+	: '';
+
+if ( in_array( $basecamp_remote_addr, [ '127.0.0.1', '::1' ], true ) ) {
 	require_once __DIR__ . '/inc/development/class-basecamp-development.php';
 	$basecamp_development = new \Basecamp\Development\Development();
 }

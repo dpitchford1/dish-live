@@ -30,7 +30,7 @@ final class MenuView {
 		$atts = shortcode_atts( [ 'limit' => 50 ], (array) $atts, 'dish_upcoming_menus' );
 
 		// Query upcoming, public class instances ordered by start date ASC.
-		$instances = get_posts( [
+		$instances = \Dish\Events\Data\PostRepository::query( [
 			'post_type'      => 'dish_class',
 			'post_status'    => 'publish',
 			'posts_per_page' => (int) $atts['limit'],
@@ -60,24 +60,24 @@ final class MenuView {
 		// Build structured entries — all DB reads happen here, template stays clean.
 		$entries = [];
 		foreach ( $instances as $instance ) {
-			$template_id = (int) get_post_meta( $instance->ID, 'dish_template_id', true );
-			$template    = $template_id ? get_post( $template_id ) : null;
+			$template_id = (int) \Dish\Events\Data\MetaRepository::get( $instance->ID, 'dish_template_id', true );
+			$template    = $template_id ? \Dish\Events\Data\PostRepository::get( $template_id ) : null;
 			if ( ! $template || 'publish' !== $template->post_status ) {
 				continue;
 			}
 
-			$format_id = (int) get_post_meta( $template_id, 'dish_format_id', true );
-			$format    = $format_id ? get_post( $format_id ) : null;
+			$format_id = (int) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_format_id', true );
+			$format    = $format_id ? \Dish\Events\Data\PostRepository::get( $format_id ) : null;
 
 			// Skip instances belonging to a private format — those are calendar-only.
-			if ( $format && get_post_meta( $format->ID, 'dish_format_is_private', true ) ) {
+			if ( $format && \Dish\Events\Data\MetaRepository::get( $format->ID, 'dish_format_is_private', true ) ) {
 				continue;
 			}
 
 			// Chef names: guest chef name takes priority over linked dish_chef posts.
-			$is_guest_chef   = (bool) get_post_meta( $template_id, 'dish_is_guest_chef', true );
+			$is_guest_chef   = (bool) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_is_guest_chef', true );
 			$guest_chef_name = $is_guest_chef
-				? (string) get_post_meta( $template_id, 'dish_guest_chef_name', true )
+				? (string) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_guest_chef_name', true )
 				: '';
 
 			$chefs = [];
@@ -86,7 +86,7 @@ final class MenuView {
 				$chefs[] = [ 'name' => $guest_chef_name, 'url' => '' ];
 			} else {
 				foreach ( ClassRepository::get_chef_ids( $instance->ID ) as $cid ) {
-					$chef_post = get_post( $cid );
+					$chef_post = \Dish\Events\Data\PostRepository::get( $cid );
 					if ( $chef_post ) {
 						$chefs[] = [ 'name' => $chef_post->post_title, 'url' => (string) get_permalink( $chef_post->ID ) ];
 					}
@@ -98,13 +98,13 @@ final class MenuView {
 				'template'        => $template,
 				'format'          => $format,
 				'chefs'           => $chefs,
-				'start'           => (int) get_post_meta( $instance->ID, 'dish_start_datetime', true ),
+				'start'           => (int) \Dish\Events\Data\MetaRepository::get( $instance->ID, 'dish_start_datetime', true ),
 				'class_url'       => add_query_arg( 'class_id', $instance->ID, get_permalink( $template->ID ) ),
-				'menu_items'      => (string) get_post_meta( $template_id, 'dish_menu_items',           true ),
-				'dietary_flags'   => (array)  json_decode( get_post_meta( $template_id, 'dish_menu_dietary_flags', true ) ?: '[]', true ),
-				'friendly_for'    => (array)  json_decode( get_post_meta( $template_id, 'dish_menu_friendly_for',  true ) ?: '[]', true ),
-				'custom_dietary'  => (array)  json_decode( get_post_meta( $template_id, 'dish_menu_custom_dietary',  true ) ?: '[]', true ),
-				'custom_friendly' => (array)  json_decode( get_post_meta( $template_id, 'dish_menu_custom_friendly', true ) ?: '[]', true ),
+				'menu_items'      => (string) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_menu_items',           true ),
+				'dietary_flags'   => (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_menu_dietary_flags', true ) ?: '[]', true ),
+				'friendly_for'    => (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_menu_friendly_for',  true ) ?: '[]', true ),
+				'custom_dietary'  => (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_menu_custom_dietary',  true ) ?: '[]', true ),
+				'custom_friendly' => (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_menu_custom_friendly', true ) ?: '[]', true ),
 			];
 		}
 
@@ -164,7 +164,7 @@ final class MenuView {
 		$exclude_format_slugs = array_filter( array_map( 'trim', explode( ',', (string) $atts['exclude_format'] ) ) );
 
 		// All published templates, alphabetical by default.
-		$templates = get_posts( [
+		$templates = \Dish\Events\Data\PostRepository::query( [
 			'post_type'              => 'dish_class_template',
 			'post_status'            => 'publish',
 			'posts_per_page'         => (int) $atts['limit'],
@@ -182,7 +182,7 @@ final class MenuView {
 		// Ordered ASC so the first hit per template_id is always the nearest
 		// future occurrence — meta cache is primed for all instances at once.
 		$next_dates = [];
-		$upcoming   = get_posts( [
+		$upcoming   = \Dish\Events\Data\PostRepository::query( [
 			'post_type'              => 'dish_class',
 			'post_status'            => 'publish',
 			'posts_per_page'         => 500,
@@ -202,8 +202,8 @@ final class MenuView {
 		] );
 
 		foreach ( $upcoming as $inst ) {
-			$tid   = (int) get_post_meta( $inst->ID, 'dish_template_id', true );
-			$start = (int) get_post_meta( $inst->ID, 'dish_start_datetime', true );
+			$tid   = (int) \Dish\Events\Data\MetaRepository::get( $inst->ID, 'dish_template_id', true );
+			$start = (int) \Dish\Events\Data\MetaRepository::get( $inst->ID, 'dish_start_datetime', true );
 			if ( $tid && $start && ! isset( $next_dates[ $tid ] ) ) {
 				$next_dates[ $tid ] = $start;
 			}
@@ -211,9 +211,9 @@ final class MenuView {
 
 		$entries = [];
 		foreach ( $templates as $template ) {
-			$format_id  = (int) get_post_meta( $template->ID, 'dish_format_id', true );
-			$format     = $format_id ? get_post( $format_id ) : null;
-			$is_private = $format && (bool) get_post_meta( $format->ID, 'dish_format_is_private', true );
+			$format_id  = (int) \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_format_id', true );
+			$format     = $format_id ? \Dish\Events\Data\PostRepository::get( $format_id ) : null;
+			$is_private = $format && (bool) \Dish\Events\Data\MetaRepository::get( $format->ID, 'dish_format_is_private', true );
 
 			// format="slug" — include only templates from this one format (bypasses private exclusion).
 			if ( $filter_format_slug ) {
@@ -240,11 +240,11 @@ final class MenuView {
 			'format'          => $format,
 			'template_url'    => (string) get_permalink( $template->ID ),
 			'next_date'       => $next_dates[ $template->ID ] ?? null,
-			'menu_items'      => (string) get_post_meta( $template->ID, 'dish_menu_items',           true ),
-			'dietary_flags'   => (array)  json_decode( get_post_meta( $template->ID, 'dish_menu_dietary_flags', true ) ?: '[]', true ),
-			'friendly_for'    => (array)  json_decode( get_post_meta( $template->ID, 'dish_menu_friendly_for',  true ) ?: '[]', true ),
-			'custom_dietary'  => (array)  json_decode( get_post_meta( $template->ID, 'dish_menu_custom_dietary',  true ) ?: '[]', true ),
-			'custom_friendly' => (array)  json_decode( get_post_meta( $template->ID, 'dish_menu_custom_friendly', true ) ?: '[]', true ),
+			'menu_items'      => (string) \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_menu_items',           true ),
+			'dietary_flags'   => (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_menu_dietary_flags', true ) ?: '[]', true ),
+			'friendly_for'    => (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_menu_friendly_for',  true ) ?: '[]', true ),
+			'custom_dietary'  => (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_menu_custom_dietary',  true ) ?: '[]', true ),
+			'custom_friendly' => (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_menu_custom_friendly', true ) ?: '[]', true ),
 			];
 		}
 

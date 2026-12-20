@@ -84,6 +84,6 @@ final class ProductsPanel {
 			}
 		}
 
-		update_post_meta( $post_id, 'dish_related_product_ids', wp_json_encode( array_values( array_unique( $product_ids ) ) ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_related_product_ids', wp_json_encode( array_values( array_unique( $product_ids ) ) ) );
 	}
 }

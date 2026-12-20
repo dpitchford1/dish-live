@@ -198,7 +198,7 @@ final class NotificationService {
 		$class_time  = '';
 
 		if ( $class ) {
-			$start_epoch = (int) get_post_meta( $class->ID, 'dish_start_datetime', true );
+			$start_epoch = (int) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_start_datetime', true );
 			if ( $start_epoch > 0 ) {
 				$tz         = new \DateTimeZone( wp_timezone_string() );
 				$dt         = ( new \DateTimeImmutable( '@' . $start_epoch ) )->setTimezone( $tz );

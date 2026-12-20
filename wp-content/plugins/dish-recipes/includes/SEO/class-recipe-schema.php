@@ -29,25 +29,50 @@ final class RecipeSchema {
 	 * Hooked to wp_head — only runs on single dish_recipe pages.
 	 */
 	public function output(): void {
-		if ( ! is_singular( 'dish_recipe' ) ) {
+		if ( \Dish\Recipes\Core\ThemeIntegration::is_basecamp_schema_active() ) {
 			return;
+		}
+
+		$schema = $this->current_graph();
+
+		if ( null === $schema ) {
+			return;
+		}
+
+		$json_flags = JSON_UNESCAPED_UNICODE
+			| JSON_UNESCAPED_SLASHES
+			| JSON_HEX_TAG
+			| JSON_HEX_AMP
+			| JSON_HEX_APOS
+			| JSON_HEX_QUOT;
+
+		echo '<script type="application/ld+json">'
+			. wp_json_encode( $schema, $json_flags )
+			. '</script>';
+	}
+
+	/**
+	 * Build the schema graph for the currently queried recipe, when public.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function current_graph(): ?array {
+		if ( ! is_singular( 'dish_recipe' ) ) {
+			return null;
 		}
 
 		$post = get_queried_object();
-
-		if ( ! $post instanceof \WP_Post ) {
-			return;
+		if (
+			! $post instanceof \WP_Post
+			|| 'publish' !== $post->post_status
+			|| ! is_post_publicly_viewable( $post )
+			|| post_password_required( $post )
+		) {
+			return null;
 		}
 
 		$schema = $this->build( $post );
-
-		if ( empty( $schema ) ) {
-			return;
-		}
-
-		echo '<script type="application/ld+json">'
-			. wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES )
-			. '</script>';
+		return empty( $schema ) ? null : $schema;
 	}
 
 	// -------------------------------------------------------------------------

@@ -21,7 +21,7 @@ use Dish\Events\Data\ChefRepository;
 get_header();
 
 $chefs_page_id = (int) \Dish\Events\Admin\Settings::get( 'chefs_page' );
-$chefs_page    = $chefs_page_id ? get_post( $chefs_page_id ) : null;
+$chefs_page    = $chefs_page_id ? \Dish\Events\Data\PostRepository::get( $chefs_page_id ) : null;
 
 $chefs = ChefRepository::query( [ 'exclude_team' => true ] );
 $team  = ChefRepository::query( [ 'team_only'    => true ] );

@@ -185,7 +185,7 @@ final class CapacityManager {
 	 * @return int
 	 */
 	private static function get_capacity( int $class_id ): int {
-		$template_id = (int) get_post_meta( $class_id, 'dish_template_id', true );
+		$template_id = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_template_id', true );
 
 		if ( ! $template_id ) {
 			return 0;

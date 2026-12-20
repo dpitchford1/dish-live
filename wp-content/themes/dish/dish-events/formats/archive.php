@@ -21,7 +21,7 @@ get_header();
 
 // Pull hero image and intro content from the page assigned in Settings → Pages.
 $_formats_page_id = (int) \Dish\Events\Admin\Settings::get( 'formats_page' );
-$_formats_page    = $_formats_page_id ? get_post( $_formats_page_id ) : null;
+$_formats_page    = $_formats_page_id ? \Dish\Events\Data\PostRepository::get( $_formats_page_id ) : null;
 
 $_base_args = [
 	'post_type'      => 'dish_format',
@@ -31,14 +31,14 @@ $_base_args = [
 	'order'          => 'ASC',
 ];
 
-$public_formats = get_posts( array_merge( $_base_args, [
+$public_formats = \Dish\Events\Data\PostRepository::query( array_merge( $_base_args, [
 	'meta_query' => [ [
 		'key'     => 'dish_format_is_private',
 		'compare' => 'NOT EXISTS',
 	] ],
 ] ) );
 
-$private_formats = get_posts( array_merge( $_base_args, [
+$private_formats = \Dish\Events\Data\PostRepository::query( array_merge( $_base_args, [
 	'meta_query' => [ [
 		'key'   => 'dish_format_is_private',
 		'value' => '1',

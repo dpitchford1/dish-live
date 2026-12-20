@@ -26,16 +26,16 @@ use Dish\Events\Helpers\DateHelper;
 use Dish\Events\Helpers\MoneyHelper;
 
 $card_url     = get_permalink( $template );
-$is_featured  = (bool) get_post_meta( $template->ID, 'dish_is_featured', true );
-$format_id    = (int) get_post_meta( $template->ID, 'dish_format_id', true );
-$format_post  = $format_id ? get_post( $format_id ) : null;
-$format_color = $format_post ? ( (string) get_post_meta( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
+$is_featured  = (bool) \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_is_featured', true );
+$format_id    = (int) \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_format_id', true );
+$format_post  = $format_id ? \Dish\Events\Data\PostRepository::get( $format_id ) : null;
+$format_color = $format_post ? ( (string) \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
 $ticket_type  = ClassTemplateRepository::get_ticket_type( $template->ID );
 $price_label = $ticket_type ? MoneyHelper::cents_to_display( (int) $ticket_type->price_cents ) : '';
 
 // Next upcoming public instance date.
 $next_date = '';
-$next_arr  = get_posts( [
+$next_arr  = \Dish\Events\Data\PostRepository::query( [
 	'post_type'      => 'dish_class',
 	'post_status'    => 'publish',
 	'posts_per_page' => 1,
@@ -65,7 +65,7 @@ $next_arr  = get_posts( [
 	],
 ] );
 if ( ! empty( $next_arr ) ) {
-	$next_start = (int) get_post_meta( $next_arr[0], 'dish_start_datetime', true );
+	$next_start = (int) \Dish\Events\Data\MetaRepository::get( $next_arr[0], 'dish_start_datetime', true );
 	$next_date  = $next_start ? DateHelper::format( $next_start, 'j M Y' ) : '';
 }
 
@@ -74,7 +74,7 @@ $next_class_id = ! empty( $next_arr ) ? (int) $next_arr[0] : 0;
 $capacity      = $ticket_type ? (int) $ticket_type->capacity : 0;
 $booked        = $next_class_id ? ClassRepository::get_booked_count( $next_class_id ) : 0;
 $remaining     = $capacity > 0 ? max( 0, $capacity - $booked ) : 0;
-$booking_type  = (string) get_post_meta( $template->ID, 'dish_booking_type', true ) ?: 'online';
+$booking_type  = (string) \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_booking_type', true ) ?: 'online';
 $is_enquiry    = ( 'enquiry' === $booking_type );
 $booking_page  = (int) Settings::get( 'booking_page', 0 );
 $book_url      = $next_class_id && $booking_page

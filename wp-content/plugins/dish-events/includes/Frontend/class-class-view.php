@@ -58,7 +58,7 @@ final class ClassView {
 
 		if ( $atts['format_id'] !== '' ) {
 			$format_id    = (int) $atts['format_id'];
-			$template_ids = get_posts( [
+			$template_ids = \Dish\Events\Data\PostRepository::query( [
 				'post_type'      => 'dish_class_template',
 				'post_status'    => 'publish',
 				'posts_per_page' => -1,
@@ -89,7 +89,7 @@ final class ClassView {
 		$class_ids    = array_map( static fn( \WP_Post $c ) => $c->ID, $classes );
 		$template_ids = array_unique(
 			array_filter(
-				array_map( static fn( int $id ) => (int) get_post_meta( $id, 'dish_template_id', true ), $class_ids )
+				array_map( static fn( int $id ) => (int) \Dish\Events\Data\MetaRepository::get( $id, 'dish_template_id', true ), $class_ids )
 			)
 		);
 		$booked_counts    = ClassRepository::get_booked_counts_batch( $class_ids );

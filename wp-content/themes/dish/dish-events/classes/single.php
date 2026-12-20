@@ -31,15 +31,15 @@ while ( have_posts() ) :
 	the_post();
 
 	$class_id    = get_the_ID();
-	$template_id = (int) get_post_meta( $class_id, 'dish_template_id', true );
-	$template    = $template_id ? get_post( $template_id ) : null;
+	$template_id = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_template_id', true );
+	$template    = $template_id ? \Dish\Events\Data\PostRepository::get( $template_id ) : null;
 
 	// Dates.
-	$start = (int) get_post_meta( $class_id, 'dish_start_datetime', true );
-	$end   = (int) get_post_meta( $class_id, 'dish_end_datetime', true );
+	$start = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_start_datetime', true );
+	$end   = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_end_datetime', true );
 
 	// Content: use instance override if set, otherwise fall back to template body.
-	$content_override = get_post_meta( $class_id, 'dish_content_override', true );
+	$content_override = \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_content_override', true );
 	$display_content  = $content_override
 		? apply_filters( 'the_content', wp_unslash( $content_override ) )
 		: ( $template ? apply_filters( 'the_content', $template->post_content ) : '' );
@@ -47,7 +47,7 @@ while ( have_posts() ) :
 	// Chefs.
 	$chef_ids      = ClassRepository::get_chef_ids( $class_id );
 	$chefs         = $chef_ids ? ChefRepository::query( [ 'post__in' => $chef_ids, 'orderby' => 'post__in' ] ) : [];
-	$is_guest_chef = $template_id ? (bool) get_post_meta( $template_id, 'dish_is_guest_chef', true ) : false;
+	$is_guest_chef = $template_id ? (bool) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_is_guest_chef', true ) : false;
 
 	// Price & spots.
 	$ticket_type = $template_id ? ClassTemplateRepository::get_ticket_type( $template_id ) : null;
@@ -56,7 +56,7 @@ while ( have_posts() ) :
 	$booked      = ClassRepository::get_booked_count( $class_id );
 	$remaining   = $capacity > 0 ? max( 0, $capacity - $booked ) : 0;
 	$is_sold_out = $capacity > 0 && $remaining <= 0;
-	$is_private  = (bool) get_post_meta( $class_id, 'dish_is_private', true );
+	$is_private  = (bool) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_is_private', true );
 	$is_past     = DateHelper::is_past( $start );
 
 	// Seats already booked by the current logged-in user for this instance.
@@ -71,9 +71,9 @@ while ( have_posts() ) :
 	}
 
 	// Format / breadcrumb.
-	$format_id    = $template_id ? (int) get_post_meta( $template_id, 'dish_format_id', true ) : 0;
-	$format_post  = $format_id   ? get_post( $format_id ) : null;
-	$format_color = $format_post ? ( (string) get_post_meta( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
+	$format_id    = $template_id ? (int) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_format_id', true ) : 0;
+	$format_post  = $format_id   ? \Dish\Events\Data\PostRepository::get( $format_id ) : null;
+	$format_color = $format_post ? ( (string) \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
 	?>
 <?php
         // Hero image: prefer class thumbnail, fall back to template.

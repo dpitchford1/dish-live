@@ -49,11 +49,12 @@
 
 <?php wp_head(); 
 
-// Dynamic login / account link — reads plugin page settings.
-$login_page_id   = (int) \Dish\Events\Admin\Settings::get( 'login_page',   0 );
-$profile_page_id = (int) \Dish\Events\Admin\Settings::get( 'profile_page', 0 );
-$login_url       = $login_page_id   ? get_permalink( $login_page_id )   : wp_login_url();
-$account_url     = $profile_page_id ? get_permalink( $profile_page_id ) : admin_url();
+$account_urls = apply_filters( 'basecamp_account_urls', [
+	'login'   => wp_login_url(),
+	'account' => admin_url(),
+] );
+$login_url   = esc_url( (string) ( $account_urls['login'] ?? wp_login_url() ) );
+$account_url = esc_url( (string) ( $account_urls['account'] ?? admin_url() ) );
 ?>
 
 </head>

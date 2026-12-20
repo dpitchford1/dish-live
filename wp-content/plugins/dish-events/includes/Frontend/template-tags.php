@@ -84,10 +84,10 @@ function dish_the_breadcrumb( ?array $crumbs = null ): void {
 
 		case 'dish_class_template':
 			$template_id  = get_the_ID();
-			$format_id    = (int) get_post_meta( $template_id, 'dish_format_id', true );
-			$format       = $format_id ? get_post( $format_id ) : null;
+			$format_id    = (int) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_format_id', true );
+			$format       = $format_id ? \Dish\Events\Data\PostRepository::get( $format_id ) : null;
 			$format_color = ( $format && $format_id )
-				? (string) get_post_meta( $format_id, 'dish_format_color', true )
+				? (string) \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_color', true )
 				: '';
 
 			$crumbs = [
@@ -107,14 +107,14 @@ function dish_the_breadcrumb( ?array $crumbs = null ): void {
 
 		case 'dish_class':
 			$class_id     = get_the_ID();
-			$template_id  = (int) get_post_meta( $class_id, 'dish_template_id', true );
-			$template     = $template_id ? get_post( $template_id ) : null;
-			$format_id    = $template_id ? (int) get_post_meta( $template_id, 'dish_format_id', true ) : 0;
-			$format_post  = $format_id ? get_post( $format_id ) : null;
+			$template_id  = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_template_id', true );
+			$template     = $template_id ? \Dish\Events\Data\PostRepository::get( $template_id ) : null;
+			$format_id    = $template_id ? (int) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_format_id', true ) : 0;
+			$format_post  = $format_id ? \Dish\Events\Data\PostRepository::get( $format_id ) : null;
 			$format_color = $format_post
-				? (string) get_post_meta( $format_id, 'dish_format_color', true )
+				? (string) \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_color', true )
 				: '';
-			$start        = (int) get_post_meta( $class_id, 'dish_start_datetime', true );
+			$start        = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_start_datetime', true );
 
 			$crumbs = [
 				[ 'url' => $archive_url, 'label' => __( 'Classes', 'dish-events' ) ],
@@ -187,9 +187,9 @@ function dish_the_menu( int $template_id ): void {
 		return;
 	}
 
-	$menu_items    = (string) get_post_meta( $template_id, 'dish_menu_items', true );
-	$menu_dietary  = (array)  json_decode( (string) get_post_meta( $template_id, 'dish_menu_dietary_flags', true ) ?: '[]', true );
-	$menu_friendly = (array)  json_decode( (string) get_post_meta( $template_id, 'dish_menu_friendly_for',  true ) ?: '[]', true );
+	$menu_items    = (string) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_menu_items', true );
+	$menu_dietary  = (array)  json_decode( (string) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_menu_dietary_flags', true ) ?: '[]', true );
+	$menu_friendly = (array)  json_decode( (string) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_menu_friendly_for',  true ) ?: '[]', true );
 
 	if ( ! $menu_items && ! $menu_dietary ) {
 		return;
@@ -350,7 +350,7 @@ function dish_the_upcoming_classes( array $args = [] ): void {
 		$classes = [];
 		$max     = (int) $args['limit'];
 		foreach ( $all_classes as $class ) {
-			$tid = (int) get_post_meta( $class->ID, 'dish_template_id', true );
+			$tid = (int) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_template_id', true );
 			if ( $tid && ! isset( $seen[ $tid ] ) ) {
 				$seen[ $tid ] = true;
 				$classes[]    = $class;
@@ -398,7 +398,7 @@ function dish_the_upcoming_classes( array $args = [] ): void {
  * @return void
  */
 function dish_the_spotlight_class(): void {
-	$templates = get_posts( [
+	$templates = \Dish\Events\Data\PostRepository::query( [
 		'post_type'      => 'dish_class_template',
 		'post_status'    => 'publish',
 		'posts_per_page' => 1,

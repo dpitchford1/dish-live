@@ -22,7 +22,7 @@ use Dish\Events\Helpers\DateHelper;
 get_header();
 
 $chefs_page_id = (int) \Dish\Events\Admin\Settings::get( 'chefs_page' );
-$chefs_page    = $chefs_page_id ? get_post( $chefs_page_id ) : null;
+$chefs_page    = $chefs_page_id ? \Dish\Events\Data\PostRepository::get( $chefs_page_id ) : null;
 $hero_image_id = $chefs_page && has_post_thumbnail( $chefs_page )
 	? get_post_thumbnail_id( $chefs_page )
 	: 0;
@@ -31,14 +31,14 @@ while ( have_posts() ) :
 	the_post();
 
 	$chef_id   = get_the_ID();
-	$role      = (string) get_post_meta( $chef_id, 'dish_chef_role',      true );
-	$website   = (string) get_post_meta( $chef_id, 'dish_chef_website',   true );
-	$instagram = (string) get_post_meta( $chef_id, 'dish_chef_instagram', true );
-	$linkedin  = (string) get_post_meta( $chef_id, 'dish_chef_linkedin',  true );
-	$tiktok    = (string) get_post_meta( $chef_id, 'dish_chef_tiktok',    true );
+	$role      = (string) \Dish\Events\Data\MetaRepository::get( $chef_id, 'dish_chef_role',      true );
+	$website   = (string) \Dish\Events\Data\MetaRepository::get( $chef_id, 'dish_chef_website',   true );
+	$instagram = (string) \Dish\Events\Data\MetaRepository::get( $chef_id, 'dish_chef_instagram', true );
+	$linkedin  = (string) \Dish\Events\Data\MetaRepository::get( $chef_id, 'dish_chef_linkedin',  true );
+	$tiktok    = (string) \Dish\Events\Data\MetaRepository::get( $chef_id, 'dish_chef_tiktok',    true );
 
 	// Gallery images.
-	$raw_gallery   = get_post_meta( $chef_id, 'dish_chef_gallery_ids', true ) ?: '[]';
+	$raw_gallery   = \Dish\Events\Data\MetaRepository::get( $chef_id, 'dish_chef_gallery_ids', true ) ?: '[]';
 	$chef_gallery  = array_values( array_filter( array_map( 'absint', (array) json_decode( $raw_gallery, true ) ) ) );
 
 	// Query all upcoming public classes before filtering by chef. Limiting the
@@ -133,7 +133,7 @@ while ( have_posts() ) :
             <?php foreach ( $chef_gallery as $gid ) :
                 $src = wp_get_attachment_image_src( $gid, 'basecamp-img-xl' );
                 if ( ! $src ) continue;
-                $alt = (string) get_post_meta( $gid, '_wp_attachment_image_alt', true );
+                $alt = (string) \Dish\Events\Data\MetaRepository::get( $gid, '_wp_attachment_image_alt', true );
             ?>
                 <figure class="dish-gallery-grid__item">
                     <a href="<?php echo esc_url( $src[0] ); ?>" target="_blank" rel="noopener noreferrer">

@@ -104,7 +104,7 @@ final class FormatTaxonomy {
 			return;
 		}
 
-		$format_id = (int) get_post_meta( $post_id, 'dish_format_id', true );
+		$format_id = (int) \Dish\Events\Data\MetaRepository::get( $post_id, 'dish_format_id', true );
 
 		if ( ! $format_id ) {
 			// No format set — clear any existing term assignment.
@@ -112,7 +112,7 @@ final class FormatTaxonomy {
 			return;
 		}
 
-		$format = get_post( $format_id );
+		$format = \Dish\Events\Data\PostRepository::get( $format_id );
 
 		if ( ! $format || 'dish_format' !== $format->post_type ) {
 			return;

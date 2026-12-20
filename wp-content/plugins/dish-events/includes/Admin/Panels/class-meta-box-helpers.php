@@ -12,6 +12,8 @@ declare( strict_types=1 );
 
 namespace Dish\Events\Admin\Panels;
 
+use Dish\Events\Helpers\MoneyHelper;
+
 /**
  * Trait MetaBoxHelpers
  */
@@ -58,11 +60,7 @@ trait MetaBoxHelpers {
 	 * @return int Cents.
 	 */
 	protected function display_to_cents( string $display ): int {
-		$display = trim( $display );
-		if ( $display === '' || $display === '0' || $display === '0.00' ) {
-			return 0;
-		}
-		return (int) round( (float) $display * 100 );
+		return MoneyHelper::display_to_cents( $display );
 	}
 
 	/**

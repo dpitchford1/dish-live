@@ -1,57 +1,97 @@
 /**
- * Dish Recipes — Settings page JS 
- *
- * Handles the WP media uploader for the archive image field.
+ * Dish Recipes — Settings page media uploader.
  */
-( function ( $ ) {
+( function ( window, document ) {
 	'use strict';
 
-	var frame;
-	var $idField    = $( '#dish-archive-image-id' );
-	var $preview    = $( '#dish-archive-image-preview' );
-	var $btnSelect  = $( '#dish-archive-image-select' );
-	var $btnRemove  = $( '#dish-archive-image-remove' );
+	function init() {
+		var idField   = document.getElementById( 'dish-archive-image-id' );
+		var preview   = document.getElementById( 'dish-archive-image-preview' );
+		var btnSelect = document.getElementById( 'dish-archive-image-select' );
+		var frame;
 
-	$btnSelect.on( 'click', function () {
-		if ( frame ) {
-			frame.open();
+		if ( ! idField || ! preview || ! btnSelect || typeof window.wp === 'undefined' || typeof window.wp.media !== 'function' ) {
 			return;
 		}
 
-		frame = wp.media( {
-			title:    'Select Archive Image',
-			button:   { text: 'Use this image' },
-			multiple: false,
-			library:  { type: 'image' },
-		} );
-
-		frame.on( 'select', function () {
-			var attachment = frame.state().get( 'selection' ).first().toJSON();
-			var url        = attachment.sizes && attachment.sizes.large
-				? attachment.sizes.large.url
-				: attachment.url;
-
-			$idField.val( attachment.id );
-			$preview.html( '<img src="' + url + '" style="max-width:400px;height:auto;display:block;" alt="">' );
-
-			if ( ! $btnRemove.length ) {
-				$btnSelect.after( '<button type="button" class="button" id="dish-archive-image-remove"> Remove</button>' );
-				$btnRemove = $( '#dish-archive-image-remove' );
-				bindRemove();
+		function ensureRemoveButton() {
+			var button = document.getElementById( 'dish-archive-image-remove' );
+			if ( button ) {
+				return button;
 			}
-		} );
 
-		frame.open();
-	} );
+			button = document.createElement( 'button' );
+			button.type = 'button';
+			button.className = 'button';
+			button.id = 'dish-archive-image-remove';
+			button.textContent = 'Remove';
+			button.addEventListener( 'click', clearSelection );
+			btnSelect.insertAdjacentElement( 'afterend', button );
+			return button;
+		}
 
-	function bindRemove() {
-		$btnRemove.on( 'click', function () {
-			$idField.val( '' );
-			$preview.empty();
-			$( this ).remove();
+		function clearSelection() {
+			var button = document.getElementById( 'dish-archive-image-remove' );
+			idField.value = '';
+			preview.replaceChildren();
+			if ( button ) {
+				button.remove();
+			}
+		}
+
+		var initialRemove = document.getElementById( 'dish-archive-image-remove' );
+		if ( initialRemove ) {
+			initialRemove.addEventListener( 'click', clearSelection );
+		}
+
+		btnSelect.addEventListener( 'click', function () {
+			if ( frame ) {
+				frame.open();
+				return;
+			}
+
+			frame = window.wp.media( {
+				title:    'Select Archive Image',
+				button:   { text: 'Use this image' },
+				multiple: false,
+				library:  { type: 'image' },
+			} );
+
+			frame.on( 'select', function () {
+				var selected = frame.state().get( 'selection' ).first();
+				if ( ! selected ) {
+					return;
+				}
+
+				var attachment = selected.toJSON();
+				var url = attachment.sizes && attachment.sizes.large
+					? attachment.sizes.large.url
+					: attachment.url;
+				var image;
+
+				if ( ! attachment.id || ! url ) {
+					return;
+				}
+
+				image = document.createElement( 'img' );
+				image.src = url;
+				image.alt = '';
+				image.style.maxWidth = '400px';
+				image.style.height = 'auto';
+				image.style.display = 'block';
+
+				idField.value = String( attachment.id );
+				preview.replaceChildren( image );
+				ensureRemoveButton();
+			} );
+
+			frame.open();
 		} );
 	}
 
-	bindRemove();
-
-} )( jQuery );
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', init );
+	} else {
+		init();
+	}
+}( window, document ) );

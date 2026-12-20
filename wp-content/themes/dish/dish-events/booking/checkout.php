@@ -39,7 +39,7 @@ use Dish\Events\Payments\WooCommerceGateway;
 // ── Resolve class instance ────────────────────────────────────────────────────
 $class_id      = absint( $_GET['class_id'] ?? 0 );
 $requested_qty = max( 1, min( 8, absint( $_GET['qty'] ?? 1 ) ) );
-$class         = $class_id ? get_post( $class_id ) : null;
+$class         = $class_id ? \Dish\Events\Data\PostRepository::get( $class_id ) : null;
 
 if ( ! $class || 'dish_class' !== $class->post_type || 'publish' !== $class->post_status ) {
 	wp_redirect( home_url( '/' ) );
@@ -87,13 +87,13 @@ if ( ! $session ) {
 }
 
 // ── Class metadata ────────────────────────────────────────────────────────────
-$template_id  = (int) get_post_meta( $class_id, 'dish_template_id', true );
-$template     = $template_id ? get_post( $template_id ) : null;
+$template_id  = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_template_id', true );
+$template     = $template_id ? \Dish\Events\Data\PostRepository::get( $template_id ) : null;
 $class_title  = $template ? $template->post_title : get_the_title( $class_id );
 $hero_image_id = get_post_thumbnail_id( $class_id ) ?: ( $template ? get_post_thumbnail_id( $template_id ) : 0 );
 
-$start_epoch  = (int) get_post_meta( $class_id, 'dish_start_datetime', true );
-$end_epoch    = (int) get_post_meta( $class_id, 'dish_end_datetime',   true );
+$start_epoch  = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_start_datetime', true );
+$end_epoch    = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_end_datetime',   true );
 
 // Plugin settings take precedence over WP core date/time formats; both fall
 // through to DateHelper::format() which uses wp_date() and respects the WP
@@ -136,7 +136,7 @@ if ( function_exists( 'WC' ) && WC()->cart ) {
 		}
 
 		$quantity   = max( 1, (int) ( $cart_item['quantity'] ?? 1 ) );
-		$line_cents = (int) round( (float) ( $cart_item['line_total'] ?? 0 ) * 100 );
+		$line_cents = MoneyHelper::display_to_cents( (string) ( $cart_item['line_total'] ?? 0 ) );
 		$cart_products[] = [
 			'name'     => $cart_item['data']->get_name(),
 			'quantity' => $quantity,

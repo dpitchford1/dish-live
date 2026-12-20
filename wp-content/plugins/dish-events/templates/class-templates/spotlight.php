@@ -28,12 +28,12 @@ use Dish\Events\Helpers\DateHelper;
 use Dish\Events\Helpers\MoneyHelper;
 
 $card_url     = get_permalink( $template );
-$format_id    = (int) get_post_meta( $template->ID, 'dish_format_id', true );
-$format_post  = $format_id ? get_post( $format_id ) : null;
-$format_color = $format_post ? ( (string) get_post_meta( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
+$format_id    = (int) \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_format_id', true );
+$format_post  = $format_id ? \Dish\Events\Data\PostRepository::get( $format_id ) : null;
+$format_color = $format_post ? ( (string) \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
 $ticket_type  = ClassTemplateRepository::get_ticket_type( $template->ID );
 $price_label  = $ticket_type ? MoneyHelper::cents_to_display( (int) $ticket_type->price_cents ) : '';
-$booking_type = (string) get_post_meta( $template->ID, 'dish_booking_type', true ) ?: 'online';
+$booking_type = (string) \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_booking_type', true ) ?: 'online';
 $is_enquiry   = ( $booking_type === 'enquiry' );
 
 // Prepare renderable gallery images. Imported attachment IDs can reference
@@ -41,7 +41,7 @@ $is_enquiry   = ( $booking_type === 'enquiry' );
 $gallery_ids    = ClassTemplateRepository::get_gallery_ids( $template->ID );
 $gallery_images = [];
 foreach ( $gallery_ids as $gallery_id ) {
-	$alt      = (string) get_post_meta( $gallery_id, '_wp_attachment_image_alt', true );
+	$alt      = (string) \Dish\Events\Data\MetaRepository::get( $gallery_id, '_wp_attachment_image_alt', true );
 	$img_html = wp_get_attachment_image( $gallery_id, 'basecamp-img-m', false, [ 'alt' => $alt, 'loading' => 'lazy' ] );
 	if ( ! $img_html ) {
 		$img_html = wp_get_attachment_image( $gallery_id, 'full', false, [ 'alt' => $alt, 'loading' => 'lazy' ] );
@@ -67,7 +67,7 @@ if ( $has_gallery ) {
 }
 
 // Next upcoming public instance.
-$next_class = get_posts( [
+$next_class = \Dish\Events\Data\PostRepository::query( [
 	'post_type'      => 'dish_class',
 	'post_status'    => 'publish',
 	'posts_per_page' => 1,
@@ -99,7 +99,7 @@ $next_class = get_posts( [
 
 $next_date = '';
 if ( ! empty( $next_class ) ) {
-	$next_start = (int) get_post_meta( $next_class[0], 'dish_start_datetime', true );
+	$next_start = (int) \Dish\Events\Data\MetaRepository::get( $next_class[0], 'dish_start_datetime', true );
 	$next_date  = $next_start ? DateHelper::format( $next_start, 'j M Y' ) : '';
 }
 ?>
@@ -161,7 +161,7 @@ if ( ! empty( $next_class ) ) {
 			// Related Recipe — look for a recipe flagged as spotlight in the
 			// dish-recipes plugin (cross-plugin, read by meta key only).
 			if ( post_type_exists( 'dish_recipe' ) ) :
-				$spotlight_recipes = get_posts( [
+				$spotlight_recipes = \Dish\Events\Data\PostRepository::query( [
 					'post_type'      => 'dish_recipe',
 					'post_status'    => 'publish',
 					'posts_per_page' => 1,

@@ -37,7 +37,7 @@ if ( ! isset( $formats ) || ! is_array( $formats ) ) {
 			</button>
 
 			<?php foreach ( $formats as $format ) :
-				$color = (string) get_post_meta( $format->ID, 'dish_format_color', true ) ?: '#c0392b';
+				$color = (string) \Dish\Events\Data\MetaRepository::get( $format->ID, 'dish_format_color', true ) ?: '#c0392b';
 			?>
 				<button
 					type="button"

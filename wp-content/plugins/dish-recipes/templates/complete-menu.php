@@ -25,7 +25,7 @@ if ( empty( $menu_items ) ) {
 	<div class="complete-menu__grid">
 		<?php foreach ( $menu_items as $item ) : ?>
 			<div class="complete-menu__category">
-				<h3 class="complete-menu__category-name"><?php echo esc_html( $item['term']->name ); ?></h3>
+				<h3 class="complete-menu__category-name"><?php echo esc_html( $item['category_name'] ); ?></h3>
 				<?php $loader->load_template( 'card.php', [
 					'recipe' => $item['recipe'],
 					'loader' => $loader,

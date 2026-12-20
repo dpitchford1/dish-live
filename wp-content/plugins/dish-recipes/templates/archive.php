@@ -26,18 +26,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// When called as a WP archive template (not shortcode), collect posts from loop.
-$is_shortcode = isset( $recipes );
+// When called as a WP archive template (not shortcode), prepare the bounded main query posts.
+$is_shortcode = isset( $recipe_cards );
 
 if ( ! $is_shortcode ) {
 	get_header();
-	$columns = 3;
-	$recipes = [];
-	while ( have_posts() ) {
-		the_post();
-		$recipes[] = get_post();
-	}
-	$loader = new \Dish\Recipes\Frontend\TemplateLoader();
+	global $wp_query;
+	$columns      = 3;
+	$recipe_cards = \Dish\Recipes\Data\RecipeRepository::prepare_card_data( $wp_query->posts );
+	$categories   = \Dish\Recipes\Data\RecipeRepository::get_taxonomy_navigation( 'dish_recipe_category' );
+	$tags         = \Dish\Recipes\Data\RecipeRepository::get_taxonomy_navigation( 'dish_recipe_tag' );
+	$loader       = new \Dish\Recipes\Frontend\TemplateLoader();
 }
 ?>
 
@@ -54,44 +53,34 @@ if ( ! $is_shortcode ) {
 
 		<?php /* Category filter nav */ ?>
 		<?php
-		$categories = get_terms( [
-			'taxonomy'   => 'dish_recipe_category',
-			'hide_empty' => true,
-			'orderby'    => 'name',
-		] );
-		if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) :
-			$current_term = is_tax( 'dish_recipe_category' ) ? get_queried_object() : null;
+		if ( ! empty( $categories ) ) :
+			$current_term_id = \Dish\Recipes\Data\RecipeRepository::get_current_term_id( 'dish_recipe_category' );
 			?>
 			<nav class="recipe-archive__filter" aria-label="<?php esc_attr_e( 'Filter recipes by category', 'dish-recipes' ); ?>">
 				<a href="<?php echo esc_url( get_post_type_archive_link( 'dish_recipe' ) ); ?>"
-					class="recipe-filter-btn<?php echo ! is_tax( [ 'dish_recipe_category', 'dish_recipe_tag' ] ) ? ' menu--selected' : ''; ?>">
+					class="recipe-filter-btn<?php echo ! is_tax( [ 'dish_recipe_category', 'dish_recipe_tag' ] ) ? ' menu--selected' : ''; ?>"<?php echo ! is_tax( [ 'dish_recipe_category', 'dish_recipe_tag' ] ) ? ' aria-current="page"' : ''; ?>>
 					<?php esc_html_e( 'All', 'dish-recipes' ); ?>
 				</a>
 				<?php foreach ( $categories as $cat ) : ?>
-					<a href="<?php echo esc_url( get_term_link( $cat ) ); ?>"
-						class="recipe-filter-btn<?php echo ( $current_term && $current_term->term_id === $cat->term_id ) ? ' menu--selected' : ''; ?>">
-						<?php echo esc_html( $cat->name ); ?>
+					<a href="<?php echo esc_url( $cat['url'] ); ?>"
+						class="recipe-filter-btn<?php echo ( $current_term_id === $cat['id'] ) ? ' menu--selected' : ''; ?>"<?php echo ( $current_term_id === $cat['id'] ) ? ' aria-current="page"' : ''; ?> >
+						<?php echo esc_html( $cat['name'] ); ?>
 					</a>
 				<?php endforeach; ?>
 			</nav>
 		<?php endif; ?>
 
 		<?php
-		$tags = get_terms( [
-			'taxonomy'   => 'dish_recipe_tag',
-			'hide_empty' => true,
-			'orderby'    => 'name',
-		] );
-		if ( ! is_wp_error( $tags ) && ! empty( $tags ) ) :
-			$current_tag = is_tax( 'dish_recipe_tag' ) ? get_queried_object() : null;
+		if ( ! empty( $tags ) ) :
+			$current_tag_id = \Dish\Recipes\Data\RecipeRepository::get_current_term_id( 'dish_recipe_tag' );
 			?>
 			<nav class="recipe-tag-nav" aria-label="<?php esc_attr_e( 'Filter recipes by tag', 'dish-recipes' ); ?>">
 				<span class="filter-label"><?php esc_html_e( 'Browse by tag', 'dish-recipes' ); ?></span>
 				<ul class="recipe-tags">
 					<?php foreach ( $tags as $tag ) : ?>
 						<li>
-							<a href="<?php echo esc_url( get_term_link( $tag ) ); ?>" class="recipe-tag<?php echo ( $current_tag && $current_tag->term_id === $tag->term_id ) ? ' menu--selected' : ''; ?>">
-								#<?php echo esc_html( $tag->name ); ?>
+							<a href="<?php echo esc_url( $tag['url'] ); ?>" class="recipe-tag<?php echo ( $current_tag_id === $tag['id'] ) ? ' menu--selected' : ''; ?>"<?php echo ( $current_tag_id === $tag['id'] ) ? ' aria-current="page"' : ''; ?>>
+								#<?php echo esc_html( $tag['name'] ); ?>
 							</a>
 						</li>
 					<?php endforeach; ?>
@@ -100,9 +89,9 @@ if ( ! $is_shortcode ) {
 		<?php endif; ?>
 	<?php endif; ?>
 
-	<?php if ( ! empty( $recipes ) ) : ?>
+	<?php if ( ! empty( $recipe_cards ) ) : ?>
 		<div class="recipe-archive__grid recipe-archive__grid--cols-<?php echo (int) $columns; ?>">
-			<?php foreach ( $recipes as $recipe ) :
+			<?php foreach ( $recipe_cards as $recipe ) :
 				$loader->load_template( 'card.php', [
 					'recipe' => $recipe,
 					'loader' => $loader,

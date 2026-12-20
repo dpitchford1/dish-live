@@ -49,7 +49,7 @@ final class SummaryMetaBox {
 		}
 
 		// Phase 4: direct query. Phase 6 replaces with BookingRepository::get_for_class().
-		$booking_ids = get_posts( [
+		$booking_ids = \Dish\Events\Data\PostRepository::query( [
 			'post_type'      => 'dish_booking',
 			'post_status'    => [ 'dish_pending', 'dish_completed' ],
 			'posts_per_page' => -1,
@@ -64,7 +64,7 @@ final class SummaryMetaBox {
 		$total_bookings  = count( $booking_ids );
 		$total_attendees = 0;
 		foreach ( $booking_ids as $booking_id ) {
-			$total_attendees += (int) get_post_meta( $booking_id, 'dish_ticket_qty', true );
+			$total_attendees += (int) \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_ticket_qty', true );
 		}
 		?>
 		<dl class="dish-summary-list">

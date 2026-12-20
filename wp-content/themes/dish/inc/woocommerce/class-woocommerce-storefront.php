@@ -20,6 +20,7 @@ final class WooCommerceStorefront {
 		add_action( 'init', [ __CLASS__, 'setup_layout' ] );
 		add_filter( 'wp_nav_menu_items', [ __CLASS__, 'append_cart_link' ], 10, 2 );
 		add_filter( 'woocommerce_add_to_cart_fragments', [ __CLASS__, 'cart_link_fragment' ] );
+		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_cart_fragments' ] );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_product_gallery_assets' ] );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_product_button_classes' ] );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'remove_unused_frontend_scripts' ], 20 );
@@ -125,6 +126,13 @@ final class WooCommerceStorefront {
 		return trim( $matched[1] );
 	}
 
+	/**
+	 * The utility menu is a site-wide cart-fragment consumer.
+	 */
+	public static function enqueue_cart_fragments(): void {
+		wp_enqueue_script( 'wc-cart-fragments' );
+	}
+
 	public static function enqueue_product_gallery_assets(): void {
 		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
 			return;
@@ -160,7 +168,6 @@ final class WooCommerceStorefront {
 
 	private static function enqueue_storefront_script(): void {
 		$path = ABSPATH . 'assets/js/woocommerce/storefront.js';
-		wp_enqueue_script( 'wc-cart-fragments' );
 		wp_enqueue_script(
 			'basecamp-woocommerce-storefront',
 			site_url( '/assets/js/woocommerce/storefront.js' ),

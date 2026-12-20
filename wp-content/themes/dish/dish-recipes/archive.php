@@ -26,23 +26,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// When called as a WP archive template (not shortcode), collect posts from loop.
-$is_shortcode = isset( $recipes );
+// When called as a WP archive template (not shortcode), prepare the bounded main query posts.
+$is_shortcode = isset( $recipe_cards );
 
 if ( ! $is_shortcode ) {
 	get_header();
-	$columns = 3;
-	$recipes = [];
-	while ( have_posts() ) {
-		the_post();
-		$recipes[] = get_post();
-	}
-	$loader = new \Dish\Recipes\Frontend\TemplateLoader();
+	global $wp_query;
+	$columns      = 3;
+	$recipe_cards = \Dish\Recipes\Data\RecipeRepository::prepare_card_data( $wp_query->posts );
+	$categories   = \Dish\Recipes\Data\RecipeRepository::get_taxonomy_navigation( 'dish_recipe_category' );
+	$tags         = \Dish\Recipes\Data\RecipeRepository::get_taxonomy_navigation( 'dish_recipe_tag' );
+	$loader       = new \Dish\Recipes\Frontend\TemplateLoader();
 }
 ?>
 <?php if ( ! $is_shortcode ) : ?>
 <?php /* ── Hero ─────────────────────────────────────────── */ ?>
-<?php $hero_image_id = dish_recipes_get_hero_image_id(); ?>
+<?php
+$hero_image_id  = dish_recipes_get_hero_image_id();
+$archive_heading = is_tax() ? single_term_title( '', false ) : __( 'Dish Recipes', 'dish-recipes' );
+?>
 <?php if ( $hero_image_id ) : ?>
 <section class="global--hero">
     <?php Basecamp_Frontend::picture( $hero_image_id, [
@@ -55,7 +57,7 @@ if ( ! $is_shortcode ) {
         <div class="hero--text-block">
             <div class="hero--cta">
             <div class="hero--content">
-                <h1 class="hero-heading hero-heading--lg"><?php echo is_tax() ? esc_html( single_term_title( '', false ) ) : esc_html__( 'Dish Recipes', 'dish-recipes' ); ?></h1>
+                <h1 class="hero-heading hero-heading--lg"><?php echo esc_html( $archive_heading ); ?></h1>
             </div>
             </div>
         </div>
@@ -65,13 +67,8 @@ if ( ! $is_shortcode ) {
 
     <?php /* Category filter nav */ ?>
     <?php
-    $categories = get_terms( [
-        'taxonomy'   => 'dish_recipe_category',
-        'hide_empty' => true,
-        'orderby'    => 'name',
-    ] );
-    if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) :
-        $current_term = is_tax( 'dish_recipe_category' ) ? get_queried_object() : null;
+    if ( ! empty( $categories ) ) :
+        $current_term_id = \Dish\Recipes\Data\RecipeRepository::get_current_term_id( 'dish_recipe_category' );
 
         $subnav_items = [ [
             'title'   => __( 'All', 'dish-recipes' ),
@@ -80,14 +77,10 @@ if ( ! $is_shortcode ) {
             'class'   => 'recipe-filter-btn',
         ] ];
         foreach ( $categories as $cat ) {
-            $category_link = get_term_link( $cat );
-            if ( is_wp_error( $category_link ) ) {
-                continue;
-            }
             $subnav_items[] = [
-                'title'   => $cat->name,
-                'url'     => $category_link,
-                'current' => $current_term && $current_term->term_id === $cat->term_id,
+                'title'   => $cat['name'],
+                'url'     => $cat['url'],
+                'current' => $current_term_id === $cat['id'],
                 'class'   => 'recipe-filter-btn',
             ];
         }
@@ -99,28 +92,23 @@ if ( ! $is_shortcode ) {
     endif;
     ?>
 
-    <?php /*
-    $tags = get_terms( [
-        'taxonomy'   => 'dish_recipe_tag',
-        'hide_empty' => true,
-        'orderby'    => 'name',
-    ] );
-    if ( ! is_wp_error( $tags ) && ! empty( $tags ) ) :
-        $current_tag = is_tax( 'dish_recipe_tag' ) ? get_queried_object() : null;
+    <?php
+    if ( ! empty( $tags ) ) :
+        $current_tag_id = \Dish\Recipes\Data\RecipeRepository::get_current_term_id( 'dish_recipe_tag' );
         ?>
         <nav class="recipe-tag-nav content--utility fluid-content" aria-label="<?php esc_attr_e( 'Filter recipes by tag', 'dish-recipes' ); ?>">
             <span class="filter-label"><?php esc_html_e( 'Browse by tag', 'dish-recipes' ); ?></span>
             <ul class="recipe-tags is--flex-list">
                 <?php foreach ( $tags as $tag ) : ?>
                     <li>
-                        <a href="<?php echo esc_url( get_term_link( $tag ) ); ?>" class="recipe-tag<?php echo ( $current_tag && $current_tag->term_id === $tag->term_id ) ? ' menu--selected' : ''; ?>">
-                            #<?php echo esc_html( $tag->name ); ?>
+                        <a href="<?php echo esc_url( $tag['url'] ); ?>" class="recipe-tag<?php echo ( $current_tag_id === $tag['id'] ) ? ' menu--selected' : ''; ?>"<?php echo ( $current_tag_id === $tag['id'] ) ? ' aria-current="page"' : ''; ?>>
+                            #<?php echo esc_html( $tag['name'] ); ?>
                         </a>
                     </li>
                 <?php endforeach; ?>
             </ul>
         </nav>
-    <?php endif; */ ?>
+    <?php endif; ?>
 <?php endif; ?>
 
 <?php if ( ! $is_shortcode ) : ?>
@@ -129,17 +117,18 @@ if ( ! $is_shortcode ) {
 <?php endif; ?>
 
 <?php if ( ! $is_shortcode ) : ?>
-    <?php if ( is_tax() ) : ?>
-        <h2 class="section-heading sizes-lg"><?php single_term_title(); ?></h2>
-    <?php else : ?>
+    <?php if ( ! $hero_image_id ) : ?>
+        <h1 class="section-heading sizes-lg"><?php echo esc_html( $archive_heading ); ?></h1>
+    <?php endif; ?>
+    <?php if ( ! is_tax() ) : ?>
         <h2 class="section-heading sizes-lg"><?php esc_html_e( 'Dish Recipe Collection', 'dish-recipes' ); ?></h2>
         <p><?php esc_html_e( 'Explore our collection of delicious dish recipes.', 'dish-recipes' ); ?></p>
     <?php endif; ?>
 <?php endif; ?>
 
-<?php if ( ! empty( $recipes ) ) : ?>
+<?php if ( ! empty( $recipe_cards ) ) : ?>
     <div class="grid-general grid--<?php echo esc_attr( $is_shortcode ? (int) $columns : 4 ); ?>col">
-        <?php foreach ( $recipes as $recipe ) :
+        <?php foreach ( $recipe_cards as $recipe ) :
             $loader->load_template( 'card.php', [
                 'recipe' => $recipe,
                 'loader' => $loader,

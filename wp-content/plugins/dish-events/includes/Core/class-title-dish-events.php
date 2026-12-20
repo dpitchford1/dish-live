@@ -16,14 +16,17 @@ declare(strict_types=1);
  * also applied to og:title / twitter:title via the 'basecamp_og_title' filter
  * added to SocialMeta::add_social_meta() in basecamp-social-meta-functions.php.
  *
- * @package basecamp
+ * @package Dish\Events\Core
  */
 
-namespace Basecamp\SEO;
+namespace Dish\Events\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+use Dish\Events\Data\ClassRepository;
+use Dish\Events\Data\ClassTemplateRepository;
 
 final class TitleDishEvents {
 
@@ -86,9 +89,9 @@ final class TitleDishEvents {
 
                 // ── dish_class single (non-public; handles edge cases) ────────────────
                 if ( is_singular( 'dish_class' ) ) {
-                        $template_id    = (int) get_post_meta( get_the_ID(), 'dish_template_id', true );
+                        $template_id    = (int) ClassRepository::get_meta( get_the_ID(), 'dish_template_id', 0 );
                         $template_title = $template_id ? get_the_title( $template_id ) : get_the_title();
-                        $format_id      = $template_id ? (int) get_post_meta( $template_id, 'dish_format_id', true ) : 0;
+                        $format_id      = $template_id ? (int) ClassTemplateRepository::get_meta( $template_id, 'dish_format_id', 0 ) : 0;
                         $format_title   = $format_id ? get_the_title( $format_id ) : '';
 
 			return implode(
@@ -114,6 +117,3 @@ final class TitleDishEvents {
 		return $result ?? $title;
 	}
 }
-
-// Wire the OG title filter.
-add_filter( 'basecamp_og_title', [ 'Basecamp\\SEO\\TitleDishEvents', 'filter_og_title' ] );

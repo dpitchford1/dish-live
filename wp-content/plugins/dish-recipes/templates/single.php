@@ -5,8 +5,7 @@
  * Loaded by TemplateLoader for is_singular('dish_recipe').
  * Theme override: {theme}/dish-recipes/single.php
  *
- * Available via the global WP loop:
- *   get_the_ID(), get_the_title(), get_the_content(), etc.
+ * Recipe-specific view data is prepared by RecipeRepository.
  *
  * @package Dish\Recipes
  */
@@ -24,27 +23,23 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 
-	$recipe_id   = get_the_ID();
-	$prep_time   = (int) get_post_meta( $recipe_id, 'dish_recipe_prep_time',  true );
-	$cook_time   = (int) get_post_meta( $recipe_id, 'dish_recipe_cook_time',  true );
-	$total_time  = (int) get_post_meta( $recipe_id, 'dish_recipe_total_time', true );
-	$yield       = get_post_meta( $recipe_id, 'dish_recipe_yield',      true );
-	$difficulty  = get_post_meta( $recipe_id, 'dish_recipe_difficulty', true );
-	$cuisine     = get_post_meta( $recipe_id, 'dish_recipe_cuisine',    true );
-	$course      = get_post_meta( $recipe_id, 'dish_recipe_course',     true );
-	$notes       = get_post_meta( $recipe_id, 'dish_recipe_notes',      true );
-	$pdf_id      = (int) get_post_meta( $recipe_id, 'dish_recipe_pdf_id', true );
-	$ingredients = RecipeRepository::get_ingredients( $recipe_id );
-	$method      = RecipeRepository::get_method( $recipe_id );
-
-	$dietary_raw = get_post_meta( $recipe_id, 'dish_recipe_dietary_flags', true );
-	$dietary     = $dietary_raw ? (array) json_decode( $dietary_raw, true ) : [];
-
-	$computed_total = $total_time ?: ( $prep_time + $cook_time );
-
-	$difficulty_labels = [ 'easy' => 'Easy', 'medium' => 'Medium', 'advanced' => 'Advanced' ];
-	$recipe_tags       = get_the_terms( $recipe_id, 'dish_recipe_tag' );
-	$recipe_tags       = is_array( $recipe_tags ) ? $recipe_tags : [];
+	$recipe_id         = RecipeRepository::get_current_recipe_id();
+	$recipe_data       = RecipeRepository::get_single_view_data( $recipe_id );
+	$prep_time         = $recipe_data['prep_time'];
+	$cook_time         = $recipe_data['cook_time'];
+	$total_time        = $recipe_data['total_time'];
+	$yield             = $recipe_data['yield'];
+	$difficulty        = $recipe_data['difficulty'];
+	$cuisine           = $recipe_data['cuisine'];
+	$course            = $recipe_data['course'];
+	$notes             = $recipe_data['notes'];
+	$pdf_url           = $recipe_data['pdf_url'];
+	$ingredients       = $recipe_data['ingredients'];
+	$method            = $recipe_data['method'];
+	$dietary           = $recipe_data['dietary'];
+	$computed_total    = $recipe_data['computed_total'];
+	$difficulty_labels = $recipe_data['difficulty_labels'];
+	$recipe_tags       = $recipe_data['tags'];
 	?>
 
 	<article id="recipe-<?php echo (int) $recipe_id; ?>" <?php post_class( 'recipe-single' ); ?>>
@@ -53,16 +48,16 @@ while ( have_posts() ) :
 		 * Hero
 		 * -------------------------------------------------------------- */ ?>
 		<header class="recipe-single__header">
-			<?php if ( has_post_thumbnail() ) : ?>
+			<?php if ( $recipe_data['thumbnail_id'] ) : ?>
 				<div class="recipe-single__hero">
-					<?php the_post_thumbnail( 'large', [ 'class' => 'recipe-single__hero-img', 'alt' => get_the_title() ] ); ?>
+					<?php echo wp_get_attachment_image( $recipe_data['thumbnail_id'], 'large', false, [ 'class' => 'recipe-single__hero-img', 'alt' => esc_attr( $recipe_data['title'] ) ] ); ?>
 				</div>
 			<?php endif; ?>
 
 			<div class="recipe-single__intro">
-				<h1 class="recipe-single__title"><?php the_title(); ?></h1>
-				<?php if ( has_excerpt() ) : ?>
-					<div class="recipe-single__excerpt"><?php the_excerpt(); ?></div>
+				<h1 class="recipe-single__title"><?php echo esc_html( $recipe_data['title'] ); ?></h1>
+				<?php if ( $recipe_data['excerpt'] ) : ?>
+					<div class="recipe-single__excerpt"><?php echo wp_kses_post( $recipe_data['excerpt'] ); ?></div>
 				<?php endif; ?>
 			</div>
 		</header>
@@ -122,7 +117,7 @@ while ( have_posts() ) :
 				<ul class="recipe-tags">
 					<?php foreach ( $recipe_tags as $recipe_tag ) : ?>
 						<li>
-							<a href="<?php echo esc_url( get_term_link( $recipe_tag ) ); ?>" class="recipe-tag">#<?php echo esc_html( $recipe_tag->name ); ?></a>
+							<a href="<?php echo esc_url( $recipe_tag['url'] ); ?>" class="recipe-tag">#<?php echo esc_html( $recipe_tag['name'] ); ?></a>
 						</li>
 					<?php endforeach; ?>
 				</ul>
@@ -146,11 +141,10 @@ while ( have_posts() ) :
 		 * Post content (intro / description from the editor)
 		 * -------------------------------------------------------------- */ ?>
 		<?php
-		$content = get_the_content();
-		if ( $content ) :
+		if ( $recipe_data['content'] ) :
 		?>
 			<div class="recipe-single__content">
-				<?php the_content(); ?>
+				<?php echo $recipe_data['content']; ?>
 			</div>
 		<?php endif; ?>
 
@@ -234,23 +228,16 @@ while ( have_posts() ) :
 		 * -------------------------------------------------------------- */ ?>
 		<?php
 		if ( defined( 'DISH_EVENTS_VERSION' ) ) :
-			$template_ids = RecipeRepository::get_template_ids( $recipe_id );
-			if ( ! empty( $template_ids ) ) :
-				$class_templates = get_posts( [
-					'post_type'      => 'dish_class_template',
-					'post_status'    => 'publish',
-					'post__in'       => $template_ids,
-					'posts_per_page' => count( $template_ids ),
-					'orderby'        => 'post__in',
-				] );
+			$class_templates = $recipe_data['class_templates'];
+			if ( ! empty( $class_templates ) ) :
 				?>
 				<section class="recipe-single__related-classes">
 					<h2><?php esc_html_e( 'This Recipe Is Featured In', 'dish-recipes' ); ?></h2>
 					<ul class="recipe-related-classes__list">
 						<?php foreach ( $class_templates as $tmpl ) : ?>
 							<li>
-								<a href="<?php echo esc_url( get_permalink( $tmpl->ID ) ); ?>">
-									<?php echo esc_html( $tmpl->post_title ); ?>
+								<a href="<?php echo esc_url( $tmpl['url'] ); ?>">
+									<?php echo esc_html( $tmpl['title'] ); ?>
 								</a>
 							</li>
 						<?php endforeach; ?>
@@ -264,19 +251,13 @@ while ( have_posts() ) :
 		<?php /* ----------------------------------------------------------------
 		 * Legacy PDF download
 		 * -------------------------------------------------------------- */ ?>
-		<?php if ( $pdf_id ) :
-			$pdf_url = wp_get_attachment_url( $pdf_id );
-			if ( $pdf_url ) :
-				?>
-				<div class="recipe-single__pdf">
-					<a href="<?php echo esc_url( $pdf_url ); ?>" class="button button--outline" target="_blank" rel="noopener">
-						<?php esc_html_e( 'Download Recipe PDF', 'dish-recipes' ); ?>
-					</a>
-				</div>
-			<?php
-			endif;
-		endif;
-		?>
+		<?php if ( $pdf_url ) : ?>
+			<div class="recipe-single__pdf">
+				<a href="<?php echo esc_url( $pdf_url ); ?>" class="button button--outline" target="_blank" rel="noopener">
+					<?php esc_html_e( 'Download Recipe PDF', 'dish-recipes' ); ?>
+				</a>
+			</div>
+		<?php endif; ?>
 
 	</article>
 

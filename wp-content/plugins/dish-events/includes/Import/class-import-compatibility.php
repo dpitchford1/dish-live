@@ -89,24 +89,24 @@ final class ImportCompatibility {
 
 		foreach ( $this->post_id_map as $new_post_id ) {
 			foreach ( $scalar_keys as $key ) {
-				$old_id = (int) get_post_meta( $new_post_id, $key, true );
+				$old_id = (int) \Dish\Events\Data\MetaRepository::get( $new_post_id, $key, true );
 				if ( isset( $this->post_id_map[ $old_id ] ) ) {
-					update_post_meta( $new_post_id, $key, $this->post_id_map[ $old_id ] );
+					\Dish\Events\Data\MetaRepository::set( $new_post_id, $key, $this->post_id_map[ $old_id ] );
 				}
 			}
 
 			// Older exports stored recurrence only in post meta. Mirror the
 			// relationship into WordPress's native parent field during import.
-			$parent_id = (int) get_post_meta( $new_post_id, 'dish_recurrence_parent_id', true );
+			$parent_id = (int) \Dish\Events\Data\MetaRepository::get( $new_post_id, 'dish_recurrence_parent_id', true );
 			if ( $parent_id > 0 && get_post_field( 'post_parent', $new_post_id ) !== $parent_id ) {
-				wp_update_post( [
+				\Dish\Events\Data\PostRepository::update( [
 					'ID'          => $new_post_id,
 					'post_parent' => $parent_id,
 				] );
 			}
 
 			foreach ( $array_keys as $key ) {
-				$raw = get_post_meta( $new_post_id, $key, true );
+				$raw = \Dish\Events\Data\MetaRepository::get( $new_post_id, $key, true );
 				$ids = json_decode( (string) $raw, true );
 				if ( ! is_array( $ids ) ) {
 					continue;
@@ -116,17 +116,17 @@ final class ImportCompatibility {
 					fn( $id ): int => $this->post_id_map[ (int) $id ] ?? (int) $id,
 					$ids
 				) );
-				update_post_meta( $new_post_id, $key, wp_json_encode( $ids ) );
+				\Dish\Events\Data\MetaRepository::set( $new_post_id, $key, wp_json_encode( $ids ) );
 			}
 
-			$raw_rule = get_post_meta( $new_post_id, 'dish_recurrence', true );
+			$raw_rule = \Dish\Events\Data\MetaRepository::get( $new_post_id, 'dish_recurrence', true );
 			$rule     = json_decode( (string) $raw_rule, true );
 			if ( is_array( $rule ) && isset( $rule['child_ids'] ) && is_array( $rule['child_ids'] ) ) {
 				$rule['child_ids'] = array_values( array_map(
 					fn( $id ): int => $this->post_id_map[ (int) $id ] ?? (int) $id,
 					$rule['child_ids']
 				) );
-				update_post_meta( $new_post_id, 'dish_recurrence', wp_json_encode( $rule ) );
+				\Dish\Events\Data\MetaRepository::set( $new_post_id, 'dish_recurrence', wp_json_encode( $rule ) );
 			}
 		}
 	}

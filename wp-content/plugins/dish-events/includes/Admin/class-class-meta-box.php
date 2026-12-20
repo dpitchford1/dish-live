@@ -135,7 +135,7 @@ final class ClassMetaBox {
 	public function save( int $post_id, \WP_Post $post ): void {
 		unset( $post );
 
-		// Bail during the shutdown phase — RecurrenceManager calls wp_insert_post()
+		// Bail during the shutdown phase — RecurrenceManager calls \Dish\Events\Data\PostRepository::insert()
 		// programmatically; $_POST still holds the parent form data so the nonce
 		// would pass, causing every child's dates to be overwritten with the
 		// parent's start datetime.
@@ -298,7 +298,7 @@ final class ClassMetaBox {
 	 * @return array<string,mixed>
 	 */
 	private function get_meta( int $post_id ): array {
-		$raw = get_post_meta( $post_id );
+		$raw = \Dish\Events\Data\MetaRepository::get( $post_id );
 		$out = [ '_post_id' => $post_id ];
 
 		foreach ( $raw as $key => $values ) {

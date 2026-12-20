@@ -16,6 +16,7 @@ namespace Dish\Events\Payments;
 use Dish\Events\Admin\Settings;
 use Dish\Events\Core\Loader;
 use Dish\Events\Data\BookingRepository;
+use Dish\Events\Helpers\MoneyHelper;
 use WC_Order;
 use WP_Error;
 
@@ -92,12 +93,12 @@ final class WooCommerceGateway {
 			return $product_id;
 		}
 
-		$class_id    = (int) get_post_meta( $booking_id, 'dish_class_id', true );
-		$template_id = (int) get_post_meta( $class_id, 'dish_template_id', true );
+		$class_id    = (int) \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_class_id', true );
+		$template_id = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_template_id', true );
 		$class_title = $template_id ? get_the_title( $template_id ) : get_the_title( $class_id );
-		$start_epoch = (int) get_post_meta( $class_id, 'dish_start_datetime', true );
+		$start_epoch = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_start_datetime', true );
 		$date        = $start_epoch ? wp_date( 'M j, Y', $start_epoch ) : '';
-		$total_cents = (int) get_post_meta( $booking_id, 'dish_ticket_total_cents', true );
+		$total_cents = (int) \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_ticket_total_cents', true );
 		$title       = trim( $class_title . ( $date ? ' — ' . $date : '' ) );
 
 		foreach ( WC()->cart->get_cart() as $cart_item_key => $cart_item ) {
@@ -121,7 +122,7 @@ final class WooCommerceGateway {
 			);
 		}
 
-		update_post_meta( $booking_id, 'dish_payment_expires_at', time() + HOUR_IN_SECONDS );
+		\Dish\Events\Data\MetaRepository::set( $booking_id, 'dish_payment_expires_at', time() + HOUR_IN_SECONDS );
 		return wc_get_checkout_url();
 	}
 
@@ -148,9 +149,9 @@ final class WooCommerceGateway {
 				continue;
 			}
 
-			$class_id = (int) get_post_meta( $booking_id, 'dish_class_id', true );
-			$class    = get_post( $class_id );
-			$start    = (int) get_post_meta( $class_id, 'dish_start_datetime', true );
+			$class_id = (int) \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_class_id', true );
+			$class    = \Dish\Events\Data\PostRepository::get( $class_id );
+			$start    = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_start_datetime', true );
 			if (
 				! $class
 				|| 'dish_class' !== $class->post_type
@@ -160,7 +161,7 @@ final class WooCommerceGateway {
 				continue;
 			}
 
-			$template_id = (int) get_post_meta( $class_id, 'dish_template_id', true );
+			$template_id = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_template_id', true );
 			$title       = $template_id ? get_the_title( $template_id ) : get_the_title( $class_id );
 			$date        = wp_date( 'D, M j — g:i A', $start );
 			$class_options[ 'class:' . $booking_id ] = \sprintf(
@@ -178,7 +179,7 @@ final class WooCommerceGateway {
 	 * Release capacity from online bookings that never reached WooCommerce payment.
 	 */
 	public function cleanup_expired_bookings(): void {
-		$query = new \WP_Query( [
+		$booking_ids = \Dish\Events\Data\PostRepository::query( [
 			'post_type'      => 'dish_booking',
 			'post_status'    => 'dish_pending',
 			'posts_per_page' => 100,
@@ -194,9 +195,9 @@ final class WooCommerceGateway {
 			],
 		] );
 
-		foreach ( $query->posts as $booking_id ) {
+		foreach ( $booking_ids as $booking_id ) {
 			BookingRepository::update_status( (int) $booking_id, 'dish_failed' );
-			delete_post_meta( (int) $booking_id, 'dish_payment_expires_at' );
+			\Dish\Events\Data\MetaRepository::delete( (int) $booking_id, 'dish_payment_expires_at' );
 		}
 	}
 
@@ -215,7 +216,7 @@ final class WooCommerceGateway {
 				continue;
 			}
 
-			$cart_item['data']->set_price( $total_cents / 100 );
+			$cart_item['data']->set_price( MoneyHelper::cents_to_decimal( $total_cents ) );
 		}
 	}
 
@@ -240,14 +241,14 @@ final class WooCommerceGateway {
 
 		foreach ( $cart->get_removed_cart_contents() as $cart_item ) {
 			$booking_id = (int) ( $cart_item[ self::CART_BOOKING_ID ] ?? 0 );
-			if ( ! $booking_id || get_post_meta( $booking_id, 'dish_wc_order_id', true ) ) {
+			if ( ! $booking_id || \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_wc_order_id', true ) ) {
 				continue;
 			}
 
 			$booking = BookingRepository::get( $booking_id );
 			if ( $booking && 'dish_pending' === $booking->post_status ) {
 				BookingRepository::update_status( $booking_id, 'dish_failed' );
-				delete_post_meta( $booking_id, 'dish_payment_expires_at' );
+				\Dish\Events\Data\MetaRepository::delete( $booking_id, 'dish_payment_expires_at' );
 			}
 		}
 	}
@@ -292,8 +293,8 @@ final class WooCommerceGateway {
 		unset( $posted_data );
 		foreach ( self::booking_ids_from_order( $order ) as $booking_id ) {
 			if ( BookingRepository::get( $booking_id ) ) {
-				update_post_meta( $booking_id, 'dish_wc_order_id', $order_id );
-				delete_post_meta( $booking_id, 'dish_payment_expires_at' );
+				\Dish\Events\Data\MetaRepository::set( $booking_id, 'dish_wc_order_id', $order_id );
+				\Dish\Events\Data\MetaRepository::delete( $booking_id, 'dish_payment_expires_at' );
 			}
 		}
 	}
@@ -316,10 +317,10 @@ final class WooCommerceGateway {
 		}
 
 		foreach ( self::booking_ids_from_order( $order ) as $booking_id ) {
-			update_post_meta( $booking_id, 'dish_wc_order_id', $order_id );
-			update_post_meta( $booking_id, 'dish_gateway', sanitize_key( $order->get_payment_method() ?: 'woocommerce' ) );
-			update_post_meta( $booking_id, 'dish_transaction_id', sanitize_text_field( $order->get_transaction_id() ) );
-			delete_post_meta( $booking_id, 'dish_payment_expires_at' );
+			\Dish\Events\Data\MetaRepository::set( $booking_id, 'dish_wc_order_id', $order_id );
+			\Dish\Events\Data\MetaRepository::set( $booking_id, 'dish_gateway', sanitize_key( $order->get_payment_method() ?: 'woocommerce' ) );
+			\Dish\Events\Data\MetaRepository::set( $booking_id, 'dish_transaction_id', sanitize_text_field( $order->get_transaction_id() ) );
+			\Dish\Events\Data\MetaRepository::delete( $booking_id, 'dish_payment_expires_at' );
 			$booking = BookingRepository::get( $booking_id );
 			if ( ! $booking ) {
 				continue;
@@ -346,10 +347,10 @@ final class WooCommerceGateway {
 				continue;
 			}
 
-			update_post_meta( $booking_id, 'dish_wc_order_id', $order_id );
-			update_post_meta( $booking_id, 'dish_gateway', sanitize_key( $order->get_payment_method() ?: 'woocommerce' ) );
-			update_post_meta( $booking_id, 'dish_transaction_id', sanitize_text_field( $order->get_transaction_id() ) );
-			delete_post_meta( $booking_id, 'dish_payment_expires_at' );
+			\Dish\Events\Data\MetaRepository::set( $booking_id, 'dish_wc_order_id', $order_id );
+			\Dish\Events\Data\MetaRepository::set( $booking_id, 'dish_gateway', sanitize_key( $order->get_payment_method() ?: 'woocommerce' ) );
+			\Dish\Events\Data\MetaRepository::set( $booking_id, 'dish_transaction_id', sanitize_text_field( $order->get_transaction_id() ) );
+			\Dish\Events\Data\MetaRepository::delete( $booking_id, 'dish_payment_expires_at' );
 			BookingRepository::update_status( $booking_id, 'dish_completed' );
 		}
 	}
@@ -397,16 +398,16 @@ final class WooCommerceGateway {
 
 		switch ( $input ) {
 			case 'billing_first_name':
-				$name = trim( (string) get_post_meta( $booking, 'dish_customer_name', true ) );
+				$name = trim( (string) \Dish\Events\Data\MetaRepository::get( $booking, 'dish_customer_name', true ) );
 				return explode( ' ', $name, 2 )[0] ?? '';
 			case 'billing_last_name':
-				$name  = trim( (string) get_post_meta( $booking, 'dish_customer_name', true ) );
+				$name  = trim( (string) \Dish\Events\Data\MetaRepository::get( $booking, 'dish_customer_name', true ) );
 				$parts = explode( ' ', $name, 2 );
 				return $parts[1] ?? '';
 			case 'billing_email':
-				return (string) get_post_meta( $booking, 'dish_customer_email', true );
+				return (string) \Dish\Events\Data\MetaRepository::get( $booking, 'dish_customer_email', true );
 			case 'billing_phone':
-				return (string) get_post_meta( $booking, 'dish_customer_phone', true );
+				return (string) \Dish\Events\Data\MetaRepository::get( $booking, 'dish_customer_phone', true );
 		}
 
 		return $value;

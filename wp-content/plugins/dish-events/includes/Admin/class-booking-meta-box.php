@@ -90,24 +90,24 @@ final class BookingMetaBox {
 	// -------------------------------------------------------------------------
 
 	public function render_details( WP_Post $post ): void {
-		$class_id    = (int)    get_post_meta( $post->ID, 'dish_class_id',           true );
-		$cust_name   = (string) get_post_meta( $post->ID, 'dish_customer_name',      true );
-		$contact     = (string) get_post_meta( $post->ID, 'dish_customer_contact',   true );
-		$cust_email  = (string) get_post_meta( $post->ID, 'dish_customer_email',     true );
-		$cust_phone  = (string) get_post_meta( $post->ID, 'dish_customer_phone',     true );
-		$user_id     = (int)    get_post_meta( $post->ID, 'dish_customer_user_id',   true );
-		$ticket_tid  = (int)    get_post_meta( $post->ID, 'dish_ticket_type_id',     true );
-		$ticket_qty  = (int)    get_post_meta( $post->ID, 'dish_ticket_qty',         true );
-		$total_cents = (int)    get_post_meta( $post->ID, 'dish_ticket_total_cents', true );
-		$txn_id      = (string) get_post_meta( $post->ID, 'dish_transaction_id',     true );
-		$gateway     = (string) get_post_meta( $post->ID, 'dish_gateway',            true );
-		$wc_order_id = (int)    get_post_meta( $post->ID, 'dish_wc_order_id',         true );
-		$source      = (string) get_post_meta( $post->ID, 'dish_booking_source',     true );
+		$class_id    = (int)    \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_class_id',           true );
+		$cust_name   = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_customer_name',      true );
+		$contact     = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_customer_contact',   true );
+		$cust_email  = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_customer_email',     true );
+		$cust_phone  = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_customer_phone',     true );
+		$user_id     = (int)    \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_customer_user_id',   true );
+		$ticket_tid  = (int)    \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_ticket_type_id',     true );
+		$ticket_qty  = (int)    \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_ticket_qty',         true );
+		$total_cents = (int)    \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_ticket_total_cents', true );
+		$txn_id      = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_transaction_id',     true );
+		$gateway     = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_gateway',            true );
+		$wc_order_id = (int)    \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_wc_order_id',         true );
+		$source      = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_booking_source',     true );
 
-		$raw_attendees = get_post_meta( $post->ID, 'dish_attendees',      true ) ?: '[]';
+		$raw_attendees = \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_attendees',      true ) ?: '[]';
 		$attendees     = (array) json_decode( (string) $raw_attendees, true );
 
-		$raw_checkout = get_post_meta( $post->ID, 'dish_checkout_fields', true ) ?: '[]';
+		$raw_checkout = \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_checkout_fields', true ) ?: '[]';
 		$checkout     = (array) json_decode( (string) $raw_checkout, true );
 
 		// Format date using the site's configured date and time formats.
@@ -354,7 +354,7 @@ final class BookingMetaBox {
 	// -------------------------------------------------------------------------
 
 	public function render_notes( WP_Post $post ): void {
-		$raw   = get_post_meta( $post->ID, 'dish_booking_notes', true ) ?: '[]';
+		$raw   = \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_booking_notes', true ) ?: '[]';
 		$notes = (array) json_decode( (string) $raw, true );
 		wp_nonce_field( 'dish_booking_note_' . $post->ID, 'dish_booking_note_nonce' );
 		?>
@@ -418,7 +418,7 @@ final class BookingMetaBox {
 		if ( wp_verify_nonce( $note_nonce, 'dish_booking_note_' . $post_id ) ) {
 			$new_note_text = sanitize_textarea_field( $this->post_string( 'dish_booking_new_note' ) );
 			if ( $new_note_text !== '' && ! empty( $_POST['dish_booking_save_note'] ) ) {
-				$raw   = get_post_meta( $post_id, 'dish_booking_notes', true ) ?: '[]';
+				$raw   = \Dish\Events\Data\MetaRepository::get( $post_id, 'dish_booking_notes', true ) ?: '[]';
 				$notes = (array) json_decode( (string) $raw, true );
 				$tz    = new \DateTimeZone( wp_timezone_string() );
 				$notes[] = [
@@ -426,7 +426,7 @@ final class BookingMetaBox {
 					'author' => wp_get_current_user()->display_name ?: 'Admin',
 					'date'   => ( new \DateTimeImmutable( 'now', $tz ) )->format( 'M j, Y g:i a' ),
 				];
-				update_post_meta( $post_id, 'dish_booking_notes', wp_json_encode( $notes ) );
+				\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_booking_notes', wp_json_encode( $notes ) );
 			}
 		}
 

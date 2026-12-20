@@ -13,6 +13,12 @@
 #
 #
 
+/**
+ * Vendored Parsedown dependency.
+ *
+ * Its global class name is part of the upstream API and is intentionally kept
+ * outside the Basecamp namespace.
+ */
 class Parsedown
 {
     # ~

@@ -68,7 +68,7 @@ final class RecurrenceManager {
 		}
 
 		// Load existing children so we can reuse or trash stale ones.
-		$stored_rule = json_decode( (string) get_post_meta( $parent_id, 'dish_recurrence', true ), true );
+		$stored_rule = json_decode( (string) \Dish\Events\Data\MetaRepository::get( $parent_id, 'dish_recurrence', true ), true );
 		$existing_ids = is_array( $stored_rule['child_ids'] ?? null ) ? array_map( 'intval', $stored_rule['child_ids'] ) : [];
 
 		// Match occurrence dates to existing children by index to preserve IDs
@@ -86,13 +86,13 @@ final class RecurrenceManager {
 			if ( isset( $reuse_pool[ $i ] ) ) {
 				// Update existing child in place.
 				$child_id = $reuse_pool[ $i ];
-				update_post_meta( $child_id, 'dish_start_datetime', $occ_start );
-				update_post_meta( $child_id, 'dish_end_datetime', $occ_end );
+				\Dish\Events\Data\MetaRepository::set( $child_id, 'dish_start_datetime', $occ_start );
+				\Dish\Events\Data\MetaRepository::set( $child_id, 'dish_end_datetime', $occ_end );
 				// Sync essential parent meta so changes made after initial generation propagate.
 				foreach ( $sync_keys as $sync_key ) {
-					$val = get_post_meta( $parent_id, $sync_key, true );
+					$val = \Dish\Events\Data\MetaRepository::get( $parent_id, $sync_key, true );
 					if ( $val !== '' && $val !== false ) {
-						update_post_meta( $child_id, $sync_key, $val );
+						\Dish\Events\Data\MetaRepository::set( $child_id, $sync_key, $val );
 					}
 				}
 				$kept_ids[] = $child_id;
@@ -108,13 +108,13 @@ final class RecurrenceManager {
 		// Trash any existing children that are beyond the new occurrence count.
 		$stale_ids = array_slice( $reuse_pool, $needed );
 		foreach ( $stale_ids as $stale_id ) {
-			wp_trash_post( $stale_id );
+			\Dish\Events\Data\PostRepository::trash( $stale_id );
 		}
 
 		// Persist the updated child_ids list on the parent.
 		if ( is_array( $stored_rule ) ) {
 			$stored_rule['child_ids'] = $kept_ids;
-			update_post_meta( $parent_id, 'dish_recurrence', wp_json_encode( $stored_rule ) );
+			\Dish\Events\Data\MetaRepository::set( $parent_id, 'dish_recurrence', wp_json_encode( $stored_rule ) );
 		}
 	}
 
@@ -127,7 +127,7 @@ final class RecurrenceManager {
 	 * @param int $parent_id Parent post ID.
 	 */
 	public function update_series( int $parent_id ): void {
-		$rule     = json_decode( (string) get_post_meta( $parent_id, 'dish_recurrence', true ), true );
+		$rule     = json_decode( (string) \Dish\Events\Data\MetaRepository::get( $parent_id, 'dish_recurrence', true ), true );
 		$child_ids = is_array( $rule['child_ids'] ?? null ) ? array_map( 'intval', $rule['child_ids'] ) : [];
 
 		if ( empty( $child_ids ) ) {
@@ -156,12 +156,12 @@ final class RecurrenceManager {
 			'dish_template_name',
 		];
 
-		$parent = get_post( $parent_id );
+		$parent = \Dish\Events\Data\PostRepository::get( $parent_id );
 
 		foreach ( $child_ids as $child_id ) {
 			// Propagate post fields.
 			if ( $parent instanceof \WP_Post ) {
-				wp_update_post( [
+				\Dish\Events\Data\PostRepository::update( [
 					'ID'           => $child_id,
 					'post_title'   => $parent->post_title,
 					'post_content' => $parent->post_content,
@@ -170,8 +170,8 @@ final class RecurrenceManager {
 			}
 			// Propagate meta.
 			foreach ( $copy_keys as $key ) {
-				$value = get_post_meta( $parent_id, $key, true );
-				update_post_meta( $child_id, $key, $value );
+				$value = \Dish\Events\Data\MetaRepository::get( $parent_id, $key, true );
+				\Dish\Events\Data\MetaRepository::set( $child_id, $key, $value );
 			}
 		}
 	}
@@ -189,7 +189,7 @@ final class RecurrenceManager {
 			return;
 		}
 
-		$rule      = json_decode( (string) get_post_meta( $parent_id, 'dish_recurrence', true ), true );
+		$rule      = json_decode( (string) \Dish\Events\Data\MetaRepository::get( $parent_id, 'dish_recurrence', true ), true );
 		$child_ids = is_array( $rule['child_ids'] ?? null ) ? array_map( 'absint', $rule['child_ids'] ) : [];
 		if ( empty( $child_ids ) ) {
 			return;
@@ -205,7 +205,7 @@ final class RecurrenceManager {
 			) {
 				continue;
 			}
-			wp_trash_post( $child_id );
+			\Dish\Events\Data\PostRepository::trash( $child_id );
 		}
 
 		unset( self::$deleting_series[ $parent_id ] );
@@ -480,12 +480,12 @@ final class RecurrenceManager {
 	 * @return int|false       New post ID or false on failure.
 	 */
 	private function create_child( int $parent_id, int $start, int $end ): int|false {
-		$parent = get_post( $parent_id );
+		$parent = \Dish\Events\Data\PostRepository::get( $parent_id );
 		if ( ! $parent instanceof \WP_Post ) {
 			return false;
 		}
 
-		$child_id = wp_insert_post( [
+		$child_id = \Dish\Events\Data\PostRepository::insert( [
 			'post_title'   => $parent->post_title,
 			'post_content' => $parent->post_content,
 			'post_excerpt' => $parent->post_excerpt,
@@ -505,21 +505,21 @@ final class RecurrenceManager {
 		// dish_is_private is excluded so marking the parent private does not
 		// silently make all children non-bookable when the series is regenerated.
 		$skip = [ 'dish_recurrence', 'dish_recurrence_parent_id', 'dish_is_private', 'dish_start_datetime', 'dish_end_datetime' ];
-		foreach ( get_post_meta( $parent_id ) as $key => $values ) {
+		foreach ( \Dish\Events\Data\MetaRepository::get( $parent_id ) as $key => $values ) {
 			if ( in_array( $key, $skip, true ) ) {
 				continue;
 			}
-			// Use update_post_meta (not add_post_meta) so that if a save hook fires
+			// Use the repository set operation so that if a save hook fires
 			// concurrently on the child, the second write overwrites rather than
 			// stacking a duplicate row. For meta keys that genuinely allow multiple
 			// values this plugin does not use any — all dish_* keys are single-value.
-			update_post_meta( $child_id, $key, maybe_unserialize( $values[0] ) );
+			\Dish\Events\Data\MetaRepository::set( $child_id, $key, maybe_unserialize( $values[0] ) );
 		}
 
 		// Override with child-specific datetime.
-		update_post_meta( $child_id, 'dish_start_datetime', $start );
-		update_post_meta( $child_id, 'dish_end_datetime', $end );
-		update_post_meta( $child_id, 'dish_recurrence_parent_id', $parent_id );
+		\Dish\Events\Data\MetaRepository::set( $child_id, 'dish_start_datetime', $start );
+		\Dish\Events\Data\MetaRepository::set( $child_id, 'dish_end_datetime', $end );
+		\Dish\Events\Data\MetaRepository::set( $child_id, 'dish_recurrence_parent_id', $parent_id );
 
 		// Copy taxonomy terms.
 		foreach ( get_object_taxonomies( 'dish_class' ) as $taxonomy ) {

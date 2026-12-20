@@ -24,15 +24,15 @@ use Dish\Events\Helpers\DateHelper;
 use Dish\Events\Helpers\MoneyHelper;
 
 $card_url     = get_permalink( $template );
-$format_id    = (int) get_post_meta( $template->ID, 'dish_format_id', true );
-$format_post  = $format_id ? get_post( $format_id ) : null;
-$format_color = $format_post ? ( (string) get_post_meta( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
+$format_id    = (int) \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_format_id', true );
+$format_post  = $format_id ? \Dish\Events\Data\PostRepository::get( $format_id ) : null;
+$format_color = $format_post ? ( (string) \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
 $ticket_type  = ClassTemplateRepository::get_ticket_type( $template->ID );
 $price_label = $ticket_type ? MoneyHelper::cents_to_display( (int) $ticket_type->price_cents ) : '';
 
 // Next upcoming public instance date.
 $next_date = '';
-$next_arr  = get_posts( [
+$next_arr  = \Dish\Events\Data\PostRepository::query( [
 	'post_type'      => 'dish_class',
 	'post_status'    => 'publish',
 	'posts_per_page' => 1,
@@ -62,7 +62,7 @@ $next_arr  = get_posts( [
 	],
 ] );
 if ( ! empty( $next_arr ) ) {
-	$next_start = (int) get_post_meta( $next_arr[0], 'dish_start_datetime', true );
+	$next_start = (int) \Dish\Events\Data\MetaRepository::get( $next_arr[0], 'dish_start_datetime', true );
 	$next_date  = $next_start ? DateHelper::format( $next_start, 'j M Y' ) : '';
 }
 ?>

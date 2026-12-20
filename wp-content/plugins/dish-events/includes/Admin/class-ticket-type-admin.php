@@ -18,6 +18,8 @@ namespace Dish\Events\Admin;
 
 use Dish\Events\Data\ClassTemplateRepository;
 use Dish\Events\Data\FormatRepository;
+use Dish\Events\Helpers\DateHelper;
+use Dish\Events\Helpers\MoneyHelper;
 
 // =============================================================================
 // Admin Controller
@@ -123,20 +125,14 @@ final class TicketTypeAdmin {
 	private function handle_export(): void {
 		check_admin_referer( self::NONCE_EXPORT );
 
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$rows = $wpdb->get_results(
-			"SELECT * FROM {$wpdb->prefix}dish_ticket_types ORDER BY format_id ASC, name ASC",
-			ARRAY_A
-		);
+		$rows = \Dish\Events\Data\TicketTypeRepository::get_export_rows();
 
 		// Swap format_id (DB int) → format_slug (portable).
 		$slug_cache = [];
 		foreach ( $rows as &$row ) {
 			$fid = (int) $row['format_id'];
 			if ( $fid && ! isset( $slug_cache[ $fid ] ) ) {
-				$post = get_post( $fid );
+				$post = \Dish\Events\Data\PostRepository::get( $fid );
 				$slug_cache[ $fid ] = $post instanceof \WP_Post ? $post->post_name : '';
 			}
 			$row['format_slug'] = $fid ? ( $slug_cache[ $fid ] ?? '' ) : '';
@@ -145,7 +141,7 @@ final class TicketTypeAdmin {
 		unset( $row );
 
 		$json     = wp_json_encode( $rows, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
-		$filename = 'dish-ticket-types-' . gmdate( 'Y-m-d' ) . '.json';
+		$filename = 'dish-ticket-types-' . DateHelper::format_utc( DateHelper::now(), 'Y-m-d' ) . '.json';
 
 		header( 'Content-Type: application/json; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
@@ -161,8 +157,6 @@ final class TicketTypeAdmin {
 	 */
 	private function handle_import(): void {
 		check_admin_referer( self::NONCE_IMPORT );
-
-		global $wpdb;
 
 		$base = admin_url( 'edit.php?post_type=dish_class&page=' . self::PAGE_SLUG );
 
@@ -180,7 +174,7 @@ final class TicketTypeAdmin {
 		}
 
 		// Build format slug → ID map.
-		$format_posts = get_posts( [ 'post_type' => 'dish_format', 'post_status' => 'publish', 'posts_per_page' => -1, 'no_found_rows' => true ] );
+		$format_posts = \Dish\Events\Data\PostRepository::query( [ 'post_type' => 'dish_format', 'post_status' => 'publish', 'posts_per_page' => -1, 'no_found_rows' => true ] );
 		$format_map   = [];
 		foreach ( $format_posts as $fp ) {
 			$format_map[ $fp->post_name ] = $fp->ID;
@@ -200,39 +194,33 @@ final class TicketTypeAdmin {
 			$format_id   = $format_slug && isset( $format_map[ $format_slug ] ) ? (int) $format_map[ $format_slug ] : 0;
 
 			// Skip exact duplicates (same name + format).
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$exists = $wpdb->get_var( $wpdb->prepare(
-				"SELECT id FROM {$wpdb->prefix}dish_ticket_types WHERE name = %s AND format_id = %d LIMIT 1",
-				sanitize_text_field( $row['name'] ),
-				$format_id
-			) );
-			if ( $exists ) {
+			if ( \Dish\Events\Data\TicketTypeRepository::exists( sanitize_text_field( $row['name'] ), $format_id ) ) {
 				$skipped++;
 				continue;
 			}
 
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->insert(
-				$wpdb->prefix . 'dish_ticket_types',
-				[
-					'format_id'          => $format_id,
-					'name'               => sanitize_text_field( $row['name'] ),
-					'description'        => wp_kses_post( $row['description'] ?? '' ),
-					'price_cents'        => (int) ( $row['price_cents'] ?? 0 ),
-					'sale_price_cents'   => isset( $row['sale_price_cents'] ) ? (int) $row['sale_price_cents'] : null,
-					'capacity'           => isset( $row['capacity'] ) ? (int) $row['capacity'] : null,
-					'show_remaining'     => (int) ( $row['show_remaining'] ?? 0 ),
-					'min_per_booking'    => (int) ( $row['min_per_booking'] ?? 1 ),
-					'per_ticket_fees'    => $row['per_ticket_fees'] ?? null,
-					'per_booking_fees'   => $row['per_booking_fees'] ?? null,
-					'booking_starts'     => $row['booking_starts'] ?? null,
-					'show_booking_dates' => (int) ( $row['show_booking_dates'] ?? 0 ),
-					'is_active'          => (int) ( $row['is_active'] ?? 1 ),
-					'created_at'         => $now,
-					'updated_at'         => $now,
-				]
-			);
-			$inserted++;
+			$inserted_id = \Dish\Events\Data\TicketTypeRepository::insert( [
+				'format_id'          => $format_id,
+				'name'               => sanitize_text_field( $row['name'] ),
+				'description'        => wp_kses_post( $row['description'] ?? '' ),
+				'price_cents'        => (int) ( $row['price_cents'] ?? 0 ),
+				'sale_price_cents'   => isset( $row['sale_price_cents'] ) ? (int) $row['sale_price_cents'] : null,
+				'capacity'           => isset( $row['capacity'] ) ? (int) $row['capacity'] : null,
+				'show_remaining'     => (int) ( $row['show_remaining'] ?? 0 ),
+				'min_per_booking'    => (int) ( $row['min_per_booking'] ?? 1 ),
+				'per_ticket_fees'    => $row['per_ticket_fees'] ?? null,
+				'per_booking_fees'   => $row['per_booking_fees'] ?? null,
+				'booking_starts'     => $row['booking_starts'] ?? null,
+				'show_booking_dates' => (int) ( $row['show_booking_dates'] ?? 0 ),
+				'is_active'          => (int) ( $row['is_active'] ?? 1 ),
+				'created_at'         => $now,
+				'updated_at'         => $now,
+			] );
+			if ( $inserted_id ) {
+				$inserted++;
+			} else {
+				$skipped++;
+			}
 		}
 
 		wp_safe_redirect( add_query_arg( [ 'imported' => $inserted, 'skipped' => $skipped ], $base ) );
@@ -267,17 +255,10 @@ final class TicketTypeAdmin {
 	// -------------------------------------------------------------------------
 
 	private function render_list(): void {
-		global $wpdb;
-
 		$base = admin_url( 'edit.php?post_type=dish_class&page=' . self::PAGE_SLUG );
 
-		// All published formats, ordered by menu_order then title.
-			$formats = FormatRepository::get_all_published();
-		// All ticket types — one query, grouped in PHP.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$all_rows = $wpdb->get_results(
-			"SELECT * FROM {$wpdb->prefix}dish_ticket_types ORDER BY name ASC"
-		);
+		$formats  = FormatRepository::get_all_published();
+		$all_rows = \Dish\Events\Data\TicketTypeRepository::get_all();
 
 		// Index by format_id for fast lookup.
 		$by_format = [];
@@ -439,12 +420,7 @@ final class TicketTypeAdmin {
 	}
 
 	private function render_form( int $id = 0 ): void {
-		global $wpdb;
-
-		$row = $id
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			? $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}dish_ticket_types WHERE id = %d", $id ) )
-			: null;
+		$row = $id ? \Dish\Events\Data\TicketTypeRepository::get( $id ) : null;
 
 		if ( $id && ! $row ) {
 			wp_die( esc_html__( 'Ticket type not found.', 'dish-events' ) );
@@ -453,9 +429,9 @@ final class TicketTypeAdmin {
 		// Current field values.
 		$name               = $row->name              ?? '';
 		$format_id          = (int) ( $row->format_id ?? 0 );
-		$price_display      = $row ? number_format( (int) $row->price_cents / 100, 2, '.', '' ) : '';
+		$price_display      = $row ? MoneyHelper::cents_to_decimal( (int) $row->price_cents ) : '';
 		$sale_display       = ( $row && $row->sale_price_cents !== null )
-			? number_format( (int) $row->sale_price_cents / 100, 2, '.', '' )
+			? MoneyHelper::cents_to_decimal( (int) $row->sale_price_cents )
 			: '';
 		$capacity           = $row->capacity          ?? '';
 		$show_remaining     = $row !== null ? (bool) $row->show_remaining : true;
@@ -595,7 +571,7 @@ final class TicketTypeAdmin {
 							<td>
 								<span style="display:inline-flex;align-items:center;gap:4px;">
 									<?php echo esc_html( $currency ); ?>
-									<input type="number" name="per_ticket_fee_amount[]" value="<?php echo esc_attr( number_format( ( $fee['amount_cents'] ?? 0 ) / 100, 2, '.', '' ) ); ?>" min="0" step="0.01" style="width:90px">
+									<input type="number" name="per_ticket_fee_amount[]" value="<?php echo esc_attr( MoneyHelper::cents_to_decimal( (int) ( $fee['amount_cents'] ?? 0 ) ) ); ?>" min="0" step="0.01" style="width:90px">
 								</span>
 							</td>
 							<td><button type="button" class="button dish-remove-fee-row">✕</button></td>
@@ -623,7 +599,7 @@ final class TicketTypeAdmin {
 							<td>
 								<span style="display:inline-flex;align-items:center;gap:4px;">
 									<?php echo esc_html( $currency ); ?>
-									<input type="number" name="per_booking_fee_amount[]" value="<?php echo esc_attr( number_format( ( $fee['amount_cents'] ?? 0 ) / 100, 2, '.', '' ) ); ?>" min="0" step="0.01" style="width:90px">
+									<input type="number" name="per_booking_fee_amount[]" value="<?php echo esc_attr( MoneyHelper::cents_to_decimal( (int) ( $fee['amount_cents'] ?? 0 ) ) ); ?>" min="0" step="0.01" style="width:90px">
 								</span>
 							</td>
 							<td><button type="button" class="button dish-remove-fee-row">✕</button></td>
@@ -677,7 +653,7 @@ final class TicketTypeAdmin {
 
 			<?php
 			// Show the auto-create option on create, OR on edit when no template is linked yet.
-			$has_linked_template = $id > 0 && ! empty( get_posts( [
+			$has_linked_template = $id > 0 && ! empty( \Dish\Events\Data\PostRepository::query( [
 				'post_type'      => 'dish_class_template',
 				'post_status'    => 'any',
 				'posts_per_page' => 1,
@@ -779,9 +755,9 @@ final class TicketTypeAdmin {
 		$id              = absint( $_POST['type_id'] ?? 0 );
 		$name            = sanitize_text_field( wp_unslash( $_POST['type_name'] ?? '' ) );
 		$format_term_id  = absint( $_POST['type_category_id'] ?? 0 );
-		$price_cents  = (int) round( (float) ( $_POST['type_price'] ?? 0 ) * 100 );
-		$sale_raw     = trim( (string) ( $_POST['type_sale_price'] ?? '' ) );
-		$sale_cents   = $sale_raw !== '' ? (int) round( (float) $sale_raw * 100 ) : null;
+		$price_cents  = MoneyHelper::display_to_cents( sanitize_text_field( wp_unslash( $_POST['type_price'] ?? '0' ) ) );
+		$sale_raw     = sanitize_text_field( wp_unslash( $_POST['type_sale_price'] ?? '' ) );
+		$sale_cents   = $sale_raw !== '' ? MoneyHelper::display_to_cents( $sale_raw ) : null;
 		$capacity     = isset( $_POST['type_capacity'] ) && $_POST['type_capacity'] !== ''
 			? absint( $_POST['type_capacity'] )
 			: null;
@@ -809,7 +785,7 @@ final class TicketTypeAdmin {
 			if ( '' === $label ) continue;
 			$per_ticket_fees[] = [
 				'label'        => $label,
-				'amount_cents' => (int) round( (float) ( $pt_amounts[ $i ] ?? 0 ) * 100 ),
+				'amount_cents' => MoneyHelper::display_to_cents( sanitize_text_field( wp_unslash( $pt_amounts[ $i ] ?? '0' ) ) ),
 			];
 		}
 
@@ -821,7 +797,7 @@ final class TicketTypeAdmin {
 			if ( '' === $label ) continue;
 			$per_booking_fees[] = [
 				'label'        => $label,
-				'amount_cents' => (int) round( (float) ( $pb_amounts[ $i ] ?? 0 ) * 100 ),
+				'amount_cents' => MoneyHelper::display_to_cents( sanitize_text_field( wp_unslash( $pb_amounts[ $i ] ?? '0' ) ) ),
 			];
 		}
 
@@ -852,17 +828,12 @@ final class TicketTypeAdmin {
 			'updated_at'         => $now,
 		];
 
-		$formats = [ '%d', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%d', '%d', '%s' ];
-
-		global $wpdb;
-
 		if ( $id ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->update( $wpdb->prefix . 'dish_ticket_types', $data, [ 'id' => $id ], $formats, [ '%d' ] );
+			\Dish\Events\Data\TicketTypeRepository::update( $id, $data );
 
 			// Optionally auto-create a matching Class Template draft (edit path — no template linked yet).
 			if ( ! empty( $_POST['type_create_template'] ) ) {
-				$existing = get_posts( [
+				$existing = \Dish\Events\Data\PostRepository::query( [
 					'post_type'      => 'dish_class_template',
 					'post_status'    => 'any',
 					'posts_per_page' => 1,
@@ -875,7 +846,7 @@ final class TicketTypeAdmin {
 				] );
 
 				if ( empty( $existing ) ) {
-					$template_id = wp_insert_post( [
+					$template_id = \Dish\Events\Data\PostRepository::insert( [
 						'post_type'   => 'dish_class_template',
 						'post_title'  => $name,
 						'post_status' => 'draft',
@@ -892,14 +863,11 @@ final class TicketTypeAdmin {
 			}
 		} else {
 			$data['created_at'] = $now;
-			$formats[]          = '%s';
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->insert( $wpdb->prefix . 'dish_ticket_types', $data, $formats );
-			$new_type_id = (int) $wpdb->insert_id;
+			$new_type_id        = (int) \Dish\Events\Data\TicketTypeRepository::insert( $data );
 
 			// Optionally auto-create a matching Class Template draft.
 			if ( $new_type_id > 0 && ! empty( $_POST['type_create_template'] ) ) {
-				$existing = get_posts( [
+				$existing = \Dish\Events\Data\PostRepository::query( [
 					'post_type'      => 'dish_class_template',
 					'post_status'    => 'any',
 					'posts_per_page' => 1,
@@ -912,7 +880,7 @@ final class TicketTypeAdmin {
 				] );
 
 				if ( empty( $existing ) ) {
-					$template_id = wp_insert_post( [
+					$template_id = \Dish\Events\Data\PostRepository::insert( [
 						'post_type'   => 'dish_class_template',
 						'post_title'  => $name,
 						'post_status' => 'draft',
@@ -937,23 +905,9 @@ final class TicketTypeAdmin {
 	private function handle_toggle( int $id ): void {
 		check_admin_referer( 'dish_type_toggle_' . $id );
 
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$row = $wpdb->get_row( $wpdb->prepare(
-			"SELECT is_active FROM {$wpdb->prefix}dish_ticket_types WHERE id = %d",
-			$id
-		) );
-
+		$row = \Dish\Events\Data\TicketTypeRepository::get( $id );
 		if ( $row ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->update(
-				$wpdb->prefix . 'dish_ticket_types',
-				[ 'is_active' => $row->is_active ? 0 : 1, 'updated_at' => current_time( 'mysql', true ) ],
-				[ 'id' => $id ],
-				[ '%d', '%s' ],
-				[ '%d' ]
-			);
+			\Dish\Events\Data\TicketTypeRepository::set_active( $id, ! (bool) $row->is_active );
 		}
 
 		wp_safe_redirect( admin_url( 'edit.php?post_type=dish_class&page=' . self::PAGE_SLUG . '&updated=1' ) );
@@ -963,13 +917,7 @@ final class TicketTypeAdmin {
 	private function handle_duplicate( int $id ): void {
 		check_admin_referer( 'dish_type_duplicate_' . $id );
 
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$row = $wpdb->get_row( $wpdb->prepare(
-			"SELECT * FROM {$wpdb->prefix}dish_ticket_types WHERE id = %d",
-			$id
-		) );
+		$row = \Dish\Events\Data\TicketTypeRepository::get( $id );
 
 		if ( ! $row ) {
 			wp_safe_redirect( admin_url( 'edit.php?post_type=dish_class&page=' . self::PAGE_SLUG ) );
@@ -998,24 +946,7 @@ final class TicketTypeAdmin {
 			'updated_at'         => $now,
 		];
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$wpdb->insert( $wpdb->prefix . 'dish_ticket_types', $data, [
-			'%d', // format_id
-			'%s', // name
-			'%d', // price_cents
-			'%d', // sale_price_cents
-			'%d', // capacity
-			'%d', // show_remaining
-			'%d', // min_per_booking
-			'%s', // per_ticket_fees
-			'%s', // per_booking_fees
-			'%s', // booking_starts
-			'%d', // show_booking_dates
-			'%d', // is_active
-			'%s', // created_at
-			'%s', // updated_at
-		] );
-		$new_id = (int) $wpdb->insert_id;
+		$new_id = (int) \Dish\Events\Data\TicketTypeRepository::insert( $data );
 
 		// Drop straight into the edit form so the admin can rename it.
 		$edit_url = add_query_arg(
@@ -1033,7 +964,7 @@ final class TicketTypeAdmin {
 		$base = admin_url( 'edit.php?post_type=dish_class&page=' . self::PAGE_SLUG );
 
 		// Block deletion if any Class Template references this ticket type.
-		$linked_templates = get_posts( [
+		$linked_templates = \Dish\Events\Data\PostRepository::query( [
 			'post_type'      => 'dish_class_template',
 			'post_status'    => 'any',
 			'posts_per_page' => 1,
@@ -1046,7 +977,7 @@ final class TicketTypeAdmin {
 		] );
 
 		// Block deletion if any Booking references this ticket type.
-		$linked_bookings = get_posts( [
+		$linked_bookings = \Dish\Events\Data\PostRepository::query( [
 			'post_type'      => 'dish_booking',
 			'post_status'    => 'any',
 			'posts_per_page' => 1,
@@ -1063,9 +994,7 @@ final class TicketTypeAdmin {
 			exit;
 		}
 
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$wpdb->delete( $wpdb->prefix . 'dish_ticket_types', [ 'id' => $id ], [ '%d' ] );
+		\Dish\Events\Data\TicketTypeRepository::hard_delete( $id );
 
 		wp_safe_redirect( add_query_arg( 'deleted', '1', $base ) );
 		exit;
@@ -1082,18 +1011,8 @@ final class TicketTypeAdmin {
 			exit;
 		}
 
-		global $wpdb;
-		$now = current_time( 'mysql', true );
-
 		foreach ( $ids as $id ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->update(
-				$wpdb->prefix . 'dish_ticket_types',
-				[ 'is_active' => $new_active, 'updated_at' => $now ],
-				[ 'id' => $id ],
-				[ '%d', '%s' ],
-				[ '%d' ]
-			);
+			\Dish\Events\Data\TicketTypeRepository::set_active( $id, (bool) $new_active );
 		}
 
 		wp_safe_redirect( admin_url( 'edit.php?post_type=dish_class&page=' . self::PAGE_SLUG . '&updated=1' ) );
@@ -1114,7 +1033,7 @@ final class TicketTypeAdmin {
 	public static function cents_to_display( int $cents ): string {
 		$symbol   = Settings::get( 'currency_symbol', '$' );
 		$position = Settings::get( 'currency_position', 'before' );
-		$amount   = number_format( $cents / 100, 2 );
+		$amount   = MoneyHelper::cents_to_display( $cents, false );
 
 		return 'before' === $position ? $symbol . $amount : $amount . $symbol;
 	}

@@ -64,7 +64,7 @@ final class WooCommerceSeo {
 				if ( has_excerpt( $shop_id ) ) {
 					return wp_strip_all_tags( get_the_excerpt( $shop_id ) );
 				}
-				$shop = get_post( $shop_id );
+				$shop = \Dish\Events\Data\PostRepository::get( $shop_id );
 				if ( $shop instanceof \WP_Post ) {
 					$excerpt = wp_strip_all_tags( strip_shortcodes( $shop->post_content ) );
 					if ( '' !== trim( $excerpt ) ) {

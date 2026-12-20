@@ -23,16 +23,16 @@ namespace Dish\Events\Core;
 final class ThemeIntegration {
 
 	/**
-	 * Register the init hook that wires all schema filters.
+	 * Register theme integration after the active theme's classes are loaded.
 	 * Called once from Plugin::wire_hooks().
 	 */
 	public static function init(): void {
-		add_action( 'init', [ __CLASS__, 'register_schema_filters' ] );
+		add_action( 'after_setup_theme', [ __CLASS__, 'register_schema_filters' ], 20 );
 	}
 
 	/**
 	 * Read dish_settings and register basecamp_schema_* filters.
-	 * Fires on 'init' so the option is reliably available.
+	 * Fires after the theme bootstrap so extension classes are registered.
 	 */
 	public static function register_schema_filters(): void {
 		$s = (array) get_option( 'dish_settings', [] );
@@ -78,9 +78,51 @@ final class ThemeIntegration {
 			add_filter( 'basecamp_schema_same_as', fn() => $same_as );
 		}
 
-		// Boot the Dish Events schema extension (Events, Person, ItemList graphs).
-		if ( class_exists( 'Basecamp\\SEO\\DishSchema' ) ) {
-			\Basecamp\SEO\DishSchema::init();
+		add_filter( 'basecamp_account_urls', [ __CLASS__, 'filter_account_urls' ] );
+		add_filter( 'basecamp_post_type_archive_description', [ __CLASS__, 'filter_post_type_archive_description' ], 10, 2 );
+
+		if ( class_exists( 'Basecamp\\SEO\\TitleManager' ) ) {
+			\Basecamp\SEO\TitleManager::register_extension( TitleDishEvents::class );
+			add_filter( 'basecamp_og_title', [ TitleDishEvents::class, 'filter_og_title' ] );
 		}
+
+		// Boot the Dish Events schema extension (Events, Person, ItemList graphs).
+		if ( class_exists( 'Basecamp\\SEO\\Schema' ) ) {
+			DishSchema::init();
+		}
+	}
+
+	/**
+	 * Supply plugin-owned account URLs through a generic theme filter.
+	 *
+	 * @param array<string,string> $urls Default account URLs.
+	 * @return array<string,string>
+	 */
+	public static function filter_account_urls( array $urls ): array {
+		$login_page_id   = (int) \Dish\Events\Admin\Settings::get( 'login_page', 0 );
+		$profile_page_id = (int) \Dish\Events\Admin\Settings::get( 'profile_page', 0 );
+
+		return array_merge( $urls, [
+			'login'   => $login_page_id ? get_permalink( $login_page_id ) : wp_login_url(),
+			'account' => $profile_page_id ? get_permalink( $profile_page_id ) : admin_url(),
+		] );
+	}
+
+	/**
+	 * Use the configured formats-page excerpt for the formats archive.
+	 *
+	 * @param string $description Default archive description.
+	 * @param string $post_type   Current post type.
+	 * @return string
+	 */
+	public static function filter_post_type_archive_description( string $description, string $post_type ): string {
+		if ( 'dish_format' !== $post_type ) {
+			return $description;
+		}
+
+		$page_id = (int) \Dish\Events\Admin\Settings::get( 'formats_page', 0 );
+		return $page_id && has_excerpt( $page_id )
+			? strip_tags( get_the_excerpt( $page_id ) )
+			: $description;
 	}
 }

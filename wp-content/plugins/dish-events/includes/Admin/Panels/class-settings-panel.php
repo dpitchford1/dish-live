@@ -70,8 +70,8 @@ final class SettingsPanel {
 	 * @param int $post_id
 	 */
 	public function save( int $post_id ): void {
-		update_post_meta( $post_id, 'dish_is_private',  ! empty( $_POST['dish_is_private'] ) );
-		update_post_meta( $post_id, 'dish_is_featured', ! empty( $_POST['dish_is_featured'] ) );
-		update_post_meta( $post_id, 'dish_event_theme', sanitize_text_field( wp_unslash( $_POST['dish_event_theme'] ?? '' ) ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_is_private',  ! empty( $_POST['dish_is_private'] ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_is_featured', ! empty( $_POST['dish_is_featured'] ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_event_theme', sanitize_text_field( wp_unslash( $_POST['dish_event_theme'] ?? '' ) ) );
 	}
 }

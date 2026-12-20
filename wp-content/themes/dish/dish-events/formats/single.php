@@ -28,7 +28,7 @@ while ( have_posts() ) :
 	$format_title = get_the_title();
 
 	// All published templates for this format.
-	$templates = get_posts( [
+	$templates = \Dish\Events\Data\PostRepository::query( [
 		'post_type'      => 'dish_class_template',
 		'post_status'    => 'publish',
 		'posts_per_page' => -1,
@@ -42,8 +42,8 @@ while ( have_posts() ) :
 	] );
 
 	// Partition into featured and standard templates.
-	$featured_templates = array_values( array_filter( $templates, fn( $t ) => (bool) get_post_meta( $t->ID, 'dish_is_featured', true ) ) );
-	$standard_templates = array_values( array_filter( $templates, fn( $t ) => ! (bool) get_post_meta( $t->ID, 'dish_is_featured', true ) ) );
+	$featured_templates = array_values( array_filter( $templates, fn( $t ) => (bool) \Dish\Events\Data\MetaRepository::get( $t->ID, 'dish_is_featured', true ) ) );
+	$standard_templates = array_values( array_filter( $templates, fn( $t ) => ! (bool) \Dish\Events\Data\MetaRepository::get( $t->ID, 'dish_is_featured', true ) ) );
 
 	// Archive the standard class types that are not currently scheduled.
 	$standard_template_ids = wp_list_pluck( $standard_templates, 'ID' );
@@ -58,7 +58,7 @@ while ( have_posts() ) :
 		] );
 
 		foreach ( $upcoming_classes as $class ) {
-			$template_id = (int) get_post_meta( $class->ID, 'dish_template_id', true );
+			$template_id = (int) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_template_id', true );
 			if ( $template_id ) {
 				$upcoming_template_ids[] = $template_id;
 			}
@@ -122,7 +122,7 @@ while ( have_posts() ) :
 <?php /* ── No featured — show secondary image (or featured image) alongside content ───────── */ ?>
     <?php else : ?>
         <?php
-        $secondary_img_id = (int) get_post_meta( $format_id, 'dish_format_secondary_image', true );
+        $secondary_img_id = (int) \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_secondary_image', true );
         $sidebar_img_id   = $secondary_img_id ?: get_post_thumbnail_id();
         ?>
         <section class="grid-general grid--2col">
@@ -147,7 +147,7 @@ while ( have_posts() ) :
 
     <div id="post-<?php the_ID(); ?>" class="content--region">
 
-        <?php if ( ! get_post_meta( $format_id, 'dish_format_is_private', true ) ) : ?>
+        <?php if ( ! \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_is_private', true ) ) : ?>
         <?php dish_the_upcoming_classes( [
             'template_ids'         => ! empty( $templates ) ? wp_list_pluck( $templates, 'ID' ) : [],
             'dedupe_by_template'   => true,

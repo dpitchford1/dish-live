@@ -16,6 +16,8 @@ declare( strict_types=1 );
 
 namespace Dish\Events\Admin\Panels;
 
+use Dish\Events\Helpers\MoneyHelper;
+
 /**
  * Class TemplatePanel
  */
@@ -33,7 +35,7 @@ final class TemplatePanel {
 		$booking_opens = (int) ( $meta['dish_booking_opens'] ?? 0 );
 
 		// All published class templates, ordered alphabetically.
-		$templates = get_posts( [
+		$templates = \Dish\Events\Data\PostRepository::query( [
 			'post_type'      => 'dish_class_template',
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
@@ -148,7 +150,7 @@ final class TemplatePanel {
 	public function save( int $post_id ): void {
 		// Template ID.
 		$template_id = absint( $_POST['dish_template_id'] ?? 0 );
-		update_post_meta( $post_id, 'dish_template_id', $template_id );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_template_id', $template_id );
 
 		// Booking opens — convert local datetime-local string to UTC epoch.
 		$raw_opens = sanitize_text_field( wp_unslash( $_POST['dish_booking_opens'] ?? '' ) );
@@ -160,9 +162,9 @@ final class TemplatePanel {
 			} catch ( \Exception $e ) {
 				$epoch = 0;
 			}
-			update_post_meta( $post_id, 'dish_booking_opens', $epoch );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_booking_opens', $epoch );
 		} else {
-			delete_post_meta( $post_id, 'dish_booking_opens' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_booking_opens' );
 		}
 	}
 
@@ -177,17 +179,17 @@ final class TemplatePanel {
 	 * @return array{format:string|null, ticket_type:string|null, price:string|null, capacity:int|null}|null
 	 */
 	private function get_summary( int $template_id ): ?array {
-		$post = get_post( $template_id );
+		$post = \Dish\Events\Data\PostRepository::get( $template_id );
 		if ( ! $post || 'dish_class_template' !== $post->post_type ) {
 			return null;
 		}
 
-		$format_id      = (int) get_post_meta( $template_id, 'dish_format_id',      true );
-		$ticket_type_id = (int) get_post_meta( $template_id, 'dish_ticket_type_id', true );
+		$format_id      = (int) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_format_id',      true );
+		$ticket_type_id = (int) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_ticket_type_id', true );
 
 		$format_name = null;
 		if ( $format_id ) {
-			$fmt         = get_post( $format_id );
+			$fmt         = \Dish\Events\Data\PostRepository::get( $format_id );
 			$format_name = $fmt ? $fmt->post_title : null;
 		}
 
@@ -196,13 +198,7 @@ final class TemplatePanel {
 		$capacity    = null;
 
 		if ( $ticket_type_id ) {
-			global $wpdb;
-			$type = $wpdb->get_row(
-				$wpdb->prepare(
-					"SELECT name, price_cents, capacity FROM {$wpdb->prefix}dish_ticket_types WHERE id = %d LIMIT 1",
-					$ticket_type_id
-				)
-			);
+			$type = \Dish\Events\Data\TicketTypeRepository::get( $ticket_type_id );
 			if ( $type ) {
 				$ticket_name = $type->name;
 				$capacity    = (int) $type->capacity;
@@ -210,7 +206,7 @@ final class TemplatePanel {
 				// Format price from cents.
 				$settings = (array) get_option( 'dish_settings', [] );
 				$symbol   = $settings['currency_symbol'] ?? '$';
-				$price    = $symbol . number_format( (int) $type->price_cents / 100, 2 );
+				$price    = MoneyHelper::cents_to_display( (int) $type->price_cents );
 			}
 		}
 

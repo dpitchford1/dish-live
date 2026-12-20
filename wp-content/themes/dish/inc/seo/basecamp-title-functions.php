@@ -117,7 +117,6 @@ final class TitleManager {
 	 * @var string[]
 	 */
 	protected static $extensions = [
-                'Basecamp\\SEO\\TitleDishEvents', // Hierarchical titles for dish CPTs.
 		// 'Basecamp\\SEO\\TitleWoo',
 	];
 

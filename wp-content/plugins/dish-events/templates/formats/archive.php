@@ -19,7 +19,7 @@ use Dish\Events\Frontend\Frontend;
 
 get_header();
 
-$formats = get_posts( [
+$formats = \Dish\Events\Data\PostRepository::query( [
 	'post_type'      => 'dish_format',
 	'post_status'    => 'publish',
 	'posts_per_page' => -1,

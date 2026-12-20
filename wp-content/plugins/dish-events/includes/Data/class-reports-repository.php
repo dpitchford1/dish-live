@@ -16,6 +16,8 @@ declare( strict_types=1 );
 
 namespace Dish\Events\Data;
 
+use Dish\Events\Helpers\MoneyHelper;
+
 /**
  * Class ReportsRepository
  */
@@ -351,7 +353,7 @@ final class ReportsRepository {
 				(string) $row['customer_email'],
 				(string) $row['customer_phone'],
 				(string) $row['ticket_qty'],
-				number_format( (int) $row['total_cents'] / 100, 2 ),
+				MoneyHelper::cents_to_decimal( (int) $row['total_cents'] ),
 				(string) $row['transaction_id'],
 				(string) $row['gateway'],
 			];

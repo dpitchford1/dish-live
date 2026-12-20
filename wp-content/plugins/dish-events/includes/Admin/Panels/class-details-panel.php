@@ -27,7 +27,7 @@ final class DetailsPanel {
 
 		// Check if the linked template is a guest chef class.
 		$template_id   = (int) ( $meta['dish_template_id'] ?? 0 );
-		$is_guest_chef = $template_id ? (bool) get_post_meta( $template_id, 'dish_is_guest_chef', true ) : false;
+		$is_guest_chef = $template_id ? (bool) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_is_guest_chef', true ) : false;
 		$chef_label    = $is_guest_chef ? __( 'Guest Chef(s)', 'dish-events' ) : __( 'Chef(s)', 'dish-events' );
 
 		$raw_ids   = $meta['dish_chef_ids'] ?? [];
@@ -35,7 +35,7 @@ final class DetailsPanel {
 			? array_map( 'intval', $raw_ids )
 			: array_map( 'intval', (array) json_decode( (string) $raw_ids, true ) );
 
-		$chefs = get_posts( [
+		$chefs = \Dish\Events\Data\PostRepository::query( [
 			'post_type'      => 'dish_chef',
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
@@ -104,16 +104,16 @@ final class DetailsPanel {
 		if ( ! empty( $_POST['dish_chef_ids'] ) && is_array( $_POST['dish_chef_ids'] ) ) {
 			$chef_ids = array_values( array_filter( array_map( 'absint', $_POST['dish_chef_ids'] ) ) );
 		}
-		update_post_meta( $post_id, 'dish_chef_ids', wp_json_encode( $chef_ids ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_chef_ids', wp_json_encode( $chef_ids ) );
 
 		$allowed_types = [ 'public', 'corporate' ];
 		$class_type    = sanitize_key( wp_unslash( $_POST['dish_class_type'] ?? 'public' ) );
 
-		update_post_meta(
+		\Dish\Events\Data\MetaRepository::set(
 			$post_id,
 			'dish_class_type',
 			in_array( $class_type, $allowed_types, true ) ? $class_type : 'public'
 		);
-		update_post_meta( $post_id, 'dish_admin_notes', sanitize_textarea_field( wp_unslash( $_POST['dish_admin_notes'] ?? '' ) ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_admin_notes', sanitize_textarea_field( wp_unslash( $_POST['dish_admin_notes'] ?? '' ) ) );
 	}
 }

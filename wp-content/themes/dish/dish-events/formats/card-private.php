@@ -22,7 +22,7 @@ if ( ! isset( $format ) || ! ( $format instanceof WP_Post ) ) {
 $card_url    = get_permalink( $format );
 $card_title  = get_the_title( $format );
 $card_thumb  = has_post_thumbnail( $format->ID );
-$card_color  = (string) get_post_meta( $format->ID, 'dish_format_color', true ) ?: '#c0392b';
+$card_color  = (string) \Dish\Events\Data\MetaRepository::get( $format->ID, 'dish_format_color', true ) ?: '#c0392b';
 ?>
 <article class="cards full--card format--card" id="format-<?php echo esc_attr( $format->ID ); ?>" style="--format-color:<?php echo esc_attr( $card_color ); ?>">
     <div class="grid-general grid--2col">

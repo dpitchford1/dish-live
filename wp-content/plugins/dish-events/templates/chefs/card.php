@@ -23,7 +23,7 @@ if ( ! isset( $chef ) || ! ( $chef instanceof WP_Post ) ) {
 }
 
 $card_url  = get_permalink( $chef->ID );
-$role      = (string) get_post_meta( $chef->ID, 'dish_chef_role', true );
+$role      = (string) \Dish\Events\Data\MetaRepository::get( $chef->ID, 'dish_chef_role', true );
 $thumb_html = has_post_thumbnail( $chef->ID )
 	? get_the_post_thumbnail( $chef->ID, 'medium', [ 'class' => 'dish-card__img' ] )
 	: '';

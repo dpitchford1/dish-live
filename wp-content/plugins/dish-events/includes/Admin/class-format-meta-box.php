@@ -89,11 +89,11 @@ __( 'Format Settings', 'dish-events' ),
 	public function render( \WP_Post $post ): void {
 		wp_nonce_field( 'dish_format_settings_nonce', 'dish_format_settings_nonce' );
 
-		$saved            = (string) get_post_meta( $post->ID, 'dish_format_color', true );
+		$saved            = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_format_color', true );
 		$color            = preg_match( '/^#[0-9a-fA-F]{6}$/', $saved ) ? $saved : '#c0392b';
-		$default_capacity = (int) get_post_meta( $post->ID, 'dish_default_capacity', true );
-		$is_private       = (bool) get_post_meta( $post->ID, 'dish_format_is_private', true );
-		$img_id           = (int) get_post_meta( $post->ID, 'dish_format_secondary_image', true );
+		$default_capacity = (int) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_default_capacity', true );
+		$is_private       = (bool) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_format_is_private', true );
+		$img_id           = (int) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_format_secondary_image', true );
 		$img_src          = $img_id ? wp_get_attachment_image_url( $img_id, 'medium' ) : '';
 		?>
 
@@ -247,32 +247,32 @@ library  : { type: 'image' },
 		$raw   = isset( $_POST['dish_format_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['dish_format_color'] ) ) : '';
 		$color = $raw ?: '';
 		if ( $color ) {
-			update_post_meta( $post_id, 'dish_format_color', $color );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_format_color', $color );
 		} else {
-			delete_post_meta( $post_id, 'dish_format_color' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_format_color' );
 		}
 
 		// Default capacity.
 		$cap = absint( $_POST['dish_default_capacity'] ?? 0 );
 		if ( $cap > 0 ) {
-			update_post_meta( $post_id, 'dish_default_capacity', $cap );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_default_capacity', $cap );
 		} else {
-			delete_post_meta( $post_id, 'dish_default_capacity' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_default_capacity' );
 		}
 
 		// Secondary image.
 		$img_id = absint( $_POST['dish_format_secondary_image'] ?? 0 );
 		if ( $img_id > 0 ) {
-			update_post_meta( $post_id, 'dish_format_secondary_image', $img_id );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_format_secondary_image', $img_id );
 		} else {
-			delete_post_meta( $post_id, 'dish_format_secondary_image' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_format_secondary_image' );
 		}
 
 		// Private flag.
 		if ( ! empty( $_POST['dish_format_is_private'] ) ) {
-			update_post_meta( $post_id, 'dish_format_is_private', 1 );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_format_is_private', 1 );
 		} else {
-			delete_post_meta( $post_id, 'dish_format_is_private' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_format_is_private' );
 		}
 	}
 }

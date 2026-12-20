@@ -121,22 +121,22 @@ final class ClassTemplateAdmin {
 	 * Render the meta box HTML.
 	 */
 	public function render_meta_box( WP_Post $post ): void {
-		$ticket_type_id = (int) get_post_meta( $post->ID, 'dish_ticket_type_id', true );
-		$format_id      = (int) get_post_meta( $post->ID, 'dish_format_id',      true );
-		$raw_gallery    = get_post_meta( $post->ID, 'dish_gallery_ids',   true ) ?: '[]';
+		$ticket_type_id = (int) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_ticket_type_id', true );
+		$format_id      = (int) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_format_id',      true );
+		$raw_gallery    = \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_gallery_ids',   true ) ?: '[]';
 		$gallery_ids    = (array) json_decode( $raw_gallery, true );
-		$event_theme    = (string) get_post_meta( $post->ID, 'dish_event_theme', true );
+		$event_theme    = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_event_theme', true );
 
-		$booking_type      = (string) get_post_meta( $post->ID, 'dish_booking_type', true ) ?: 'online';
-		$is_featured       = (bool)   get_post_meta( $post->ID, 'dish_is_featured',      true );
-		$is_spotlight      = (bool)   get_post_meta( $post->ID, 'dish_is_spotlight',     true );
-		$is_guest_chef     = (bool)   get_post_meta( $post->ID, 'dish_is_guest_chef',    true );
-		$guest_chef_name   = (string) get_post_meta( $post->ID, 'dish_guest_chef_name',  true );
-		$guest_chef_role   = (string) get_post_meta( $post->ID, 'dish_guest_chef_role',  true );
-		$enquiry_format_id = (int) get_post_meta( $post->ID, 'dish_format_id', true );
+		$booking_type      = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_booking_type', true ) ?: 'online';
+		$is_featured       = (bool)   \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_is_featured',      true );
+		$is_spotlight      = (bool)   \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_is_spotlight',     true );
+		$is_guest_chef     = (bool)   \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_is_guest_chef',    true );
+		$guest_chef_name   = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_guest_chef_name',  true );
+		$guest_chef_role   = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_guest_chef_role',  true );
+		$enquiry_format_id = (int) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_format_id', true );
 
 		// Formats for the enquiry-mode selector.
-		$all_formats = get_posts( [
+		$all_formats = \Dish\Events\Data\PostRepository::query( [
 			'post_type'   => 'dish_format',
 			'post_status' => 'publish',
 			'numberposts' => -1,
@@ -145,21 +145,7 @@ final class ClassTemplateAdmin {
 		] );
 
 		// Active ticket types grouped by format.
-		// No user-supplied values in this query, but $wpdb->prepare() is used
-		// consistently throughout the plugin as a defensive coding pattern.
-		global $wpdb;
-		$types = $wpdb->get_results(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$wpdb->prepare(
-				"SELECT tt.id, tt.name, tt.format_id,
-				        COALESCE(p.post_title, '—') AS format_name
-				 FROM   {$wpdb->prefix}dish_ticket_types tt
-				 LEFT JOIN {$wpdb->prefix}posts p ON p.ID = tt.format_id AND p.post_status = %s
-				 WHERE  tt.is_active = 1
-				 ORDER  BY format_name ASC, tt.name ASC",
-				'publish'
-			)
-		) ?: [];
+		$types = \Dish\Events\Data\TicketTypeRepository::get_active_with_format();
 
 		wp_nonce_field( 'dish_template_save_' . $post->ID, 'dish_template_nonce' );
 		?>
@@ -240,7 +226,7 @@ final class ClassTemplateAdmin {
 					?>
 				</select>
 				<?php if ( $format_id ) :
-					$fmt = get_post( $format_id ); ?>
+					$fmt = \Dish\Events\Data\PostRepository::get( $format_id ); ?>
 				<p class="dish-field-note">
 					<?php
 					printf(
@@ -364,57 +350,45 @@ final class ClassTemplateAdmin {
 		// Booking type.
 		$booking_type = sanitize_key( wp_unslash( $_POST['dish_booking_type'] ?? 'online' ) );
 		$booking_type = in_array( $booking_type, [ 'online', 'enquiry' ], true ) ? $booking_type : 'online';
-		update_post_meta( $post_id, 'dish_booking_type', $booking_type );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_booking_type', $booking_type );
 
 		// Guest Chef flag.
-		update_post_meta( $post_id, 'dish_is_guest_chef', ! empty( $_POST['dish_is_guest_chef'] ) ? 1 : 0 );
-		update_post_meta( $post_id, 'dish_guest_chef_name', sanitize_text_field( wp_unslash( $_POST['dish_guest_chef_name'] ?? '' ) ) );
-		update_post_meta( $post_id, 'dish_guest_chef_role', sanitize_text_field( wp_unslash( $_POST['dish_guest_chef_role'] ?? '' ) ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_is_guest_chef', ! empty( $_POST['dish_is_guest_chef'] ) ? 1 : 0 );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_guest_chef_name', sanitize_text_field( wp_unslash( $_POST['dish_guest_chef_name'] ?? '' ) ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_guest_chef_role', sanitize_text_field( wp_unslash( $_POST['dish_guest_chef_role'] ?? '' ) ) );
 
 		// Featured flag.
-		update_post_meta( $post_id, 'dish_is_featured', ! empty( $_POST['dish_is_featured'] ) ? 1 : 0 );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_is_featured', ! empty( $_POST['dish_is_featured'] ) ? 1 : 0 );
 
 		// Spotlight — only one template can hold this flag at a time.
 		$is_spotlight = ! empty( $_POST['dish_is_spotlight'] );
 		if ( $is_spotlight ) {
-			global $wpdb;
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->query(
-				$wpdb->prepare(
-					"DELETE FROM {$wpdb->postmeta} WHERE meta_key = 'dish_is_spotlight' AND meta_value = '1' AND post_id != %d",
-					$post_id
-				)
-			);
+			\Dish\Events\Data\MetaRepository::delete_value_except( $post_id, 'dish_is_spotlight', '1' );
 		}
-		update_post_meta( $post_id, 'dish_is_spotlight', $is_spotlight ? 1 : 0 );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_is_spotlight', $is_spotlight ? 1 : 0 );
 
 		if ( $booking_type === 'enquiry' ) {
 			// Ticket type is optional for enquiry; used only to surface capacity on the frontend.
 			$ticket_type_id = absint( $_POST['dish_ticket_type_id'] ?? 0 );
-			update_post_meta( $post_id, 'dish_ticket_type_id', $ticket_type_id );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_ticket_type_id', $ticket_type_id );
 			$enquiry_format_id = absint( $_POST['dish_enquiry_format_id'] ?? 0 );
 			if ( $enquiry_format_id ) {
-				update_post_meta( $post_id, 'dish_format_id', $enquiry_format_id );
+				\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_format_id', $enquiry_format_id );
 			} else {
-				delete_post_meta( $post_id, 'dish_format_id' );
+				\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_format_id' );
 			}
 		} else {
 			// Ticket Type (online).
 			$ticket_type_id = absint( $_POST['dish_ticket_type_id'] ?? 0 );
-			update_post_meta( $post_id, 'dish_ticket_type_id', $ticket_type_id );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_ticket_type_id', $ticket_type_id );
 
 			// Auto-derive Format ID from the selected ticket type.
 			if ( $ticket_type_id > 0 ) {
-				global $wpdb;
-				$format_id = (int) $wpdb->get_var(
-					$wpdb->prepare(
-						"SELECT format_id FROM {$wpdb->prefix}dish_ticket_types WHERE id = %d LIMIT 1",
-						$ticket_type_id
-					)
-				);
-				update_post_meta( $post_id, 'dish_format_id', $format_id );
+				$ticket_type = \Dish\Events\Data\TicketTypeRepository::get( $ticket_type_id );
+				$format_id   = $ticket_type ? (int) $ticket_type->format_id : 0;
+				\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_format_id', $format_id );
 			} else {
-				delete_post_meta( $post_id, 'dish_format_id' );
+				\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_format_id' );
 			}
 		}
 
@@ -425,14 +399,14 @@ final class ClassTemplateAdmin {
 			$gallery_ids = [];
 		}
 		$gallery_ids = array_values( array_map( 'absint', $gallery_ids ) );
-		update_post_meta( $post_id, 'dish_gallery_ids', wp_json_encode( $gallery_ids ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_gallery_ids', wp_json_encode( $gallery_ids ) );
 
 		// Frontend template slug.
 		$theme = sanitize_key( wp_unslash( $_POST['dish_event_theme'] ?? '' ) );
 		if ( $theme ) {
-			update_post_meta( $post_id, 'dish_event_theme', $theme );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_event_theme', $theme );
 		} else {
-			delete_post_meta( $post_id, 'dish_event_theme' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_event_theme' );
 		}
 	}
 
@@ -467,9 +441,9 @@ final class ClassTemplateAdmin {
 	public function render_column( string $column, int $post_id ): void {
 		switch ( $column ) {
 			case 'dish_format':
-				$format_id = (int) get_post_meta( $post_id, 'dish_format_id', true );
+				$format_id = (int) \Dish\Events\Data\MetaRepository::get( $post_id, 'dish_format_id', true );
 				if ( $format_id ) {
-					$fmt = get_post( $format_id );
+					$fmt = \Dish\Events\Data\PostRepository::get( $format_id );
 					echo $fmt ? esc_html( $fmt->post_title ) : '—';
 				} else {
 					echo '—';
@@ -477,16 +451,10 @@ final class ClassTemplateAdmin {
 				break;
 
 			case 'dish_ticket_type':
-				$tid = (int) get_post_meta( $post_id, 'dish_ticket_type_id', true );
+				$tid = (int) \Dish\Events\Data\MetaRepository::get( $post_id, 'dish_ticket_type_id', true );
 				if ( $tid ) {
-					global $wpdb;
-					$name = $wpdb->get_var(
-						$wpdb->prepare(
-							"SELECT name FROM {$wpdb->prefix}dish_ticket_types WHERE id = %d LIMIT 1",
-							$tid
-						)
-					);
-					echo $name ? esc_html( $name ) : '—';
+					$type = \Dish\Events\Data\TicketTypeRepository::get( $tid );
+					echo $type ? esc_html( $type->name ) : '—';
 				} else {
 					echo '—';
 				}
@@ -533,12 +501,12 @@ final class ClassTemplateAdmin {
 			return $url;
 		}
 
-		$format_id = (int) get_post_meta( $post->ID, 'dish_format_id', true );
+		$format_id = (int) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_format_id', true );
 		if ( ! $format_id ) {
 			return $url;
 		}
 
-		$format = get_post( $format_id );
+		$format = \Dish\Events\Data\PostRepository::get( $format_id );
 		if ( ! $format || 'publish' !== $format->post_status ) {
 			return $url;
 		}

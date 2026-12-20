@@ -23,7 +23,7 @@ if ( ! isset( $chef ) || ! ( $chef instanceof WP_Post ) ) {
 }
 
 $card_url  = get_permalink( $chef->ID );
-$role      = (string) get_post_meta( $chef->ID, 'dish_chef_role', true );
+$role      = (string) \Dish\Events\Data\MetaRepository::get( $chef->ID, 'dish_chef_role', true );
 $has_thumb = has_post_thumbnail( $chef->ID );
 ?>
 <article class="styled-list--mini" id="dish-chef-<?php echo esc_attr( $chef->ID ); ?>">

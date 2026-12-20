@@ -1,57 +1,98 @@
 /**
- * Dish Recipes — Term image uploader 
- *
- * Media uploader for the category image field on taxonomy add/edit screens.
+ * Dish Recipes — Term image media uploader.
  */
-( function ( $ ) {
+( function ( window, document ) {
 	'use strict';
 
-	var frame;
-	var $idField   = $( '#dish-term-image-id' );
-	var $preview   = $( '#dish-term-image-preview' );
-	var $btnSelect = $( '#dish-term-image-select' );
-	var $btnRemove = $( '#dish-term-image-remove' );
+	function init() {
+		var idField   = document.getElementById( 'dish-term-image-id' );
+		var preview   = document.getElementById( 'dish-term-image-preview' );
+		var btnSelect = document.getElementById( 'dish-term-image-select' );
+		var frame;
 
-	$btnSelect.on( 'click', function () {
-		if ( frame ) {
-			frame.open();
+		if ( ! idField || ! preview || ! btnSelect || typeof window.wp === 'undefined' || typeof window.wp.media !== 'function' ) {
 			return;
 		}
 
-		frame = wp.media( {
-			title:    'Select Category Image',
-			button:   { text: 'Use this image' },
-			multiple: false,
-			library:  { type: 'image' },
-		} );
-
-		frame.on( 'select', function () {
-			var attachment = frame.state().get( 'selection' ).first().toJSON();
-			var url        = attachment.sizes && attachment.sizes.medium
-				? attachment.sizes.medium.url
-				: attachment.url;
-
-			$idField.val( attachment.id );
-			$preview.html( '<img src="' + url + '" style="max-width:300px;height:auto;display:block;margin-bottom:8px;" alt="">' );
-
-			if ( ! $btnRemove.length ) {
-				$btnSelect.after( ' <button type="button" class="button" id="dish-term-image-remove">Remove</button>' );
-				$btnRemove = $( '#dish-term-image-remove' );
-				bindRemove();
+		function ensureRemoveButton() {
+			var button = document.getElementById( 'dish-term-image-remove' );
+			if ( button ) {
+				return button;
 			}
-		} );
 
-		frame.open();
-	} );
+			button = document.createElement( 'button' );
+			button.type = 'button';
+			button.className = 'button';
+			button.id = 'dish-term-image-remove';
+			button.textContent = 'Remove';
+			button.addEventListener( 'click', clearSelection );
+			btnSelect.insertAdjacentElement( 'afterend', button );
+			return button;
+		}
 
-	function bindRemove() {
-		$( document ).on( 'click', '#dish-term-image-remove', function () {
-			$idField.val( '' );
-			$preview.empty();
-			$( this ).remove();
+		function clearSelection() {
+			var button = document.getElementById( 'dish-term-image-remove' );
+			idField.value = '';
+			preview.replaceChildren();
+			if ( button ) {
+				button.remove();
+			}
+		}
+
+		var initialRemove = document.getElementById( 'dish-term-image-remove' );
+		if ( initialRemove ) {
+			initialRemove.addEventListener( 'click', clearSelection );
+		}
+
+		btnSelect.addEventListener( 'click', function () {
+			if ( frame ) {
+				frame.open();
+				return;
+			}
+
+			frame = window.wp.media( {
+				title:    'Select Category Image',
+				button:   { text: 'Use this image' },
+				multiple: false,
+				library:  { type: 'image' },
+			} );
+
+			frame.on( 'select', function () {
+				var selected = frame.state().get( 'selection' ).first();
+				if ( ! selected ) {
+					return;
+				}
+
+				var attachment = selected.toJSON();
+				var url = attachment.sizes && attachment.sizes.medium
+					? attachment.sizes.medium.url
+					: attachment.url;
+				var image;
+
+				if ( ! attachment.id || ! url ) {
+					return;
+				}
+
+				image = document.createElement( 'img' );
+				image.src = url;
+				image.alt = '';
+				image.style.maxWidth = '300px';
+				image.style.height = 'auto';
+				image.style.display = 'block';
+				image.style.marginBottom = '8px';
+
+				idField.value = String( attachment.id );
+				preview.replaceChildren( image );
+				ensureRemoveButton();
+			} );
+
+			frame.open();
 		} );
 	}
 
-	bindRemove();
-
-} )( jQuery );
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', init );
+	} else {
+		init();
+	}
+}( window, document ) );

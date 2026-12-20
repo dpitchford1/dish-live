@@ -11,6 +11,7 @@ namespace Dish\Events\Booking;
 
 use Dish\Events\Data\BookingRepository;
 use Dish\Events\Data\ClassTemplateRepository;
+use Dish\Events\Helpers\MoneyHelper;
 use WP_Error;
 
 /**
@@ -75,11 +76,11 @@ final class AdminBookingManager {
 			);
 		}
 
-		$total_input = trim( (string) ( $data['total'] ?? '' ) );
-		if ( '' === $total_input || ! is_numeric( $total_input ) || (float) $total_input < 0 ) {
+		$total_input = sanitize_text_field( $data['total'] ?? '' );
+		if ( '' === $total_input || ! preg_match( '/^\d+(?:[.,]\d{1,2})?$/', $total_input ) ) {
 			return new WP_Error( 'invalid_total', __( 'Please enter a valid non-negative booking total.', 'dish-events' ) );
 		}
-		$total_cents = (int) round( (float) $total_input * 100 );
+		$total_cents = MoneyHelper::display_to_cents( $total_input );
 
 		$status = sanitize_key( (string) ( $data['status'] ?? 'dish_pending' ) );
 		if ( ! in_array( $status, self::ALLOWED_STATUSES, true ) ) {
@@ -91,7 +92,7 @@ final class AdminBookingManager {
 			return new WP_Error( 'too_many_attendees', __( 'The attendee list cannot contain more entries than the booked quantity.', 'dish-events' ) );
 		}
 
-		$class_id = wp_insert_post( [
+		$class_id = \Dish\Events\Data\PostRepository::insert( [
 			'post_type'   => 'dish_class',
 			'post_status' => 'publish',
 			'post_title'  => $event_title,
@@ -102,12 +103,12 @@ final class AdminBookingManager {
 			return new WP_Error( 'class_failed', __( 'Could not create the private calendar event.', 'dish-events' ) );
 		}
 
-		update_post_meta( $class_id, 'dish_template_id', $template_id );
-		update_post_meta( $class_id, 'dish_start_datetime', $start_epoch );
-		update_post_meta( $class_id, 'dish_end_datetime', $end_epoch );
-		update_post_meta( $class_id, 'dish_is_private', 1 );
-		update_post_meta( $class_id, 'dish_class_type', 'private' );
-		update_post_meta( $class_id, 'dish_recurrence', wp_json_encode( [ 'type' => 'none' ] ) );
+		\Dish\Events\Data\MetaRepository::set( $class_id, 'dish_template_id', $template_id );
+		\Dish\Events\Data\MetaRepository::set( $class_id, 'dish_start_datetime', $start_epoch );
+		\Dish\Events\Data\MetaRepository::set( $class_id, 'dish_end_datetime', $end_epoch );
+		\Dish\Events\Data\MetaRepository::set( $class_id, 'dish_is_private', 1 );
+		\Dish\Events\Data\MetaRepository::set( $class_id, 'dish_class_type', 'private' );
+		\Dish\Events\Data\MetaRepository::set( $class_id, 'dish_recurrence', wp_json_encode( [ 'type' => 'none' ] ) );
 
 		$booking_id = BookingRepository::create( [
 			'class_id'         => $class_id,
@@ -116,7 +117,7 @@ final class AdminBookingManager {
 			'customer_email'   => $customer_email,
 			'customer_phone'   => sanitize_text_field( (string) ( $data['customer_phone'] ?? '' ) ),
 			'customer_user_id' => 0,
-			'ticket_type_id'   => (int) get_post_meta( $template_id, 'dish_ticket_type_id', true ),
+			'ticket_type_id'   => (int) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_ticket_type_id', true ),
 			'ticket_qty'       => $quantity,
 			'total_cents'      => $total_cents,
 			'transaction_id'   => sanitize_text_field( (string) ( $data['transaction_id'] ?? '' ) ),
@@ -127,11 +128,11 @@ final class AdminBookingManager {
 		] );
 
 		if ( ! $booking_id ) {
-			wp_delete_post( $class_id, true );
+			\Dish\Events\Data\PostRepository::delete( $class_id, true );
 			return new WP_Error( 'booking_failed', __( 'Could not save the booking. The calendar event was not created.', 'dish-events' ) );
 		}
 
-		update_post_meta( $class_id, 'dish_private_booking_id', $booking_id );
+		\Dish\Events\Data\MetaRepository::set( $class_id, 'dish_private_booking_id', $booking_id );
 
 		$note = sanitize_textarea_field( (string) ( $data['notes'] ?? '' ) );
 		if ( '' !== $note ) {

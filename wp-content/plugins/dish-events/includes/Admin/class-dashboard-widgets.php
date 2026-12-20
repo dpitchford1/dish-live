@@ -110,21 +110,21 @@ final class DashboardWidgets {
 		echo '</tr></thead><tbody>';
 
 		foreach ( $classes as $class ) {
-			$start       = (int) get_post_meta( $class->ID, 'dish_start_datetime', true );
-			$template_id = (int) get_post_meta( $class->ID, 'dish_template_id', true );
+			$start       = (int) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_start_datetime', true );
+			$template_id = (int) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_template_id', true );
 
 			// Template name (cached per-widget render).
 			if ( ! isset( $template_cache[ $template_id ] ) ) {
-				$template_cache[ $template_id ] = get_post( $template_id );
+				$template_cache[ $template_id ] = \Dish\Events\Data\PostRepository::get( $template_id );
 			}
 			$template = $template_cache[ $template_id ];
 			$name     = $template ? $template->post_title : __( '(No Template)', 'dish-events' );
 			$edit_url = get_edit_post_link( $class->ID );
 
 			// Format label (cached).
-			$format_id = $template ? (int) get_post_meta( $template->ID, 'dish_format_id', true ) : 0;
+			$format_id = $template ? (int) \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_format_id', true ) : 0;
 			if ( $format_id && ! isset( $format_cache[ $format_id ] ) ) {
-				$format_cache[ $format_id ] = get_post( $format_id );
+				$format_cache[ $format_id ] = \Dish\Events\Data\PostRepository::get( $format_id );
 			}
 			$format_label = ( $format_id && isset( $format_cache[ $format_id ] ) && $format_cache[ $format_id ] )
 				? $format_cache[ $format_id ]->post_title
@@ -159,7 +159,7 @@ final class DashboardWidgets {
 	 * screen), class name, ticket type name, and date booked.
 	 */
 	public function render_recent_bookings(): void {
-		$bookings = get_posts( [
+		$bookings = \Dish\Events\Data\PostRepository::query( [
 			'post_type'      => 'dish_booking',
 			'post_status'    => [ 'dish_pending', 'dish_completed', 'dish_failed', 'dish_refunded', 'dish_cancelled' ],
 			'posts_per_page' => 10,
@@ -201,24 +201,24 @@ final class DashboardWidgets {
 		echo '</tr></thead><tbody>';
 
 		foreach ( $bookings as $booking ) {
-			$customer_name  = get_post_meta( $booking->ID, 'dish_customer_name', true ) ?: __( '(Guest)', 'dish-events' );
-			$class_id       = (int) get_post_meta( $booking->ID, 'dish_class_id', true );
-			$ticket_type_id = (int) get_post_meta( $booking->ID, 'dish_ticket_type_id', true );
-			$ticket_qty     = (int) get_post_meta( $booking->ID, 'dish_ticket_qty', true );
+			$customer_name  = \Dish\Events\Data\MetaRepository::get( $booking->ID, 'dish_customer_name', true ) ?: __( '(Guest)', 'dish-events' );
+			$class_id       = (int) \Dish\Events\Data\MetaRepository::get( $booking->ID, 'dish_class_id', true );
+			$ticket_type_id = (int) \Dish\Events\Data\MetaRepository::get( $booking->ID, 'dish_ticket_type_id', true );
+			$ticket_qty     = (int) \Dish\Events\Data\MetaRepository::get( $booking->ID, 'dish_ticket_qty', true );
 			$edit_url       = get_edit_post_link( $booking->ID );
 			$status         = $booking->post_status;
 
 			// Resolve class → template name.
 			$class_label = '—';
 			if ( $class_id ) {
-				$template_id = (int) get_post_meta( $class_id, 'dish_template_id', true );
+				$template_id = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_template_id', true );
 				if ( $template_id ) {
 					if ( ! isset( $template_cache[ $template_id ] ) ) {
-						$template_cache[ $template_id ] = get_post( $template_id );
+						$template_cache[ $template_id ] = \Dish\Events\Data\PostRepository::get( $template_id );
 					}
 					if ( $template_cache[ $template_id ] ) {
 						// Include the class date for context.
-						$start       = (int) get_post_meta( $class_id, 'dish_start_datetime', true );
+						$start       = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_start_datetime', true );
 						$date_short  = $start ? wp_date( 'j M', $start ) : '';
 						$class_label = $template_cache[ $template_id ]->post_title;
 						if ( $date_short ) {
@@ -298,16 +298,16 @@ final class DashboardWidgets {
 		$rows = [];
 
 		foreach ( $upcoming as $class ) {
-			$template_id = (int) get_post_meta( $class->ID, 'dish_template_id', true );
-			$start       = (int) get_post_meta( $class->ID, 'dish_start_datetime', true );
+			$template_id = (int) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_template_id', true );
+			$start       = (int) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_start_datetime', true );
 			$booked      = $booked_map[ $class->ID ] ?? 0;
 
 			if ( ! isset( $template_cache[ $template_id ] ) ) {
-				$template_cache[ $template_id ] = get_post( $template_id );
+				$template_cache[ $template_id ] = \Dish\Events\Data\PostRepository::get( $template_id );
 			}
 			$template     = $template_cache[ $template_id ];
 			$name         = $template ? $template->post_title : __( '(No Template)', 'dish-events' );
-			$format_id    = $template ? (int) get_post_meta( $template->ID, 'dish_format_id', true ) : 0;
+			$format_id    = $template ? (int) \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_format_id', true ) : 0;
 
 			// Capacity = sum of all active ticket types for this format.
 			if ( $format_id && ! isset( $format_capacity_cache[ $format_id ] ) ) {
@@ -401,19 +401,19 @@ final class DashboardWidgets {
 
 		foreach ( $formats as $f ) {
 			$format_names[ $f->ID ]  = $f->post_title;
-			$format_colors[ $f->ID ] = get_post_meta( $f->ID, 'dish_format_colour', true ) ?: '#cccccc';
+			$format_colors[ $f->ID ] = \Dish\Events\Data\MetaRepository::get( $f->ID, 'dish_format_colour', true ) ?: '#cccccc';
 		}
 
 		$counts         = [];
 		$template_cache = [];
 
 		foreach ( $upcoming as $class ) {
-			$template_id = (int) get_post_meta( $class->ID, 'dish_template_id', true );
+			$template_id = (int) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_template_id', true );
 			if ( ! isset( $template_cache[ $template_id ] ) ) {
-				$template_cache[ $template_id ] = get_post( $template_id );
+				$template_cache[ $template_id ] = \Dish\Events\Data\PostRepository::get( $template_id );
 			}
 			$template  = $template_cache[ $template_id ];
-			$format_id = $template ? (int) get_post_meta( $template->ID, 'dish_format_id', true ) : 0;
+			$format_id = $template ? (int) \Dish\Events\Data\MetaRepository::get( $template->ID, 'dish_format_id', true ) : 0;
 
 			if ( ! isset( $counts[ $format_id ] ) ) {
 				$counts[ $format_id ] = 0;

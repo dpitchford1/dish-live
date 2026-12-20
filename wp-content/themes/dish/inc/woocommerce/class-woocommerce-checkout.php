@@ -212,8 +212,8 @@ final class WooCommerceCheckout {
 
 		if ( 0 === strpos( $value, 'class:' ) ) {
 			$booking_id = absint( substr( $value, 6 ) );
-			$class_id   = (int) get_post_meta( $booking_id, 'dish_class_id', true );
-			$start      = (int) get_post_meta( $class_id, 'dish_start_datetime', true );
+			$class_id = (int) \Dish\Events\Data\BookingRepository::get_meta( $booking_id, 'dish_class_id', 0 );
+			$start   = (int) \Dish\Events\Data\ClassRepository::get_meta( $class_id, 'dish_start_datetime', 0 );
 			if ( $booking_id && $class_id && $start ) {
 				$order->update_meta_data( self::PICKUP_META, wp_date( 'Y-m-d H:i', $start ) );
 				$order->update_meta_data( self::PICKUP_TYPE_META, 'class' );
@@ -246,7 +246,7 @@ final class WooCommerceCheckout {
 
 		if ( 'class' === $order->get_meta( self::PICKUP_TYPE_META ) ) {
 			$class_id    = (int) $order->get_meta( self::PICKUP_CLASS_META );
-			$template_id = (int) get_post_meta( $class_id, 'dish_template_id', true );
+			$template_id = (int) \Dish\Events\Data\ClassRepository::get_meta( $class_id, 'dish_template_id', 0 );
 			$title       = $template_id ? get_the_title( $template_id ) : get_the_title( $class_id );
 			if ( $title && $label ) {
 				return \sprintf( __( 'During %1$s — %2$s', 'basecamp' ), $title, $label );

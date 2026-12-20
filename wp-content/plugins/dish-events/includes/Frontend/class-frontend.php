@@ -73,8 +73,8 @@ final class Frontend {
 
 		// dish_class_template: private formats use a dedicated template.
 		if ( is_singular( 'dish_class_template' ) ) {
-			$fmt_id   = (int) get_post_meta( get_the_ID(), 'dish_format_id', true );
-			$private  = $fmt_id && get_post_meta( $fmt_id, 'dish_format_is_private', true );
+			$fmt_id   = (int) \Dish\Events\Data\MetaRepository::get( get_the_ID(), 'dish_format_id', true );
+			$private  = $fmt_id && \Dish\Events\Data\MetaRepository::get( $fmt_id, 'dish_format_is_private', true );
 			$relative = $private ? 'class-templates/single-private.php' : 'class-templates/single.php';
 			$resolved = self::locate( $relative );
 			return file_exists( $resolved ) ? $resolved : $template;

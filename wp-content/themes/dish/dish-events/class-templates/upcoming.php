@@ -51,7 +51,7 @@ if ( $_need > 0 ) {
 		if ( in_array( $_c->ID, $_own_ids, true ) ) {
 			continue; // already in own list
 		}
-		$_c_tpl = (int) get_post_meta( $_c->ID, 'dish_template_id', true );
+		$_c_tpl = (int) \Dish\Events\Data\MetaRepository::get( $_c->ID, 'dish_template_id', true );
 		if ( $_c_tpl === $_tpl_id || isset( $_seen_tpls[ $_c_tpl ] ) ) {
 			continue; // skip current template's instances and duplicates
 		}
@@ -81,7 +81,7 @@ if ( empty( $_all_classes ) ) {
 	<?php endif; ?>
 	<div class="grid-general grid--4col">
 		<?php foreach ( $_all_classes as $class ) :
-			$suppress_format_pill = ( (int) get_post_meta( $class->ID, 'dish_template_id', true ) === $_tpl_id );
+			$suppress_format_pill = ( (int) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_template_id', true ) === $_tpl_id );
 		?>
 			<?php include Frontend::locate( 'classes/card.php' ); ?>
 		<?php endforeach; ?>

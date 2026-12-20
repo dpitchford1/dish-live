@@ -82,8 +82,8 @@ final class HomepageMetaBox {
 			<?php esc_html_e( 'Three spotlight blocks displayed on the homepage beneath the intro content.', 'dish-events' ); ?>
 		</p>
 		<?php for ( $i = 1; $i <= self::BLOCK_COUNT; $i++ ) :
-			$title   = (string) get_post_meta( $post->ID, "dish_home_block_{$i}_title", true );
-			$content = (string) get_post_meta( $post->ID, "dish_home_block_{$i}_text",  true );
+			$title   = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, "dish_home_block_{$i}_title", true );
+			$content = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, "dish_home_block_{$i}_text",  true );
 			$editor_id = "dish_home_block_{$i}_text";
 			?>
 			<div style="border:1px solid #dcdcde; border-radius:3px; padding:12px 14px; margin-bottom:14px;">
@@ -158,18 +158,18 @@ final class HomepageMetaBox {
 			$title_key = "dish_home_block_{$i}_title";
 			$title     = sanitize_text_field( wp_unslash( $_POST[ $title_key ] ?? '' ) );
 			if ( $title !== '' ) {
-				update_post_meta( $post_id, $title_key, $title );
+				\Dish\Events\Data\MetaRepository::set( $post_id, $title_key, $title );
 			} else {
-				delete_post_meta( $post_id, $title_key );
+				\Dish\Events\Data\MetaRepository::delete( $post_id, $title_key );
 			}
 
 			// Text — allowed HTML (from wp_editor).
 			$text_key = "dish_home_block_{$i}_text";
 			$text     = wp_kses_post( wp_unslash( $_POST[ $text_key ] ?? '' ) );
 			if ( $text !== '' ) {
-				update_post_meta( $post_id, $text_key, $text );
+				\Dish\Events\Data\MetaRepository::set( $post_id, $text_key, $text );
 			} else {
-				delete_post_meta( $post_id, $text_key );
+				\Dish\Events\Data\MetaRepository::delete( $post_id, $text_key );
 			}
 		}
 	}

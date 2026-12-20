@@ -62,13 +62,13 @@ final class ChefMetaBox {
 	// -------------------------------------------------------------------------
 
 	public function render( WP_Post $post ): void {
-		$is_team_member = (bool) get_post_meta( $post->ID, 'dish_is_team_member', true );
-		$role      = (string) get_post_meta( $post->ID, 'dish_chef_role',      true );
-		$website   = (string) get_post_meta( $post->ID, 'dish_chef_website',   true );
-		$instagram = (string) get_post_meta( $post->ID, 'dish_chef_instagram', true );
-		$linkedin  = (string) get_post_meta( $post->ID, 'dish_chef_linkedin',  true );
-		$tiktok    = (string) get_post_meta( $post->ID, 'dish_chef_tiktok',    true );
-		$raw       = get_post_meta( $post->ID, 'dish_chef_gallery_ids',  true ) ?: '[]';
+		$is_team_member = (bool) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_is_team_member', true );
+		$role      = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_chef_role',      true );
+		$website   = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_chef_website',   true );
+		$instagram = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_chef_instagram', true );
+		$linkedin  = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_chef_linkedin',  true );
+		$tiktok    = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_chef_tiktok',    true );
+		$raw       = \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_chef_gallery_ids',  true ) ?: '[]';
 		$gallery   = (array) json_decode( $raw, true );
 
 		wp_nonce_field( 'dish_chef_save_' . $post->ID, 'dish_chef_nonce' );
@@ -178,16 +178,16 @@ final class ChefMetaBox {
 			return;
 		}
 
-		update_post_meta( $post_id, 'dish_is_team_member', ! empty( $_POST['dish_is_team_member'] ) ? 1 : 0 );
-		update_post_meta( $post_id, 'dish_chef_role',     sanitize_text_field( wp_unslash( $_POST['dish_chef_role']     ?? '' ) ) );
-		update_post_meta( $post_id, 'dish_chef_website',   esc_url_raw( wp_unslash( $_POST['dish_chef_website']   ?? '' ) ) );
-		update_post_meta( $post_id, 'dish_chef_instagram', esc_url_raw( wp_unslash( $_POST['dish_chef_instagram'] ?? '' ) ) );
-		update_post_meta( $post_id, 'dish_chef_linkedin',  esc_url_raw( wp_unslash( $_POST['dish_chef_linkedin']  ?? '' ) ) );
-		update_post_meta( $post_id, 'dish_chef_tiktok',    esc_url_raw( wp_unslash( $_POST['dish_chef_tiktok']    ?? '' ) ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_is_team_member', ! empty( $_POST['dish_is_team_member'] ) ? 1 : 0 );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_chef_role',     sanitize_text_field( wp_unslash( $_POST['dish_chef_role']     ?? '' ) ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_chef_website',   esc_url_raw( wp_unslash( $_POST['dish_chef_website']   ?? '' ) ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_chef_instagram', esc_url_raw( wp_unslash( $_POST['dish_chef_instagram'] ?? '' ) ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_chef_linkedin',  esc_url_raw( wp_unslash( $_POST['dish_chef_linkedin']  ?? '' ) ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_chef_tiktok',    esc_url_raw( wp_unslash( $_POST['dish_chef_tiktok']    ?? '' ) ) );
 
 		$raw_gallery = sanitize_text_field( wp_unslash( $_POST['dish_chef_gallery_ids'] ?? '' ) );
 		$gallery     = json_decode( $raw_gallery, true );
 		$gallery     = is_array( $gallery ) ? array_values( array_map( 'absint', $gallery ) ) : [];
-		update_post_meta( $post_id, 'dish_chef_gallery_ids', wp_json_encode( $gallery ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_chef_gallery_ids', wp_json_encode( $gallery ) );
 	}
 }

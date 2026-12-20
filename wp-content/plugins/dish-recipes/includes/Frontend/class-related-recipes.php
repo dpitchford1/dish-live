@@ -42,14 +42,16 @@ final class RelatedRecipes {
 			return;
 		}
 
-		$recipes = RecipeRepository::get_by_template_id( $template_id );
+		$recipe_cards = RecipeRepository::prepare_card_data(
+			RecipeRepository::get_by_template_id( $template_id )
+		);
 
-		if ( empty( $recipes ) ) {
+		if ( empty( $recipe_cards ) ) {
 			return;
 		}
 
 		$this->loader->load_template( 'related-recipes.php', [
-			'recipes' => $recipes,
+			'recipes' => $recipe_cards,
 			'loader'  => $this->loader,
 		] );
 	}

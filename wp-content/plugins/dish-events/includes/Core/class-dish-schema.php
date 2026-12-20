@@ -27,10 +27,10 @@ declare(strict_types=1);
  * The Organization graph is handled by the core Schema class; this class
  * only appends extra graphs to avoid duplication.
  *
- * @package basecamp
+ * @package Dish\Events\Core
  */
 
-namespace Basecamp\SEO;
+namespace Dish\Events\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -39,6 +39,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Dish\Events\Data\ChefRepository;
 use Dish\Events\Data\ClassRepository;
 use Dish\Events\Data\ClassTemplateRepository;
+use Dish\Events\Helpers\DateHelper;
 use Dish\Events\Helpers\MoneyHelper;
 
 final class DishSchema {
@@ -121,13 +122,13 @@ final class DishSchema {
 				'@id'         => $template_url . '#event-' . $instance->ID,
 				'name'        => get_the_title( $template_id ),
 				'eventStatus' => 'https://schema.org/EventScheduled',
-				'startDate'   => gmdate( 'c', $start_ts ),
+				'startDate'   => DateHelper::format_utc( $start_ts, 'c' ),
 				'url'         => $template_url,
 				'organizer'   => [ '@id' => home_url( '/#organization' ) ],
 			];
 
 			if ( $end_ts ) {
-				$event['endDate'] = gmdate( 'c', $end_ts );
+				$event['endDate'] = DateHelper::format_utc( $end_ts, 'c' );
 			}
 
 			if ( $description ) {
@@ -157,11 +158,11 @@ final class DishSchema {
 
 				$event['offers'] = [
 					'@type'         => 'Offer',
-					'price'         => number_format( (int) $ticket_type->price_cents / 100, 2, '.', '' ),
+					'price'         => MoneyHelper::cents_to_decimal( (int) $ticket_type->price_cents ),
 					'priceCurrency' => strtoupper( $settings['currency'] ?? 'CAD' ),
 					'availability'  => $avail,
 					'url'           => $template_url,
-					'validFrom'     => gmdate( 'c', strtotime( get_the_date( 'c', $template_id ) ) ),
+					'validFrom'     => DateHelper::format_utc( strtotime( get_the_date( 'c', $template_id ) ), 'c' ),
 				];
 			}
 
@@ -170,7 +171,7 @@ final class DishSchema {
 			if ( ! empty( $chef_ids ) ) {
 				$performers = [];
 				foreach ( $chef_ids as $chef_id ) {
-					$chef = get_post( $chef_id );
+					$chef = ChefRepository::get( $chef_id );
 					if ( $chef && 'dish_chef' === $chef->post_type && 'publish' === $chef->post_status ) {
 						$performers[] = [
 							'@type' => 'Person',
@@ -243,14 +244,10 @@ final class DishSchema {
 	 * @return array|null
 	 */
 	private static function chef_list_graph(): ?array {
-		$chefs = get_posts( [
-			'post_type'      => 'dish_chef',
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-			'fields'         => 'ids',
-		] );
+		$chefs = array_map(
+			static fn( \WP_Post $chef ): int => $chef->ID,
+			ChefRepository::query()
+		);
 
 		if ( empty( $chefs ) ) {
 			return null;

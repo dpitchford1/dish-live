@@ -240,10 +240,10 @@ final class PublicAjax {
 			)
 			: home_url( '/' );
 
-		$total_cents = (int) get_post_meta( $booking_id, 'dish_ticket_total_cents', true );
+		$total_cents = (int) \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_ticket_total_cents', true );
 		$pay_at_studio = ! WooCommerceGateway::should_use_checkout();
 		if ( $pay_at_studio ) {
-			update_post_meta( $booking_id, 'dish_gateway', 'manual' );
+			\Dish\Events\Data\MetaRepository::set( $booking_id, 'dish_gateway', 'manual' );
 		}
 
 		if ( $total_cents > 0 && ! $pay_at_studio ) {

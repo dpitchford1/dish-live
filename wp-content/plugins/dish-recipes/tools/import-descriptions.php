@@ -15,6 +15,12 @@
  *   DRY_RUN  — preview matches without writing (default false)
  */
 
+declare( strict_types=1 );
+
+if ( ! defined( 'ABSPATH' ) || ! class_exists( 'WP_CLI' ) ) {
+	exit;
+}
+
 $dry_run  = defined( 'DRY_RUN' ) && DRY_RUN;
 $csv_file = __DIR__ . '/recipe-descriptions.csv';
 

@@ -62,13 +62,22 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 	 * initialize jQuery UI Sortable (it cannot be initialized while the panel
 	 * has display:none — dimensions are unavailable).
 	 * @param {string} tab
+	 * @param {boolean} moveFocus
 	 */
-	function activateTab( tab ) {
+	function activateTab( tab, moveFocus ) {
 		els.tabBtns.forEach( function ( btn ) {
-			btn.classList.toggle( 'is-active', btn.dataset.tab === tab );
+			var isActive = btn.dataset.tab === tab;
+			btn.classList.toggle( 'is-active', isActive );
+			btn.setAttribute( 'aria-selected', isActive ? 'true' : 'false' );
+			btn.tabIndex = isActive ? 0 : -1;
+			if ( isActive && moveFocus ) {
+				btn.focus();
+			}
 		} );
 		els.tabPanels.forEach( function ( panel ) {
-			panel.classList.toggle( 'is-active', panel.id === 'dish-tab-' + tab );
+			var isActive = panel.id === 'dish-tab-' + tab;
+			panel.classList.toggle( 'is-active', isActive );
+			panel.hidden = ! isActive;
 		} );
 
 		// Lazy-init sortable on first reveal so jQuery UI can read dimensions.
@@ -86,9 +95,34 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 	 * Wire tab button click events.
 	 */
 	function initTabs() {
-		els.tabBtns.forEach( function ( btn ) {
+		els.tabBtns.forEach( function ( btn, index ) {
 			btn.addEventListener( 'click', function () {
-				activateTab( btn.dataset.tab );
+				activateTab( btn.dataset.tab, false );
+			} );
+			btn.addEventListener( 'keydown', function ( event ) {
+				var nextIndex;
+
+				switch ( event.key ) {
+					case 'ArrowRight':
+					case 'ArrowDown':
+						nextIndex = ( index + 1 ) % els.tabBtns.length;
+						break;
+					case 'ArrowLeft':
+					case 'ArrowUp':
+						nextIndex = ( index - 1 + els.tabBtns.length ) % els.tabBtns.length;
+						break;
+					case 'Home':
+						nextIndex = 0;
+						break;
+					case 'End':
+						nextIndex = els.tabBtns.length - 1;
+						break;
+					default:
+						return;
+				}
+
+				event.preventDefault();
+				activateTab( els.tabBtns[ nextIndex ].dataset.tab, true );
 			} );
 		} );
 	}
@@ -171,9 +205,9 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 	 * @param {Function}    onSort
 	 */
 	function makeSortable( container, itemSelector, handleSelector, onSort ) {
-		if ( ! container || typeof jQuery === 'undefined' ) { return; }
+		if ( ! container || typeof window.jQuery !== 'function' || ! window.jQuery.fn.sortable ) { return; }
 
-		jQuery( container ).sortable( {
+		window.jQuery( container ).sortable( {
 			items:  itemSelector,
 			handle: handleSelector,
 			axis:   'y',
@@ -191,6 +225,59 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 		} );
 	}
 
+	/**
+	 * Find the sortable item owned by a keyboard move button.
+	 * @param {HTMLElement} button
+	 * @returns {HTMLElement|null}
+	 */
+	function getReorderItem( button ) {
+		return button.closest( '.dish-ingredient-row, .dish-method-step, .dish-section-block' );
+	}
+
+	/**
+	 * Update disabled states for keyboard move controls in a repeater.
+	 * @param {HTMLElement} container
+	 */
+	function updateReorderControls( container ) {
+		if ( ! container ) { return; }
+
+		container.querySelectorAll( '.dish-move-up, .dish-move-down' ).forEach( function ( button ) {
+			var item = getReorderItem( button );
+			if ( ! item || ! item.parentElement ) { return; }
+
+			var siblings = Array.from( item.parentElement.children ).filter( function ( sibling ) {
+				return sibling.classList.contains( item.classList[0] );
+			} );
+			var index = siblings.indexOf( item );
+			button.disabled = button.classList.contains( 'dish-move-up' ) ? index === 0 : index === siblings.length - 1;
+		} );
+	}
+
+	/**
+	 * Move a repeater item using its keyboard-accessible control.
+	 * @param {HTMLElement} button
+	 * @returns {HTMLElement|null} The moved item, or null when no move occurred.
+	 */
+	function moveReorderItem( button ) {
+		var item = getReorderItem( button );
+		if ( ! item || ! item.parentElement ) { return null; }
+
+		var selector = '.' + item.classList[0];
+		var sibling  = button.classList.contains( 'dish-move-up' ) ? item.previousElementSibling : item.nextElementSibling;
+
+		while ( sibling && ! sibling.matches( selector ) ) {
+			sibling = button.classList.contains( 'dish-move-up' ) ? sibling.previousElementSibling : sibling.nextElementSibling;
+		}
+		if ( ! sibling ) { return null; }
+
+		if ( button.classList.contains( 'dish-move-up' ) ) {
+			item.parentElement.insertBefore( item, sibling );
+		} else {
+			sibling.insertAdjacentElement( 'afterend', item );
+		}
+		button.focus();
+		return item;
+	}
 	// -------------------------------------------------------------------------
 	// Ingredient repeater
 	// -------------------------------------------------------------------------
@@ -240,16 +327,17 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 
 		addIngredientRow( rowsContainer, sIdx );
 		rebindIngredientNames( els.ingSections );
+		updateReorderControls( els.ingSections );
 
 		// If sortable is already initialised, refresh so the new section and
 		// its rows container are picked up without re-running makeSortable.
-		if ( els.ingSortableReady ) {
-			jQuery( els.ingSections ).sortable( 'refresh' );
+		if ( els.ingSortableReady && window.jQuery && window.jQuery.fn.sortable ) {
+			window.jQuery( els.ingSections ).sortable( 'refresh' );
 			makeSortable(
 				rowsContainer,
 				'.dish-ingredient-row',
 				'.dish-row-drag',
-				function () { rebindIngredientNames( els.ingSections ); }
+				function () { rebindIngredientNames( els.ingSections ); updateReorderControls( els.ingSections ); }
 			);
 		}
 	}
@@ -265,6 +353,15 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 		els.ingSections.addEventListener( 'click', function ( e ) {
 			var target = e.target;
 
+			if ( ! target || typeof target.closest !== 'function' ) { return; }
+
+			if ( target.closest( '.dish-move-up, .dish-move-down' ) ) {
+				moveReorderItem( target.closest( '.dish-move-up, .dish-move-down' ) );
+				rebindIngredientNames( els.ingSections );
+				updateReorderControls( els.ingSections );
+				return;
+			}
+
 			// Add ingredient row.
 			if ( target.classList.contains( 'dish-add-ingredient' ) ) {
 				var section = target.closest( '.dish-section-block' );
@@ -273,6 +370,7 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 				var rowsContainer = section.querySelector( '.dish-ingredient-rows' );
 				addIngredientRow( rowsContainer, sIdx );
 				rebindIngredientNames( els.ingSections );
+				updateReorderControls( els.ingSections );
 				return;
 			}
 
@@ -282,6 +380,7 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 				if ( ! row ) { return; }
 				row.remove();
 				rebindIngredientNames( els.ingSections );
+				updateReorderControls( els.ingSections );
 				return;
 			}
 
@@ -295,6 +394,7 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 				}
 				section.remove();
 				rebindIngredientNames( els.ingSections );
+				updateReorderControls( els.ingSections );
 				return;
 			}
 		} );
@@ -318,7 +418,7 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 			els.ingSections,
 			'.dish-section-block',
 			'.dish-section-drag',
-			function () { rebindIngredientNames( els.ingSections ); }
+			function () { rebindIngredientNames( els.ingSections ); updateReorderControls( els.ingSections ); }
 		);
 
 		// Reorder rows within each section.
@@ -327,7 +427,7 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 				rowsContainer,
 				'.dish-ingredient-row',
 				'.dish-row-drag',
-				function () { rebindIngredientNames( els.ingSections ); }
+				function () { rebindIngredientNames( els.ingSections ); updateReorderControls( els.ingSections ); }
 			);
 		} );
 	}
@@ -372,16 +472,17 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 
 		addMethodStep( stepsList, sIdx );
 		rebindMethodNames( els.methodSections );
+		updateReorderControls( els.methodSections );
 
 		// If sortable is already initialised, refresh so the new section and
 		// its steps list are picked up without re-running makeSortable.
-		if ( els.methodSortableReady ) {
-			jQuery( els.methodSections ).sortable( 'refresh' );
+		if ( els.methodSortableReady && window.jQuery && window.jQuery.fn.sortable ) {
+			window.jQuery( els.methodSections ).sortable( 'refresh' );
 			makeSortable(
 				stepsList,
 				'.dish-method-step',
 				'.dish-row-drag',
-				function () { rebindMethodNames( els.methodSections ); }
+				function () { rebindMethodNames( els.methodSections ); updateReorderControls( els.methodSections ); }
 			);
 		}
 	}
@@ -395,6 +496,15 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 		els.methodSections.addEventListener( 'click', function ( e ) {
 			var target = e.target;
 
+			if ( ! target || typeof target.closest !== 'function' ) { return; }
+
+			if ( target.closest( '.dish-move-up, .dish-move-down' ) ) {
+				moveReorderItem( target.closest( '.dish-move-up, .dish-move-down' ) );
+				rebindMethodNames( els.methodSections );
+				updateReorderControls( els.methodSections );
+				return;
+			}
+
 			// Add step.
 			if ( target.classList.contains( 'dish-add-step' ) ) {
 				var section = target.closest( '.dish-section-block' );
@@ -403,6 +513,7 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 				var stepsList = section.querySelector( '.dish-method-steps' );
 				addMethodStep( stepsList, sIdx );
 				rebindMethodNames( els.methodSections );
+				updateReorderControls( els.methodSections );
 				return;
 			}
 
@@ -412,6 +523,7 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 				if ( ! step ) { return; }
 				step.remove();
 				rebindMethodNames( els.methodSections );
+				updateReorderControls( els.methodSections );
 				return;
 			}
 
@@ -424,6 +536,7 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 				}
 				section.remove();
 				rebindMethodNames( els.methodSections );
+				updateReorderControls( els.methodSections );
 				return;
 			}
 		} );
@@ -445,7 +558,7 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 			els.methodSections,
 			'.dish-section-block',
 			'.dish-section-drag',
-			function () { rebindMethodNames( els.methodSections ); }
+			function () { rebindMethodNames( els.methodSections ); updateReorderControls( els.methodSections ); }
 		);
 
 		// Reorder steps within each section.
@@ -454,7 +567,7 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 				stepsList,
 				'.dish-method-step',
 				'.dish-row-drag',
-				function () { rebindMethodNames( els.methodSections ); }
+				function () { rebindMethodNames( els.methodSections ); updateReorderControls( els.methodSections ); }
 			);
 		} );
 	}
@@ -518,6 +631,8 @@ window.dishRecipesAdmin = ( function ( window, document ) {
 		initTabs();
 		initIngredients();
 		initMethod();
+		updateReorderControls( els.ingSections );
+		updateReorderControls( els.methodSections );
 		initPdfUpload();
 	}
 

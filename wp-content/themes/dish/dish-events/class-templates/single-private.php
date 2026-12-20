@@ -25,9 +25,9 @@ while ( have_posts() ) :
 	the_post();
 
 	$template_id     = get_the_ID();
-	$format_id       = (int) get_post_meta( $template_id, 'dish_format_id', true );
-	$format          = $format_id ? get_post( $format_id ) : null;
-	$format_color    = $format ? ( (string) get_post_meta( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
+	$format_id       = (int) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_format_id', true );
+	$format          = $format_id ? \Dish\Events\Data\PostRepository::get( $format_id ) : null;
+	$format_color    = $format ? ( (string) \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
 	$format_title    = $format ? $format->post_title : '';
 	$gallery_ids     = ClassTemplateRepository::get_gallery_ids( $template_id );
 

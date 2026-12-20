@@ -41,11 +41,11 @@ final class RecipeDocs {
 	// Boot
 	// -------------------------------------------------------------------------
 
-	public static function init(): void {
-		add_action( 'admin_menu',            [ __CLASS__, 'register_menu' ] );
-		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'maybe_inject_styles' ] );
-		add_filter( 'parent_file',           [ __CLASS__, 'fix_parent_file' ] );
-		add_filter( 'submenu_file',          [ __CLASS__, 'fix_submenu_file' ] );
+	public function register_hooks( \Dish\Recipes\Core\Loader $loader ): void {
+		$loader->add_action( 'admin_menu', $this, 'register_menu' );
+		$loader->add_action( 'admin_head', $this, 'output_styles' );
+		$loader->add_filter( 'parent_file', $this, 'fix_parent_file' );
+		$loader->add_filter( 'submenu_file', $this, 'fix_submenu_file' );
 	}
 
 	/**
@@ -90,13 +90,6 @@ final class RecipeDocs {
 			self::MENU_SLUG,
 			[ __CLASS__, 'render_page' ]
 		);
-	}
-
-	public static function maybe_inject_styles( string $hook ): void {
-		if ( strpos( $hook, self::MENU_SLUG ) === false ) {
-			return;
-		}
-		add_action( 'admin_head', [ __CLASS__, 'output_styles' ] );
 	}
 
 	// -------------------------------------------------------------------------
@@ -422,6 +415,12 @@ final class RecipeDocs {
 	// -------------------------------------------------------------------------
 
 	public static function output_styles(): void {
+		$page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) // phpcs:ignore WordPress.Security.NonceVerification
+			? sanitize_key( wp_unslash( $_GET['page'] ) )
+			: '';
+		if ( self::MENU_SLUG !== $page ) {
+			return;
+		}
 		?>
 		<style>
 		/* ── Dish Events Docs Viewer ─────────────────────────────────────────── */

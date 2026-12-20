@@ -21,7 +21,7 @@ namespace Dish\Recipes\Admin;
  * Usage:
  *   $image_id = \Dish\Recipes\Admin\Settings::get( 'archive_image_id' );
  */
-class Settings {
+final class Settings {
 
 	private const OPTION_KEY = 'dish_recipes_settings';
 
@@ -80,13 +80,16 @@ class Settings {
 	 * @return array<string,mixed>
 	 */
 	public function sanitize( mixed $input ): array {
-		$clean = [];
+		if ( ! current_user_can( 'manage_options' ) ) {
+			$current = get_option( self::OPTION_KEY, [] );
+			return is_array( $current ) ? $current : [];
+		}
 
-		$clean['archive_image_id'] = isset( $input['archive_image_id'] )
-			? absint( $input['archive_image_id'] )
-			: 0;
+		$image_id = is_array( $input ) ? absint( $input['archive_image_id'] ?? 0 ) : 0;
 
-		return $clean;
+		return [
+			'archive_image_id' => self::is_valid_image_id( $image_id ) ? $image_id : 0,
+		];
 	}
 
 	// -------------------------------------------------------------------------
@@ -106,8 +109,8 @@ class Settings {
 		wp_enqueue_script(
 			'dish-recipes-settings',
 			plugin_dir_url( dirname( __DIR__ ) ) . 'assets/js/dish-recipes-settings.js',
-			[ 'jquery' ],
-			'1.0.0',
+			[],
+			DISH_RECIPES_VERSION,
 			true
 		);
 	}
@@ -124,7 +127,7 @@ class Settings {
 			return;
 		}
 
-		$image_id  = self::get( 'archive_image_id' );
+		$image_id  = (int) self::get( 'archive_image_id', 0 );
 		$image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'large' ) : '';
 		?>
 		<div class="wrap">
@@ -180,6 +183,23 @@ class Settings {
 	 */
 	public static function get( string $key, mixed $default = null ): mixed {
 		$options = get_option( self::OPTION_KEY, [] );
-		return $options[ $key ] ?? $default;
+		$value   = is_array( $options ) ? ( $options[ $key ] ?? $default ) : $default;
+
+		if ( 'archive_image_id' === $key ) {
+			$image_id = (int) $value;
+			return self::is_valid_image_id( $image_id ) ? $image_id : 0;
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Check whether an ID identifies an image attachment.
+	 */
+	private static function is_valid_image_id( int $attachment_id ): bool {
+		$attachment = get_post( $attachment_id );
+		return $attachment instanceof \WP_Post
+			&& 'attachment' === $attachment->post_type
+			&& wp_attachment_is_image( $attachment );
 	}
 }

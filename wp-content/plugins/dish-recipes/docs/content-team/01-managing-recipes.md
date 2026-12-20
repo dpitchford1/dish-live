@@ -49,8 +49,11 @@ The at-a-glance information shown at the top of the recipe page.
 | **Difficulty** | Easy / Medium / Advanced | Medium |
 | **Cuisine** | Country or style of cuisine | "Italian", "French", "Japanese" |
 | **Course** | Meal course | "Main", "Starter", "Dessert" |
+| **Is Spotlight** | Make this the one recipe linked from the spotlight component | On for at most one recipe |
 
-> If **Total Time** is left at zero, the site auto-derives it as prep + cook. Only fill it in when there's significant resting, marinating, or chilling time that would otherwise be missed.
+> If **Total Time** is left at zero, the site auto-derives it as prep + cook. Only fill it in when there's significant resting, marinating, or chilling time that would otherwise be missed. Selecting **Is Spotlight** clears the spotlight setting from every other recipe when this recipe is saved.
+
+The tabs support Left/Right arrow keys (and Home/End) for keyboard navigation.
 
 ---
 
@@ -70,7 +73,7 @@ Ingredients are entered in a **sectioned list**. For simple recipes with no sect
 2. Enter a section heading
 3. Add ingredients to that section
 
-**To reorder:** Drag the ≡ handle on the left of any row or section.
+**To reorder:** Drag the ≡ handle, or use the ↑ / ↓ controls next to a row or section. The arrow controls provide a keyboard alternative to dragging.
 
 **To remove:** Click the **✕** on the right of any row or section.
 
@@ -111,7 +114,7 @@ A checkbox grid of dietary flags. Tick all that apply.
 | Contains Shellfish | Contains shellfish (allergy alert) |
 | Halal | Halal-certified ingredients |
 
-These flags appear as badges on the recipe page and are included in the schema output.
+These flags appear as badges on the recipe page. Only gluten-free, vegetarian, vegan, and halal have valid Schema.org diet mappings; the other flags remain display metadata and are not emitted as `suitableForDiet`.
 
 ---
 

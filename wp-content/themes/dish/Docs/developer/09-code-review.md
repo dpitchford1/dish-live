@@ -1,6 +1,6 @@
 # Code Review Prompt — dish-live
 
-A comprehensive, reusable prompt for periodic code reviews of the dish-live project. Built from the project's `copilot-instructions.md` and all documentation in `/wp-content/plugins/dish-events/docs/`.
+A comprehensive, project-wide prompt for periodic code reviews of the dish-live repository. Built from the project's `copilot-instructions.md`, theme developer documentation, plugin documentation, and current architecture. Scope is intentionally maintained here so additional plugins or project directories can be added or removed without making the audit belong to one component.
 
 ---
 
@@ -9,7 +9,7 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 | Approach | Instructions |
 |---|---|
 | **Full review in one pass** | Copy everything between the **Start of Prompt** and **End of Prompt** anchors and paste into Copilot Chat scoped to the repo. |
-| **Iterative by part** | Run Part A (plugin) first, then Part B (theme), then Part C (assets), then Part D (hygiene). Keeps responses focused and avoids truncation. |
+| **Iterative by part** | Run Part A (plugin) first, then Part B (theme), then Part C (JavaScript), then Part D (hygiene). Keeps responses focused and avoids truncation. |
 | **Iterative by section** | Run individual sections (e.g. "Review A4 — Security across the entire plugin") for targeted deep dives. |
 | **PR review checklist** | Use the section headers as a manual checklist when reviewing any pull request. |
 | **Per-file review** | Prefix with "Review `{file path}` against the following standards:" and paste the relevant sections only. |
@@ -30,15 +30,16 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 <!-- =================== START OF PROMPT ======================== -->
 <!-- ============================================================ -->
 
-**Perform a thorough code review of the `dpitchford1/dish-live` repository. Only the following three directories are in scope — ignore everything else (especially `wp-content/plugins/_dish-events/` which is a backup folder):**
+**Perform a thorough code review of the `dpitchford1/dish-live` repository. Audit only the directories listed below. This list is the authoritative project scope and may be expanded with additional plugins or components as the architecture evolves. Ignore everything else, especially `wp-content/plugins/_dish-events/`, which is a backup folder:**
 
 ```
-/assets/                          ← CSS/JS/fonts/images (repo root)
-/wp-content/plugins/dish-events/  ← Dish Events plugin
-/wp-content/themes/dish/          ← Dish theme (Basecamp starter)
+/assets/js/                       ← Shared JavaScript only (repo root)
+/wp-content/plugins/dish-events/  ← Dish Events plugin (all files)
+/wp-content/plugins/dish-recipes/ ← Dish Recipes plugin (all files)
+/wp-content/themes/dish/          ← Dish theme (all files)
 ```
 
-**Evaluate every file against the project standards documented below. Report findings grouped by category. For each finding include:**
+**Evaluate every file against the project standards documented below. Prioritize findings by impact: security/data exposure, booking/payment correctness, concurrency/race conditions, production-scale queries and cache correctness, then lifecycle/reliability, accessibility, and maintainability. Report findings grouped by category. For each finding include:**
 
 - **Severity:** 🔴 Must fix · 🟡 Should fix · 🟢 Suggestion
 - **File path and line number(s)**
@@ -48,14 +49,16 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 
 ---
 
-## PART A — DISH EVENTS PLUGIN (`wp-content/plugins/dish-events/`)
+## PART A — PLUGINS (`wp-content/plugins/dish-events/`, `wp-content/plugins/dish-recipes/`)
+
+Apply the component-specific checks below to Dish Events and adapt them to each plugin's documented architecture, CPTs, services, data model, and integrations. Where a standard names a Dish Events class, verify the equivalent structure in other scoped plugins rather than skipping it.
 
 ### A1. PHP Strict Typing & Class Structure
 
 - Every `.php` file must have `declare(strict_types=1);` at the top.
 - All classes must be `final` unless inheritance is explicitly required.
 - All classes must be namespaced under `Dish\Events\*` following the namespace map:
-  - `Core` → Plugin, Loader, Activator, Deactivator, Updater
+  - `Core` → Plugin, Loader, Activator, Deactivator, Updater, ThemeIntegration, DishSchema, TitleDishEvents, GoogleReviews
   - `CPT` → ClassPost, ClassTemplatePost, ChefPost, BookingPost, FormatPost
   - `Admin` → Meta boxes, list tables, settings, reports, docs (+ `Admin\Panels` for tab panel renderers)
   - `Data` → Stateless repository classes (all DB queries)
@@ -97,22 +100,34 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 - **AJAX endpoints:** All `wp_ajax_` and `wp_ajax_nopriv_` handlers must be nonce-verified (`wp_verify_nonce()` or `check_ajax_referer()`).
 - **REST endpoints:** Every endpoint must have a proper `permission_callback`. Public endpoints use `__return_true` explicitly; admin endpoints must check capabilities.
 - **Account deletion:** Must perform timing-safe `hash_equals()` email comparison and reject requests from users with `edit_posts` capability (both client-side and server-side guard).
+- **Authorization:** Every state-changing action must verify a nonce and a capability appropriate to the target object. Do not rely on admin-screen visibility or a generic logged-in check.
+- **Booking and object access:** Verify guest-booking keys, booking links, REST responses, AJAX payloads, and post-ID parameters cannot be enumerated to expose or mutate another customer's records.
+- **Injection and dangerous flows:** Review SQL preparation, URL handling, redirects, uploads, SSRF candidates, unsafe deserialization/object injection, dynamic callbacks, and user-controlled `wp_kses`/shortcode content.
+- **Sensitive data:** Ensure REST/AJAX responses, localized JavaScript, HTML, emails, exceptions, and debug output do not expose credentials, private booking data, internal paths, or gateway details.
+- **Destructive and replayable actions:** Confirm deletion, refunds, status changes, imports, exports, and recurrence operations are capability-gated, idempotent where appropriate, and protected against replay or cross-request misuse.
 
 ---
 
 ### A5. Repository Pattern & Database Access
 
-- **All DB queries must go through stateless repository classes** in `Dish\Events\Data\`. Flag any direct `$wpdb`, `WP_Query`, `get_posts()`, or `get_post_meta()` calls found outside repository classes.
+- **All post/metadata/database access must go through stateless repository classes** in `Dish\Events\Data\`. Flag direct `$wpdb`, `WP_Query`, `get_posts()`, `get_post()`, post-meta reads/writes, or direct post inserts/updates outside repositories. Lifecycle schema operations in `Activator`, `Updater`, and `uninstall.php` are the explicit exceptions.
 - Repository classes must be stateless — only `static` methods, no constructor, no instance state.
 - Raw joins must use `$wpdb->prepare()`.
-- Verify all 7 repositories exist and cover their documented scope:
+- **Highest priority:** Detect N+1 queries and repeated metadata/post lookups in loops, templates, admin columns, dashboards, reports, notifications, and REST responses. Prefer batched repository methods, prepared view models, and primed caches.
+- **Highest priority:** Audit unbounded queries and `posts_per_page => -1`; production queries must have justified limits, pagination, or bounded processing.
+- **Highest priority:** Review large metadata loads, broad `IN` clauses, expensive joins, missing indexes, and aggregate/report queries for production-scale behavior.
+- Verify the repositories cover their documented scope:
   - `ClassRepository` → `dish_class` posts and meta
   - `ClassTemplateRepository` → `dish_class_template` posts and meta
   - `ChefRepository` → `dish_chef` posts and meta (with `exclude_team` / `team_only` support)
   - `BookingRepository` → `dish_booking` posts and meta
+  - `FormatRepository` → `dish_format` posts and meta
+  - `ProductRepository` → related WooCommerce product IDs
   - `TicketTypeRepository` → `dish_ticket_types` custom table
   - `CheckoutFieldRepository` → `dish_checkout_fields` custom table
   - `ReportsRepository` → aggregate queries for the Reports admin page
+  - `PostRepository` → generic WordPress post reads/writes
+  - `MetaRepository` → generic post-meta reads/writes
 
 ---
 
@@ -135,7 +150,8 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 
 - `Frontend::locate()` must check `{theme}/dish-events/{path}` before falling back to `dish-events/templates/{path}`.
 - Every template file must have a docblock documenting available variables.
-- Templates must not contain direct DB queries — all data must be prepared before the template is loaded.
+- Templates must not contain direct DB, post, or meta access — all data must be prepared before the template is loaded.
+- Every behavior/data-access change to a plugin template must also be applied to the matching active override under `{theme}/dish-events/{path}`, preserving intentional theme-specific markup.
 - Verify all expected template directories and files exist:
   - `account/` → login.php, register.php, profile.php
   - `booking/` → checkout.php, confirmation.php
@@ -158,6 +174,9 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 - Verify every paid booking is linked to a WooCommerce order, the booking amount is set on the hidden system product, and status changes release or reserve capacity correctly.
 - Verify unpaid online bookings expire and that free/manual bookings do not enter WooCommerce checkout.
 - Verify all 19 documented booking meta keys match the schema.
+- **Highest priority:** Review concurrency and race conditions around availability checks, capacity holds, checkout submission, expiration cleanup, payment callbacks, refunds, and cancellations. Capacity changes must be atomic or otherwise safe from overbooking.
+- **Highest priority:** Verify partial-failure recovery for booking creation, account creation, WooCommerce cart/order setup, status synchronization, and notification dispatch. Failed steps must not leave ambiguous or unrecoverable state.
+- Confirm duplicate submissions, repeated callbacks, stale browser sessions, retries, and double-clicks cannot create duplicate bookings, charges, reservations, or emails.
 
 ---
 
@@ -167,6 +186,8 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 - `dish_recurrence_parent_id` must be set on all children.
 - `RecurrenceManager::delete_series()` must cascade to all `child_ids` on parent trash/delete.
 - Verify JSON schema: `type`, `interval`, `days`, `ends`, `end_date`, `end_after`, `child_ids`.
+- **Highest priority:** Confirm recurrence generation and deletion are bounded, idempotent, and safe to rerun; repeated saves, imports, cron runs, or partial failures must not create duplicate children or orphan `child_ids`.
+- Verify child/meta synchronization cannot overwrite newer instance-specific changes or trigger recursive save hooks.
 
 ---
 
@@ -176,6 +197,8 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 - Private classes must return `"title": "Private Event"` and `"url": null`.
 - Responses must be cached in WP object cache for 5 min per unique `start/end/format_id` key, cache group `dish_events`.
 - `GET /wp-json/dish/v1/ping` must return `{"status": "ok"}`.
+- **Highest priority:** Verify cache keys include every response-varying parameter and authenticated/private context; validate expiration, invalidation, cache busting, and collision behavior when classes, bookings, formats, or settings change.
+- Ensure REST responses do not expose private customer, booking, payment, or unpublished administrative data and remain bounded under large result sets.
 
 ---
 
@@ -193,6 +216,9 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 - **Deactivator::deactivate()** → clear cron jobs only.
 - **uninstall.php** → drop custom tables, delete all `dish_*` wp_options, remove all plugin CPT posts.
 - `Updater::run()` must fire on every load, compare `dish_db_version`, run migrations sequentially. Schema changes go in migrations — **never** modify `Activator::create_tables()` for existing installs.
+- **Highest priority:** Review migrations as sequential, idempotent, resumable, and safe for existing production data. Confirm failures do not claim a version, partially corrupt data, or block activation.
+- Verify activation, deactivation, upgrade, uninstall, and rollback behavior, including rewrite rules, cron schedules, custom tables, options, products, CPT records, and multisite/network assumptions where applicable.
+- Review plugin compatibility against its documented minimum PHP, WordPress, and WooCommerce versions; flag unsupported syntax or APIs.
 
 ---
 
@@ -237,44 +263,38 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 ### B4. SEO & Cross-Component Integration
 
 - Schema graphs must be added via `add_filter('basecamp_schema_graphs', ...)`.
-- `DishSchema::init()` must be called from `Dish\Events\Core\ThemeIntegration` only when the class exists.
-- SEO titles for dish CPTs must be handled by `Basecamp\SEO\TitleDishEvents`.
+- `Dish\Events\Core\DishSchema::init()` must be called from `Dish\Events\Core\ThemeIntegration` only when the Basecamp schema class exists.
+- SEO titles for dish CPTs must be handled by `Dish\Events\Core\TitleDishEvents`, registered from `ThemeIntegration` through `Basecamp\SEO\TitleManager::register_extension()`.
 - Venue data flow: `dish_settings` → `ThemeIntegration::register_schema_filters()` → `basecamp_schema_*` filters → `Basecamp\SEO\Schema`.
-- **All theme/plugin bridge code must live in the plugin** (`includes/Core/class-theme-integration.php`), not in the theme's `functions.php`.
+- **All theme/plugin bridge code must live in the plugin** (`includes/Core/class-theme-integration.php` and other plugin integration classes), not in the theme's `functions.php`, generic SEO loader, or base templates. The theme may consume generic filters supplied by the plugin.
+- Audit canonical URLs, noindex handling, duplicate title/schema hooks, structured-data validity, Open Graph/Twitter metadata, stale CPT metadata, and conflicting output from SEO plugins.
+- Verify schema and social metadata use only public, published data and do not expose private events, unpublished bookings, internal URLs, or customer information.
 
 ---
 
 ### B5. Template HTML Quality
 
 - HTML must be semantic, accessible, and bloat-free. Verify proper use of landmarks, headings hierarchy, alt attributes, ARIA attributes where needed.
-- BEM naming for CSS classes (e.g. `card__picture`, `hero__img`).
+- Audit keyboard navigation, focus order/visibility, focus restoration, dialog behavior, form labels/errors, status announcements, dynamic content updates, color/contrast assumptions, and alternative controls for pointer-only interactions.
+- Review plugin calendars, carousels, galleries, checkout/account flows, admin screens, and interactive templates as complete keyboard and screen-reader workflows, not isolated markup.
 - Verify nearly all default WP frontend output is disabled via `inc/frontend/remove-bloat.php`.
 
 ---
 
-## PART C — ASSETS (`/assets/`)
-
-### C1. CSS / SCSS
-
-- SCSS uses Dart Sass `@use` / `@forward` — **not** `@import`. Flag any `@import` usage.
-- Barrel files must namespace partials: `@forward "header/global-header" as basecamp-header-*;`.
-- **All breakpoint mixin calls must be centralized** in `assets/css/scss/basecamp-base-layout/_responsive.scss`. Flag any `@include bp-*()` found inside component files.
-- Breakpoints are max-width: `bp-480`, `bp-600`, `bp-768`, `bp-920`, `bp-1024`, `bp-1280`, `bp-1440`.
-- No CSS frameworks — all styles are hand-coded.
-- Both `.scss` source and compiled `.min.css` output must be committed. No build pipeline — Live Sass Compiler handles compilation.
-- Never commit manually minified code.
-- CSS is loaded via raw `<link>` tags in `header.php` — **not** `wp_enqueue_style`. This is intentional for per-template performance control.
-- Critical CSS (`critical-css.min.css`) must be inlined via `file_get_contents()`.
-- Verify the three documented bundles exist: `critical-css.min.css`, `basecamp-base-layout.min.css`, `basecamp-global-layout.min.css`.
-
----
+## PART C — JAVASCRIPT (`/assets/js/` plus JavaScript contained in the plugin and theme scopes)
 
 ### C2. JavaScript
 
-- **No JS is active on the frontend yet.** `base.js` exists as a starter template but must not be wired to any page. Flag any frontend JS enqueue outside of the plugin's FullCalendar.
+- Audit all active JavaScript across the three in-scope areas, including shared assets, plugin assets, theme assets, admin scripts, frontend scripts, inline scripts, and WooCommerce integrations. Nothing should be excluded because a feature is considered mature, optional, or already working.
+- Verify every enqueued script is necessary for its execution context, has accurate dependencies, and is loaded only where required.
+- Audit frontend and admin asset payload, duplicate/minified loading, blocking behavior, script ordering, inline JavaScript, and unnecessary global configuration.
+- Verify browser compatibility, feature detection, progressive enhancement, and safe fallback behavior when an expected element, API, or third-party library is unavailable.
+- Check repeated initialization, duplicate event listeners, memory leaks, mutation-observer scope, stale selectors, and failure to tear down event/UI state.
+- Confirm client-side state cannot bypass server-side authorization, validation, capacity, or payment checks; protect state-changing UI against duplicate submissions.
+- Verify source and `.min.js` output remain behaviorally equivalent and that generated/localized configuration contains no secrets or sensitive private data.
 - FullCalendar.js lives in the **plugin** (`dish-events/assets/`) and is enqueued via `wp_enqueue_script` — verify it's not duplicated or moved to the theme.
-- jQuery is acceptable in **WP Admin only** — flag any jQuery usage on the frontend.
-- When JS is eventually written, it must follow the documented conventions in `base.js`:
+- jQuery is acceptable in **WP Admin only**, except for narrow WooCommerce frontend interoperability where core WooCommerce exposes a jQuery-only event bridge. Keep such usage isolated, dependency-guarded, and event-driven; do not use jQuery for general frontend DOM work or replace WooCommerce lifecycle events with broad mutation observers.
+- JavaScript must follow the documented conventions in `base.js`:
   - IIFE module pattern: `var dish = dish || {}; window.dish = (function(window, document){ ... })(window, document);`
   - `"use strict"` at the top of every IIFE
   - DOM caching with `const` at module top — no re-querying in loops or handlers
@@ -314,17 +334,40 @@ A comprehensive, reusable prompt for periodic code reviews of the dish-live proj
 | Global functions | `basecamp_*` | `basecamp_get_link_list()` |
 | Hooks | `basecamp_*` (theme), `dish_*` (plugin) | `basecamp_schema_graphs`, `dish_events_loaded` |
 | Text domains | `basecamp` (theme), `dish-events` (plugin) | |
-| CSS classes | BEM | `card__picture`, `hero__img` |
 | WP core classes inside a namespace | Prefix with `\` | `\WP_Query`, `\WP_Post` |
 
 ---
 
 ### D3. Build Status Awareness
 
-- This is an **early-stage build** — single admin user, no custom roles beyond `subscriber` / `administrator`.
+- This is a **mature, production-oriented build**. Audit every documented feature and in-scope subsystem fully; do not limit findings based on development stage or implementation maturity.
 - Payments use **WooCommerce**. Preserve the gateway-neutral bridge and do not add direct gateway credential handling to Dish Events.
-- Frontend JS is **not active** — do not suggest wiring JS unless explicitly requested.
-- The goal is **simple, clean, efficient, understandable code** — flag any over-engineering.
+- Frontend, admin, plugin, theme, and integration JavaScript are active and must all be reviewed fully.
+- The goal remains **simple, secure, efficient, maintainable code** — flag over-engineering, duplicated behavior, stale implementation patterns, and unnecessary complexity.
+
+### D4. Reliability, Operations & Validation
+
+- Audit error handling for WordPress, repository, `$wpdb`, WooCommerce, REST, AJAX, cron, email, and external-service failures. Do not silently suppress failures that leave inconsistent or ambiguous state.
+- **Highest priority:** Cron jobs and callbacks must be bounded, idempotent, retry-safe, and free of duplicate side effects; check overlap, stale records, partial runs, and lock/race behavior.
+- Confirm emails, notifications, recurrence generation, cleanup, and migration tasks do not run duplicate side effects after retries, repeated hooks, or overlapping requests.
+- Review plugin/template override compatibility and behavioral parity after shared changes.
+- Report validation performed: PHP/JavaScript syntax checks, targeted tests, static searches, runtime/integration testing, manual flows, and any unverified production behavior.
+- Distinguish confirmed findings from static-review limitations. Runtime-only concerns must be explicitly listed rather than treated as passed or silently omitted.
+
+### D5. New Component Readiness & Cross-Plugin Scope
+
+Apply these standards to every plugin or other component proposed for permanent project audit scope before its directory is added to the scope list.
+
+- **Public visibility:** Every repository/template/shortcode/archive endpoint must reject non-public, unpublished, private, draft, or trashed records unless the authenticated requester has explicit authorization.
+- **Attachment authorization:** Validate attachment post type, object ownership/access, MIME type, URL context, and intended visibility before storing or exposing attachment IDs. Private resources require an authorized download handler rather than a raw upload URL.
+- **Relationship integrity:** Validate related post IDs, post types, statuses, duplicates, cardinality limits, and stale references. Relationship storage must be queryable and scalable for planned filtering and expansion; avoid JSON `LIKE` joins for production relationships.
+- **Query scalability:** Related-content, reverse-lookup, admin picker, reporting, and template queries must be bounded and cacheable. Flag N+1 lookups, `posts_per_page => -1`, and unindexed reverse metadata relationships.
+- **Lifecycle contract:** Every component must document and implement activation, upgrade/migrations, deactivation, uninstall, rewrite/cron cleanup, and whether authored content survives uninstall. Versioned schema changes must be idempotent.
+- **Template ownership:** Plugin defaults and every active theme override must remain behaviorally aligned for data access, escaping, accessibility, and feature changes. Introduce prepared view models rather than allowing overrides to query posts/meta directly.
+- **Integration boundary:** Cross-component features must use explicit filters, actions, service APIs, or repositories. Components must not depend directly on another component's private implementation, options, templates, or backup directories.
+- **Asset parity:** Enqueued source/minified assets, inline scripts, admin behavior, and third-party libraries must follow one documented loading/versioning strategy and be behaviorally equivalent.
+- **Documentation baseline:** Architecture, data model, shortcode/API contracts, pages/URLs, settings, permissions, media rules, relationship cardinality, and uninstall behavior must match the implementation before the component enters permanent scope.
+- **Expansion readiness:** Review new component work for likely filter collections, taxonomy growth, relationship volume, schema evolution, admin control scale, cache invalidation, and backward compatibility before feature development begins.
 
 <!-- ============================================================ -->
 <!-- ==================== END OF PROMPT ========================= -->

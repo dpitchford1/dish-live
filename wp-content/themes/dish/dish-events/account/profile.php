@@ -81,20 +81,20 @@ $bookings = BookingRepository::get_for_customer( $email, 'any', (int) $user->ID 
 
 			<ul class="dish-booking-list">
 				<?php foreach ( $bookings as $booking ) :
-					$class_id  = (int) get_post_meta( $booking->ID, 'dish_class_id', true );
-					$class_obj = $class_id ? get_post( $class_id ) : null;
-					$start     = $class_id ? (int) get_post_meta( $class_id, 'dish_start_datetime', true ) : 0;
+					$class_id  = (int) \Dish\Events\Data\MetaRepository::get( $booking->ID, 'dish_class_id', true );
+					$class_obj = $class_id ? \Dish\Events\Data\PostRepository::get( $class_id ) : null;
+					$start     = $class_id ? (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_start_datetime', true ) : 0;
 
 					// Template title for the class.
-					$template_id  = $class_id ? (int) get_post_meta( $class_id, 'dish_template_id', true ) : 0;
-					$template_obj = $template_id ? get_post( $template_id ) : null;
+					$template_id  = $class_id ? (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_template_id', true ) : 0;
+					$template_obj = $template_id ? \Dish\Events\Data\PostRepository::get( $template_id ) : null;
 					$class_title  = $template_obj
 						? $template_obj->post_title
 						: ( $class_obj ? $class_obj->post_title : __( 'Class', 'dish-events' ) );
 
 					$status      = get_post_status( $booking->ID );
-					$qty         = (int) get_post_meta( $booking->ID, 'dish_ticket_qty', true );
-					$total_cents = (int) get_post_meta( $booking->ID, 'dish_ticket_total_cents', true );
+					$qty         = (int) \Dish\Events\Data\MetaRepository::get( $booking->ID, 'dish_ticket_qty', true );
+					$total_cents = (int) \Dish\Events\Data\MetaRepository::get( $booking->ID, 'dish_ticket_total_cents', true );
 
 					// Build the booking details URL.
 					$details_page_id = (int) ( $dish_settings['booking_details_page'] ?? 0 );

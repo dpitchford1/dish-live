@@ -71,11 +71,11 @@ final class MenuMetaBox {
 	// -------------------------------------------------------------------------
 
 	public function render( WP_Post $post ): void {
-		$menu_items      = (string) get_post_meta( $post->ID, 'dish_menu_items',            true );
-		$dietary_saved   = (array)  json_decode( get_post_meta( $post->ID, 'dish_menu_dietary_flags',   true ) ?: '[]', true );
-		$friendly_saved  = (array)  json_decode( get_post_meta( $post->ID, 'dish_menu_friendly_for',    true ) ?: '[]', true );
-		$custom_dietary  = (array)  json_decode( get_post_meta( $post->ID, 'dish_menu_custom_dietary',  true ) ?: '[]', true );
-		$custom_friendly = (array)  json_decode( get_post_meta( $post->ID, 'dish_menu_custom_friendly', true ) ?: '[]', true );
+		$menu_items      = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_menu_items',            true );
+		$dietary_saved   = (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_menu_dietary_flags',   true ) ?: '[]', true );
+		$friendly_saved  = (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_menu_friendly_for',    true ) ?: '[]', true );
+		$custom_dietary  = (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_menu_custom_dietary',  true ) ?: '[]', true );
+		$custom_friendly = (array)  json_decode( \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_menu_custom_friendly', true ) ?: '[]', true );
 
 		wp_nonce_field( 'dish_menu_save_' . $post->ID, 'dish_menu_nonce' );
 		?>
@@ -199,9 +199,9 @@ final class MenuMetaBox {
 		// Menu items — stored as a sanitized newline-separated string.
 		$menu_items = sanitize_textarea_field( wp_unslash( $_POST['dish_menu_items'] ?? '' ) );
 		if ( $menu_items ) {
-			update_post_meta( $post_id, 'dish_menu_items', $menu_items );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_menu_items', $menu_items );
 		} else {
-			delete_post_meta( $post_id, 'dish_menu_items' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_menu_items' );
 		}
 
 		// Dietary flags — whitelist against known keys.
@@ -209,14 +209,14 @@ final class MenuMetaBox {
 			array_map( 'sanitize_key', (array) ( $_POST['dish_menu_dietary_flags'] ?? [] ) ),
 			array_keys( self::DIETARY_FLAGS )
 		) );
-		update_post_meta( $post_id, 'dish_menu_dietary_flags', wp_json_encode( $dietary ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_menu_dietary_flags', wp_json_encode( $dietary ) );
 
 		// Friendly-for — whitelist against known keys.
 		$friendly = array_values( array_intersect(
 			array_map( 'sanitize_key', (array) ( $_POST['dish_menu_friendly_for'] ?? [] ) ),
 			array_keys( self::FRIENDLY_FOR )
 		) );
-		update_post_meta( $post_id, 'dish_menu_friendly_for', wp_json_encode( $friendly ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_menu_friendly_for', wp_json_encode( $friendly ) );
 
 		// Custom dietary labels — free-text, sanitized.
 		$custom_dietary = array_values( array_filter( array_map(
@@ -224,9 +224,9 @@ final class MenuMetaBox {
 			array_map( 'wp_unslash', (array) ( $_POST['dish_menu_custom_dietary'] ?? [] ) )
 		) ) );
 		if ( $custom_dietary ) {
-			update_post_meta( $post_id, 'dish_menu_custom_dietary', wp_json_encode( $custom_dietary ) );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_menu_custom_dietary', wp_json_encode( $custom_dietary ) );
 		} else {
-			delete_post_meta( $post_id, 'dish_menu_custom_dietary' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_menu_custom_dietary' );
 		}
 
 		// Custom friendly-for labels — free-text, sanitized.
@@ -235,9 +235,9 @@ final class MenuMetaBox {
 			array_map( 'wp_unslash', (array) ( $_POST['dish_menu_custom_friendly'] ?? [] ) )
 		) ) );
 		if ( $custom_friendly ) {
-			update_post_meta( $post_id, 'dish_menu_custom_friendly', wp_json_encode( $custom_friendly ) );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_menu_custom_friendly', wp_json_encode( $custom_friendly ) );
 		} else {
-			delete_post_meta( $post_id, 'dish_menu_custom_friendly' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_menu_custom_friendly' );
 		}
 	}
 }

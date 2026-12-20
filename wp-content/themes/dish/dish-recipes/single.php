@@ -5,8 +5,7 @@
  * Loaded by TemplateLoader for is_singular('dish_recipe').
  * Theme override: {theme}/dish-recipes/single.php
  *
- * Available via the global WP loop:
- *   get_the_ID(), get_the_title(), get_the_content(), etc.
+ * Recipe-specific view data is prepared by RecipeRepository.
  *
  * @package Dish\Recipes
  */
@@ -24,27 +23,23 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 
-	$recipe_id   = get_the_ID();
-	$prep_time   = (int) get_post_meta( $recipe_id, 'dish_recipe_prep_time',  true );
-	$cook_time   = (int) get_post_meta( $recipe_id, 'dish_recipe_cook_time',  true );
-	$total_time  = (int) get_post_meta( $recipe_id, 'dish_recipe_total_time', true );
-	$yield       = get_post_meta( $recipe_id, 'dish_recipe_yield',      true );
-	$difficulty  = get_post_meta( $recipe_id, 'dish_recipe_difficulty', true );
-	$cuisine     = get_post_meta( $recipe_id, 'dish_recipe_cuisine',    true );
-	$course      = get_post_meta( $recipe_id, 'dish_recipe_course',     true );
-	$notes       = get_post_meta( $recipe_id, 'dish_recipe_notes',      true );
-	$pdf_id      = (int) get_post_meta( $recipe_id, 'dish_recipe_pdf_id', true );
-	$ingredients = RecipeRepository::get_ingredients( $recipe_id );
-	$method      = RecipeRepository::get_method( $recipe_id );
-
-	$dietary_raw = get_post_meta( $recipe_id, 'dish_recipe_dietary_flags', true );
-	$dietary     = $dietary_raw ? (array) json_decode( $dietary_raw, true ) : [];
-
-	$computed_total = $total_time ?: ( $prep_time + $cook_time );
-
-	$difficulty_labels = [ 'easy' => 'Easy', 'medium' => 'Medium', 'advanced' => 'Advanced' ];
-	$recipe_tags       = get_the_terms( $recipe_id, 'dish_recipe_tag' );
-	$recipe_tags       = ( is_array( $recipe_tags ) ) ? $recipe_tags : [];
+	$recipe_id         = RecipeRepository::get_current_recipe_id();
+	$recipe_data       = RecipeRepository::get_single_view_data( $recipe_id );
+	$prep_time         = $recipe_data['prep_time'];
+	$cook_time         = $recipe_data['cook_time'];
+	$total_time        = $recipe_data['total_time'];
+	$yield             = $recipe_data['yield'];
+	$difficulty        = $recipe_data['difficulty'];
+	$cuisine           = $recipe_data['cuisine'];
+	$course            = $recipe_data['course'];
+	$notes             = $recipe_data['notes'];
+	$pdf_url           = $recipe_data['pdf_url'];
+	$ingredients       = $recipe_data['ingredients'];
+	$method            = $recipe_data['method'];
+	$dietary           = $recipe_data['dietary'];
+	$computed_total    = $recipe_data['computed_total'];
+	$difficulty_labels = $recipe_data['difficulty_labels'];
+	$recipe_tags       = $recipe_data['tags'];
 	?>
 
 <?php /* ── Hero ─────────────────────────────────────────── */ ?>
@@ -71,15 +66,9 @@ while ( have_posts() ) :
 
 <?php /* ── Filter by Category ─────────────────────────────────────────── */ ?>
 <?php
-$categories = get_terms( [
-    'taxonomy'   => 'dish_recipe_category',
-    'hide_empty' => true,
-    'orderby'    => 'name',
-] );
-if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) :
-    // On a single recipe, highlight the recipe's own category.
-    $recipe_terms   = get_the_terms( $recipe_id, 'dish_recipe_category' );
-    $current_cat_id = ( $recipe_terms && ! is_wp_error( $recipe_terms ) ) ? $recipe_terms[0]->term_id : 0;
+$categories = $recipe_data['categories'];
+if ( ! empty( $categories ) ) :
+    $current_cat_id = $recipe_data['category_id'];
     $subnav_items = [ [
         'title'   => __( 'All', 'dish-recipes' ),
         'url'     => get_post_type_archive_link( 'dish_recipe' ),
@@ -87,14 +76,10 @@ if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) :
         'class'   => 'recipe-filter-btn',
     ] ];
     foreach ( $categories as $cat ) {
-        $category_link = get_term_link( $cat );
-        if ( is_wp_error( $category_link ) ) {
-            continue;
-        }
         $subnav_items[] = [
-            'title'   => $cat->name,
-            'url'     => $category_link,
-            'current' => $current_cat_id && $current_cat_id === $cat->term_id,
+            'title'   => $cat['name'],
+            'url'     => $cat['url'],
+            'current' => $current_cat_id && $current_cat_id === $cat['id'],
             'class'   => 'recipe-filter-btn',
         ];
     }
@@ -110,10 +95,10 @@ endif;
     <div class="grid-general grid--2col">
 
     <div class="content--region feature-content">
-        <h1 class="section-title sizes-lg"><?php the_title(); ?></h1>
+        <h1 class="section-title sizes-lg"><?php echo esc_html( $recipe_data['title'] ); ?></h1>
         <?php /* ── The Content ─────────────────────────────────────────── */ ?>
-        <?php $content = get_the_content(); if ( $content ) : ?>
-            <?php the_content(); ?>
+        <?php if ( $recipe_data['content'] ) : ?>
+            <?php echo $recipe_data['content']; ?>
         <?php endif; ?>
 
         <div class="content--region recipe-meta--table">
@@ -185,25 +170,25 @@ endif;
             <ul class="recipe-tags inline--list">
                 <?php foreach ( $recipe_tags as $recipe_tag ) : ?>
                     <li>
-                        <a href="<?php echo esc_url( get_term_link( $recipe_tag ) ); ?>" class="recipe-tag">#<?php echo esc_html( $recipe_tag->name ); ?></a>
+                        <a href="<?php echo esc_url( $recipe_tag['url'] ); ?>" class="recipe-tag">#<?php echo esc_html( $recipe_tag['name'] ); ?></a>
                     </li>
                 <?php endforeach; ?>
             </ul>
         </nav>
         <?php endif; ?>
         <?php /* ── Legacy PDF Download ─────────────────────────────────────────── */ ?>
-            <?php if ( $pdf_id ) : $pdf_url = wp_get_attachment_url( $pdf_id ); if ( $pdf_url ) : ?>
+            <?php if ( $pdf_url ) : ?>
             <p class="recipe-single__pdf">
                 <a href="<?php echo esc_url( $pdf_url ); ?>" class="button button--secondary" target="_blank" rel="noopener" download="Download PDF"><?php esc_html_e( 'Download PDF', 'dish-recipes' ); ?></a>
             </p>
-            <?php endif; endif; ?>
+            <?php endif; ?>
         </div>
 
 
     </div>
     <div class="content--region">
-        <?php if ( has_post_thumbnail( $recipe_id ) ) : ?>
-            <?php echo wp_get_attachment_image( get_post_thumbnail_id( $recipe_id ), 'basecamp-img-sm', false, [ 'loading' => 'lazy', 'class' => 'card--img' ] ); ?>
+        <?php if ( $recipe_data['thumbnail_id'] ) : ?>
+            <?php echo wp_get_attachment_image( $recipe_data['thumbnail_id'], 'basecamp-img-sm', false, [ 'loading' => 'lazy', 'class' => 'card--img' ] ); ?>
         <?php endif; ?>
     </div>
 
@@ -219,112 +204,6 @@ endif;
     <main id="main-content" class="main--content inner--content">
 
         <article class="" id="recipe-<?php echo (int) $recipe_id; ?>">
-            <?php /*<div class="grid-general grid--2col the-content">
-             ── The Content ─────────────────────────────────────────── */ ?>
-            <?php /*<?php $content = get_the_content(); if ( $content ) : ?>
-                <?php the_content(); ?>
-            <?php endif; ?>
-
-            <?php if ( has_post_thumbnail( $recipe_id ) ) : ?>
-                <?php echo wp_get_attachment_image( get_post_thumbnail_id( $recipe_id ), 'basecamp-img-s', false, [ 'loading' => 'lazy', 'class' => 'card--img' ] ); ?>
-            <?php endif; ?>
-            </div> <!-- .grid-general.grid--2col -->
-
-        <?php if ( has_excerpt() ) : ?>
-            <!-- <div class="recipe-single__excerpt"><?php the_excerpt(); ?></div> -->
-        <?php endif; ?>
-
-             ── Meta Strip ─────────────────────────────────────────── */ ?>
-            <?php /*<div class="content--region recipe-meta--table">
-                <h2 class="section--title"><?php esc_html_e( 'Recipe Overview', 'dish-recipes' ); ?></h2>
-                <ul class="is--flex-list" aria-label="<?php esc_attr_e( 'Recipe Overview', 'dish-events' ); ?>">
-
-                
-                <!-- <li><span class="label"><?php esc_html_e( 'Format', 'dish-events' ); ?></span> <span class="dish-template-format" style="color: <?php echo esc_attr( $format_color ); ?>;"><?php echo esc_html( $format->post_title ); ?></span></li> -->
-
-                <?php if ( $prep_time ) : ?>
-                    <li>
-                        <span class="label"><?php esc_html_e( 'Prep Time:', 'dish-recipes' ); ?></span>
-                        <span class="value"><?php echo (int) $prep_time; ?> <?php esc_html_e( 'min', 'dish-recipes' ); ?></span>
-                    </li>
-                <?php endif; ?>
-
-                <?php if ( $cook_time ) : ?>
-                    <li>
-                        <span class="label"><?php esc_html_e( 'Cook Time:', 'dish-recipes' ); ?></span>
-                        <span class="value"><?php echo (int) $cook_time; ?> <?php esc_html_e( 'min', 'dish-recipes' ); ?></span>
-                    </li>
-                <?php endif; ?>
-
-                <?php if ( $computed_total ) : ?>
-                    <li>
-                        <span class="label"><?php esc_html_e( 'Total Time:', 'dish-recipes' ); ?></span>
-                        <span class="value"><?php echo (int) $computed_total; ?> <?php esc_html_e( 'min', 'dish-recipes' ); ?></span>
-                    </li>
-                <?php endif; ?>
-
-                <?php if ( $yield ) : ?>
-                    <li>
-                        <span class="label"><?php esc_html_e( 'Yield:', 'dish-recipes' ); ?></span>
-                        <span class="value"><?php echo esc_html( $yield ); ?></span>
-                    </li>
-                <?php endif; ?>
-
-                <?php if ( $difficulty && isset( $difficulty_labels[ $difficulty ] ) ) : ?>
-                    <li>
-                        <span class="label"><?php esc_html_e( 'Difficulty:', 'dish-recipes' ); ?></span>
-                        <span class="value recipe-difficulty--<?php echo esc_attr( $difficulty ); ?>">
-                            <?php echo esc_html( $difficulty_labels[ $difficulty ] ); ?>
-                        </span>
-                    </li>
-                <?php endif; ?>
-
-                <?php if ( $cuisine ) : ?>
-                    <li>
-                        <span class="label"><?php esc_html_e( 'Cuisine:', 'dish-recipes' ); ?></span>
-                        <span class="value"><?php echo esc_html( $cuisine ); ?></span>
-                    </li>
-                <?php endif; ?>
-
-                 ── Legacy PDF Download ─────────────────────────────────────────── 
-    <?php if ( $pdf_id ) :
-        $pdf_url = wp_get_attachment_url( $pdf_id );
-        if ( $pdf_url ) :
-            ?>
-        <li class="recipe-single__pdf">
-            <a href="<?php echo esc_url( $pdf_url ); ?>" target="_blank" rel="noopener" download="Download PDF"><?php esc_html_e( 'Download PDF', 'dish-recipes' ); ?></a>
-        </li>
-        <?php
-        endif;
-    endif;
-    ?>
-                </ul>*/ ?>
-                <?php /* ── Dietary Flags ─────────────────────────────────────────── 
-            <?php if ( ! empty( $dietary ) ) : ?>
-                <div class="dietary--meta-flags txt--sm">
-                    <p><em><?php esc_html_e( 'Dietary Flags: ', 'dish-recipes' ); ?></em>
-                    <?php foreach ( $dietary as $flag ) : ?>
-                        <span class="recipe-dietary-badge recipe-dietary-badge--<?php echo esc_attr( $flag ); ?>">
-                            <?php echo esc_html( ucwords( str_replace( '-', ' ', $flag ) ) ); ?>, 
-                        </span>
-                    <?php endforeach; ?>
-                    </p>
-                </div>
-            <?php endif; ?>
-                <?php if ( ! empty( $recipe_tags ) ) : ?>
-                <nav class="recipe-tags--list txt--sm" aria-label="<?php esc_attr_e( 'Recipe tags', 'dish-recipes' ); ?>">
-                    <span class="recipe-tags__label"><?php esc_html_e( 'Filed under:', 'dish-recipes' ); ?></span>
-                    <ul class="recipe-tags inline--list">
-                        <?php foreach ( $recipe_tags as $recipe_tag ) : ?>
-                            <li>
-                                <a href="<?php echo esc_url( get_term_link( $recipe_tag ) ); ?>" class="recipe-tag">#<?php echo esc_html( $recipe_tag->name ); ?></a>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                </nav>
-            <?php endif; ?>
-            </div>*/ ?>
-
             <?php /* ── Ingredients ─────────────────────────────────────────── */ ?>
             <?php if ( ! empty( $ingredients ) ) : ?>
                 <section class="recipe--details">
@@ -409,15 +288,8 @@ endif;
     <?php /* ── Related Class Templates (if dish-events active) ─────────────────────────────────────────── */ ?>
     <?php
     if ( defined( 'DISH_EVENTS_VERSION' ) ) :
-        $template_ids = RecipeRepository::get_template_ids( $recipe_id );
-        if ( ! empty( $template_ids ) ) :
-            $class_templates = get_posts( [
-                'post_type'      => 'dish_class_template',
-                'post_status'    => 'publish',
-                'post__in'       => $template_ids,
-                'posts_per_page' => count( $template_ids ),
-                'orderby'        => 'post__in',
-            ] );
+        $class_templates = $recipe_data['class_templates'];
+        if ( ! empty( $class_templates ) ) :
             ?>
         <section class="aside-section aside-recipes">
             <h3 class="aside-heading"><?php esc_html_e( 'This Recipe Is Featured In', 'dish-recipes' ); ?></h3>
@@ -425,15 +297,13 @@ endif;
             <?php foreach ( $class_templates as $tmpl ) : ?>
                 <article class="styled-list--mini">
                     <!-- class img -->
-                    <?php if ( has_post_thumbnail( $tmpl->ID ) ) : ?>
-                        <a href="<?php echo esc_url( get_permalink( $tmpl->ID ) ); ?>" tabindex="-1" aria-hidden="true">
-                            <?php //echo get_the_post_thumbnail( $tmpl->ID, 'thumbnail' ); ?>
-
-                            <?php echo wp_get_attachment_image( get_post_thumbnail_id( $tmpl->ID ), 'basecamp-img-sq-sm', false, [ 'class' => 'styled-list--mini-img', 'loading' => 'lazy' ] ); ?>
+                    <?php if ( $tmpl['thumbnail_id'] ) : ?>
+                        <a href="<?php echo esc_url( $tmpl['url'] ); ?>" tabindex="-1" aria-hidden="true">
+                            <?php echo wp_get_attachment_image( $tmpl['thumbnail_id'], 'basecamp-img-sq-sm', false, [ 'class' => 'styled-list--mini-img', 'loading' => 'lazy' ] ); ?>
                         </a>
                     <?php endif; ?>
                     <div class="styled-list--mini-body">
-                        <h4 class="styled-list--mini-title"><a href="<?php echo esc_url( get_permalink( $tmpl->ID ) ); ?>"><?php echo esc_html( $tmpl->post_title ); ?></a></h4>
+                        <h4 class="styled-list--mini-title"><a href="<?php echo esc_url( $tmpl['url'] ); ?>"><?php echo esc_html( $tmpl['title'] ); ?></a></h4>
                     </div>
                 </article>
             <?php endforeach; ?>

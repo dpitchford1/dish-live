@@ -112,6 +112,29 @@
   color: #646970;
 }
 
+.dish-reorder-controls {
+  display: inline-flex;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.dish-reorder-controls .button-link {
+  min-width: 20px;
+  min-height: 24px;
+  padding: 0;
+  text-align: center;
+}
+
+.dish-reorder-controls .button-link:focus-visible {
+  outline: 2px solid #2271b1;
+  outline-offset: 1px;
+}
+
+.dish-reorder-controls .button-link:disabled {
+  color: #a7aaad;
+  cursor: default;
+}
+
 .dish-section-block.dish-dragging,
 .dish-ingredient-row.dish-dragging,
 .dish-method-step.dish-dragging {

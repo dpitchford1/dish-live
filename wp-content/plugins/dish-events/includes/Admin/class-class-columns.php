@@ -156,7 +156,7 @@ final class ClassColumns {
 				}
 				$links = [];
 				foreach ( $ids as $chef_id ) {
-					$chef = get_post( $chef_id );
+					$chef = \Dish\Events\Data\PostRepository::get( $chef_id );
 					if ( $chef instanceof \WP_Post ) {
 						$links[] = '<a href="' . esc_url( get_edit_post_link( $chef_id ) ?? '' ) . '">'
 							. esc_html( $chef->post_title ) . '</a>';
@@ -182,7 +182,7 @@ final class ClassColumns {
 				// Format lives on the template, not directly on the class instance.
 				$tpl_id    = (int) ClassRepository::get_meta( $post_id, 'dish_template_id', 0 );
 				$fmt_id    = $tpl_id ? (int) ClassTemplateRepository::get_meta( $tpl_id, 'dish_format_id', 0 ) : 0;
-				$fmt_post  = $fmt_id ? get_post( $fmt_id ) : null;
+				$fmt_post  = $fmt_id ? \Dish\Events\Data\PostRepository::get( $fmt_id ) : null;
 				if ( $fmt_post instanceof \WP_Post ) {
 					echo esc_html( $fmt_post->post_title );
 				} else {
@@ -385,12 +385,12 @@ final class ClassColumns {
 	 * @return int|false New post ID or false on failure.
 	 */
 	private function duplicate_class( int $post_id ): int|false {
-		$post = get_post( $post_id );
+		$post = \Dish\Events\Data\PostRepository::get( $post_id );
 		if ( ! $post instanceof \WP_Post ) {
 			return false;
 		}
 
-		$new_id = wp_insert_post( [
+		$new_id = \Dish\Events\Data\PostRepository::insert( [
 			'post_title'   => $post->post_title . ' ' . __( '(Copy)', 'dish-events' ),
 			'post_content' => $post->post_content,
 			'post_excerpt' => $post->post_excerpt,
@@ -422,7 +422,7 @@ final class ClassColumns {
 			}
 			// Use update_post_meta so duplicating a class that already has meta
 			// cannot stack duplicate rows if the save hook fires alongside this.
-			update_post_meta( $new_id, $key, maybe_unserialize( $values[0] ) );
+			\Dish\Events\Data\MetaRepository::set( $new_id, $key, maybe_unserialize( $values[0] ) );
 		}
 
 		// Copy taxonomy terms.

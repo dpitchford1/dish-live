@@ -39,7 +39,7 @@ final class FormatView {
 		$order  = strtoupper( (string) $atts['order'] ) === 'DESC' ? 'DESC' : 'ASC';
 		$limit  = (int) $atts['limit'];
 
-		$formats = get_posts( [
+		$formats = \Dish\Events\Data\PostRepository::query( [
 			'post_type'      => 'dish_format',
 			'post_status'    => 'publish',
 			'posts_per_page' => $limit,
@@ -104,7 +104,7 @@ final class FormatView {
 
 		// private_only="1" — auto-resolve to the first private format.
 		if ( ! empty( $atts['private_only'] ) ) {
-			$private_formats = get_posts( [
+			$private_formats = \Dish\Events\Data\PostRepository::query( [
 				'post_type'      => 'dish_format',
 				'post_status'    => 'publish',
 				'posts_per_page' => 1,
@@ -127,7 +127,7 @@ final class FormatView {
 		$order     = strtoupper( (string) $atts['order'] ) === 'DESC' ? 'DESC' : 'ASC';
 		$col_count = max( 2, min( 5, (int) $atts['columns'] ) );
 
-		$templates = get_posts( [
+		$templates = \Dish\Events\Data\PostRepository::query( [
 			'post_type'      => 'dish_class_template',
 			'post_status'    => 'publish',
 			'posts_per_page' => (int) $atts['limit'],

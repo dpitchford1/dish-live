@@ -29,21 +29,21 @@ while ( have_posts() ) :
 	the_post();
 
 	$template_id = get_the_ID();
-	$format_id    = (int) get_post_meta( $template_id, 'dish_format_id', true );
-	$format       = $format_id ? get_post( $format_id ) : null;
-	$format_color = $format ? ( (string) get_post_meta( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
+	$format_id    = (int) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_format_id', true );
+	$format       = $format_id ? \Dish\Events\Data\PostRepository::get( $format_id ) : null;
+	$format_color = $format ? ( (string) \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
 
 	// ── Specific instance requested (calendar / card click via ?class_id=N) ──
 	$requested_class_id = absint( $_GET['class_id'] ?? 0 );
 	$requested_class    = null;
 	if ( $requested_class_id ) {
-		$candidate = get_post( $requested_class_id );
+		$candidate = \Dish\Events\Data\PostRepository::get( $requested_class_id );
 		// Validate: must be a published dish_class belonging to this template.
 		if (
 			$candidate &&
 			$candidate->post_type   === 'dish_class' &&
 			$candidate->post_status === 'publish' &&
-			(int) get_post_meta( $candidate->ID, 'dish_template_id', true ) === $template_id
+			(int) \Dish\Events\Data\MetaRepository::get( $candidate->ID, 'dish_template_id', true ) === $template_id
 		) {
 			$requested_class = $candidate;
 		}
@@ -54,14 +54,14 @@ while ( have_posts() ) :
 	$price_cents = $ticket_type ? (int) $ticket_type->price_cents : 0;
 	$sale_cents  = ( $ticket_type && $ticket_type->sale_price_cents ) ? (int) $ticket_type->sale_price_cents : 0;
 	$capacity     = $ticket_type ? (int) $ticket_type->capacity : 0;
-	$booking_type    = (string) get_post_meta( $template_id, 'dish_booking_type', true ) ?: 'online';
+	$booking_type    = (string) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_booking_type', true ) ?: 'online';
 	$is_enquiry      = ( $booking_type === 'enquiry' );
-	$is_guest_chef   = (bool)   get_post_meta( $template_id, 'dish_is_guest_chef',   true );
-	$guest_chef_name = (string) get_post_meta( $template_id, 'dish_guest_chef_name', true );
-	$guest_chef_role = (string) get_post_meta( $template_id, 'dish_guest_chef_role', true );
+	$is_guest_chef   = (bool)   \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_is_guest_chef',   true );
+	$guest_chef_name = (string) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_guest_chef_name', true );
+	$guest_chef_role = (string) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_guest_chef_role', true );
 
 	// ── First upcoming public instance (source of duration + details data) ─────────
-	$first_arr = get_posts( [
+	$first_arr = \Dish\Events\Data\PostRepository::query( [
 		'post_type'      => 'dish_class',
 		'post_status'    => 'publish',
 		'posts_per_page' => 1,
@@ -93,14 +93,14 @@ while ( have_posts() ) :
 
 	// ── Display class: specific if URL param provided, else first upcoming ────────────
 	$display_class    = $requested_class ?? $first;
-	$display_start    = $display_class ? (int) get_post_meta( $display_class->ID, 'dish_start_datetime', true ) : 0;
+	$display_start    = $display_class ? (int) \Dish\Events\Data\MetaRepository::get( $display_class->ID, 'dish_start_datetime', true ) : 0;
 	$related_products = $display_start > time() ? ProductRepository::get_related_products( $display_class->ID ) : [];
 
 	// ── Duration ──────────────────────────────────────────────────────────────────────────
 	$duration_label = '';
 	if ( $first ) {
-		$inst_start = (int) get_post_meta( $first->ID, 'dish_start_datetime', true );
-		$inst_end   = (int) get_post_meta( $first->ID, 'dish_end_datetime',   true );
+		$inst_start = (int) \Dish\Events\Data\MetaRepository::get( $first->ID, 'dish_start_datetime', true );
+		$inst_end   = (int) \Dish\Events\Data\MetaRepository::get( $first->ID, 'dish_end_datetime',   true );
 		if ( $inst_start && $inst_end && $inst_end > $inst_start ) {
 			$mins = (int) round( ( $inst_end - $inst_start ) / 60 );
 			$h    = intdiv( $mins, 60 );
@@ -123,7 +123,7 @@ while ( have_posts() ) :
 	$chefs = [];
 	if ( $first ) {
 		foreach ( ClassRepository::get_chef_ids( $first->ID ) as $cid ) {
-			$chef = get_post( $cid );
+			$chef = \Dish\Events\Data\PostRepository::get( $cid );
 			if ( $chef && 'dish_chef' === $chef->post_type && 'publish' === $chef->post_status ) {
 				$chefs[] = $chef;
 			}
@@ -135,7 +135,7 @@ while ( have_posts() ) :
 		if ( ! $first ) {
 			return [];
 		}
-		$raw     = get_post_meta( $first->ID, $key, true ) ?: '[]';
+		$raw     = \Dish\Events\Data\MetaRepository::get( $first->ID, $key, true ) ?: '[]';
 		$decoded = json_decode( $raw, true );
 		return is_array( $decoded )
 			? array_values( array_filter( $decoded, fn( $i ) => ! empty( $i['checked'] ) ) )
@@ -146,7 +146,7 @@ while ( have_posts() ) :
 	$what_to_bring  = $decode_checked( 'dish_what_to_bring' );
 	$requirements   = $decode_checked( 'dish_class_requirements' );
 	$dietary_flags  = $decode_checked( 'dish_dietary_flags' );
-	$attendee_note  = $first ? (string) get_post_meta( $first->ID, 'dish_attendee_note', true ) : '';
+	$attendee_note  = $first ? (string) \Dish\Events\Data\MetaRepository::get( $first->ID, 'dish_attendee_note', true ) : '';
 	?>
 
 <main id="primary" class="site-main dish-page">
@@ -213,9 +213,9 @@ while ( have_posts() ) :
             ? add_query_arg( 'class_id', $display_class->ID, get_permalink( $_booking_page ) )
             : '';
 
-        $_inst_start  = (int) get_post_meta( $display_class->ID, 'dish_start_datetime', true );
-        $_inst_end    = (int) get_post_meta( $display_class->ID, 'dish_end_datetime',   true );
-        $_is_private  = (bool) get_post_meta( $display_class->ID, 'dish_is_private', true );
+        $_inst_start  = (int) \Dish\Events\Data\MetaRepository::get( $display_class->ID, 'dish_start_datetime', true );
+        $_inst_end    = (int) \Dish\Events\Data\MetaRepository::get( $display_class->ID, 'dish_end_datetime',   true );
+        $_is_private  = (bool) \Dish\Events\Data\MetaRepository::get( $display_class->ID, 'dish_is_private', true );
 		$_is_past     = DateHelper::is_past( $_inst_start );
         $_date_label  = $_inst_start ? DateHelper::to_display( $_inst_start ) : '';
         $_time_label  = '';
@@ -303,7 +303,7 @@ while ( have_posts() ) :
                         <?php foreach ( $gallery_ids as $gid ) :
                             $src = wp_get_attachment_image_src( $gid, 'large' );
                             if ( ! $src ) continue;
-                            $alt = (string) get_post_meta( $gid, '_wp_attachment_image_alt', true );
+                            $alt = (string) \Dish\Events\Data\MetaRepository::get( $gid, '_wp_attachment_image_alt', true );
                         ?>
                             <div class="swiper-slide">
                                 <figure class="dish-template-swiper__item">
@@ -343,7 +343,7 @@ while ( have_posts() ) :
                 </h2>
                 <div class="dish-chef-mini-list">
                     <?php foreach ( $chefs as $chef ) :
-                        $chef_role = (string) get_post_meta( $chef->ID, 'dish_chef_role', true );
+                        $chef_role = (string) \Dish\Events\Data\MetaRepository::get( $chef->ID, 'dish_chef_role', true );
                     ?>
                         <a href="<?php echo esc_url( get_permalink( $chef->ID ) ); ?>" class="dish-chef-mini">
                             <?php if ( has_post_thumbnail( $chef->ID ) ) : ?>

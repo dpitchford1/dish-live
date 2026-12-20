@@ -32,6 +32,11 @@ final class Loader {
 	 */
 	private array $filters = [];
 
+	/**
+	 * Whether hooks have already been registered.
+	 */
+	private bool $has_run = false;
+
 	// -------------------------------------------------------------------------
 	// Accumulate
 	// -------------------------------------------------------------------------
@@ -83,6 +88,12 @@ final class Loader {
 	 * Called once by Plugin::run() after all modules have been wired.
 	 */
 	public function run(): void {
+		if ( $this->has_run ) {
+			return;
+		}
+
+		$this->has_run = true;
+
 		foreach ( $this->actions as $action ) {
 			add_action(
 				$action['hook'],

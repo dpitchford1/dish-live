@@ -64,6 +64,21 @@ final class DateHelper {
 	}
 
 	/**
+	 * Format an epoch in UTC, independent of the site's display timezone.
+	 *
+	 * @param int    $epoch  Unix timestamp (UTC).
+	 * @param string $format PHP date() format string.
+	 * @return string
+	 */
+	public static function format_utc( int $epoch, string $format ): string {
+		if ( 0 === $epoch ) {
+			return '';
+		}
+
+		return wp_date( $format, $epoch, new \DateTimeZone( 'UTC' ) );
+	}
+
+	/**
 	 * Convert a `datetime-local` input value ("Y-m-d\TH:i", no timezone) to a
 	 * UTC Unix epoch.
 	 *

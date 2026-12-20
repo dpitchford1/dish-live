@@ -13,9 +13,9 @@ A reference for developers working on or extending the Dish Recipes plugin.
 | Text domain | `dish-recipes` |
 | Min PHP | 8.0 |
 | Min WordPress | 6.4 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | No Composer | Autoloaded via custom PSR-4 loader in the plugin entry file |
-| No jQuery | All frontend JS is vanilla |
+| Frontend JS | None required by plugin templates; admin media/repeater code is admin-only (with jQuery UI Sortable) |
 | No Gutenberg | No block registration anywhere |
 | No ACF | All fields are native post meta via a custom meta box |
 
@@ -99,27 +99,29 @@ Registered in `CPT\RecipePost::register()`, hooked to `init`.
 | Type | Slug | Notes |
 |---|---|---|
 | Post type | `dish_recipe` | Public, has archive, supports title / editor / excerpt / thumbnail |
-| Taxonomy | `dish_recipe_category` | Hierarchical, rewrite slug `recipes` — nests term archives under `/recipes/` |
+| Taxonomy | `dish_recipe_category` | Hierarchical; category archives live under `/recipes/` |
+| Taxonomy | `dish_recipe_tag` | Non-hierarchical; tag archives live under `/recipes/tags/` |
 
 **URL structure:**
 
 ```
 /recipes/                              CPT archive
-/recipes/mains/                        Taxonomy term archive
+/recipes/mains/                        Category archive
+/recipes/tags/quick/                   Tag archive
 /recipes/mains/lemongrass-chicken/     Single recipe
 ```
 
-Two explicit `top`-priority rewrite rules are registered in `add_archive_rewrite_rule()`:
+Explicit `top`-priority rewrite rules in `add_archive_rewrite_rule()` reserve the canonical CPT archive, tag routes, pagination, and two-segment single-recipe routes:
 
 ```php
 // Archive
 '^recipes/?$'  →  index.php?post_type=dish_recipe
 
 // Single — must be top priority to beat the taxonomy catch-all
-'^recipes/([^/]+)/([^/]+)/?$'  →  index.php?dish_recipe_category=$matches[1]&dish_recipe=$matches[2]
+'^recipes/(?!tags/)([^/]+)/([^/]+)/?$'  →  index.php?dish_recipe_category=$matches[1]&dish_recipe=$matches[2]
 ```
 
-The explicit single-recipe rule is required because the taxonomy catch-all `recipes/(.+?)/?$` would otherwise match two-segment paths and resolve them as term archives.
+The explicit routes are required because the category taxonomy shares the CPT archive base. Tag routes run first and the single-recipe route excludes the reserved `tags` segment.
 
 **Permalink filter:** `filter_post_type_link()` replaces `%dish_recipe_category%` in single permalinks with the recipe's primary category slug. Falls back to `uncategorised` if no category is assigned.
 
@@ -129,7 +131,7 @@ The explicit single-recipe rule is required because the taxonomy catch-all `reci
 
 ## Data Layer
 
-`Data\RecipeRepository` — stateless static class. All DB queries live here. No business logic.
+`Data\RecipeRepository` — stateless static class. Public collection methods are bounded: general collections cap at 100, related recipe collections at 24, related template IDs at 20, and menu selection at 12 categories/72 candidates. Shortcode limits are stricter (12 default, 24 maximum).
 
 | Method | Description |
 |---|---|
@@ -155,20 +157,20 @@ The relationship is stored on the recipe only — `dish_recipe_template_ids` (JS
 
 | Tab | Fields |
 |---|---|
-| Overview | Yield, prep time, cook time, total time, difficulty, cuisine, course, notes |
+| Overview | Yield, prep time, cook time, total time, difficulty, cuisine, course, notes, and the single recipe spotlight flag |
 | Ingredients | Sectioned repeater — sections with optional heading, each containing rows of qty / unit / item / note |
 | Method | Sectioned step list — sections with optional heading, each containing ordered step rows |
 | Dietary | Checkbox grid — 8 flags (gluten-free, dairy-free, vegetarian, vegan, nut-free, egg-free, shellfish, halal) |
 | Related Classes | Multi-select of published `dish_class_template` posts — stores as `dish_recipe_template_ids` |
 | PDF | Media library picker for legacy PDF attachment |
 
-All data is saved to standard post meta on `save_post_dish_recipe`. Structured data (ingredients, method, dietary flags) is serialised as JSON strings.
+All data is saved to standard post meta on `save_post_dish_recipe`. Structured data (ingredients, method, dietary flags) is serialised as JSON strings. The tabs expose ARIA tab semantics and arrow/Home/End navigation; repeater drag handles are paired with up/down buttons. Saving a spotlight recipe deletes the spotlight key from all other posts before setting that recipe, enforcing a single spotlight.
 
 ---
 
 ## SEO — Schema Output
 
-`SEO\RecipeSchema::output()` is hooked to `wp_head`. It outputs a `Recipe` JSON-LD block only on `is_singular('dish_recipe')` pages.
+`Core\ThemeIntegration` registers recipe schema with `basecamp_schema_graphs` when Basecamp owns schema output. `SEO\RecipeSchema::output()` remains a `wp_head` fallback for themes where Basecamp schema is absent or disabled. Both paths emit a `Recipe` JSON-LD graph only on public `is_singular('dish_recipe')` pages.
 
 **Key schema properties:**
 

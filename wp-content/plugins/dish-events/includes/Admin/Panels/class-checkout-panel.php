@@ -141,7 +141,7 @@ final class CheckoutPanel {
 	 * @param int $post_id
 	 */
 	public function save( int $post_id ): void {
-		update_post_meta( $post_id, 'dish_checkout_override', ! empty( $_POST['dish_checkout_override'] ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_checkout_override', ! empty( $_POST['dish_checkout_override'] ) );
 
 		$cf_rows          = isset( $_POST['dish_cf'] ) && is_array( $_POST['dish_cf'] ) ? $_POST['dish_cf'] : [];
 		$cf_fields        = [];
@@ -168,6 +168,6 @@ final class CheckoutPanel {
 			];
 		}
 
-		update_post_meta( $post_id, 'dish_checkout_fields_json', wp_json_encode( $cf_fields ) );
+		\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_checkout_fields_json', wp_json_encode( $cf_fields ) );
 	}
 }

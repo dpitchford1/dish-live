@@ -1,47 +1,26 @@
 # Pages Setup
 
-This document covers the WordPress pages required by the Dish Recipes plugin and how to configure them.
+Dish Recipes uses its `dish_recipe` custom-post-type archive. It does **not** require a WordPress Page or `[dish_recipes]` on activation.
 
----
+## Canonical URLs
 
-## Required Pages
-
-The plugin needs one page created manually in **Pages → Add New**. It does not create pages automatically on activation.
-
-| Page | Suggested title | Suggested slug | Shortcode to place |
-|---|---|---|---|
-| Recipe archive | Recipes | `/recipes` | `[dish_recipes]` |
-
-> **Important:** The page slug must be `recipes` to match the plugin's URL structure. If you use a different slug, the archive page and the recipe URLs will conflict.
-
----
-
-## Setting Up the Recipes Page
-
-1. Go to **Pages → Add New**
-2. Set the title to **Recipes**
-3. Set the slug to `recipes` (it will auto-fill from the title — leave it as-is)
-4. In the page content area, add the shortcode: `[dish_recipes]`
-5. Set the page template to **Default** (no special template needed)
-6. **Publish**
-
-That's it. The shortcode handles all output — the page itself needs no other content.
-
----
-
-## Navigation
-
-Add the Recipes page to your navigation menu via **Appearance → Menus** the same way as any other page. The recipe archive and category pages are also available as menu items under **Custom Links** if you want to link to a specific category directly (e.g. `/recipes/mains/`).
-
----
-
-## URL Structure Reference
-
-| URL | What it shows |
+| URL | Content |
 |---|---|
-| `/recipes/` | All published recipes (archive grid) |
-| `/recipes/mains/` | Recipes filtered to the "Mains" category |
-| `/recipes/pasta/` | Recipes filtered to the "Pasta" category |
-| `/recipes/mains/chicken-marsala/` | A single recipe page |
+| `/recipes/` | Canonical CPT archive, all published recipes |
+| `/recipes/mains/` | Category archive |
+| `/recipes/tags/quick/` | Tag archive |
+| `/recipes/mains/chicken-marsala/` | Single recipe |
 
-Category archive URLs are created automatically when a Recipe Category is added and a recipe is published in it. No page needs to be created for each category.
+Category and tag URLs are generated from registered taxonomies. Do not create a Page with the `recipes` slug: it would duplicate or conflict with the canonical CPT archive.
+
+## Setup
+
+1. Ensure **Settings → Permalinks** has been saved after activation or a rewrite-changing update.
+2. Add the generated `/recipes/` URL to a navigation menu (or use the theme's menu integration).
+3. Assign recipes to at least one category for stable, descriptive single-recipe URLs. A recipe without a category uses `uncategorised`.
+
+The archive template is theme-overridable at `{theme}/dish-recipes/archive.php`. The canonical archive supports WordPress pagination; its page links use the same `/recipes/` base. Category and tag pages reuse that archive template and always expose the active term as the page's single `<h1>`.
+
+## Optional Embeds
+
+Use `[dish_recipes]` on a different page only when a bounded embedded collection is desired. It is not the canonical archive and does not replace `/recipes/`.

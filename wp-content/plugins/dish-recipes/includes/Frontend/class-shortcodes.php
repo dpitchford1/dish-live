@@ -66,8 +66,8 @@ final class Shortcodes {
 			'dish_recipes'
 		);
 
-		$limit    = max( 1, (int) $atts['limit'] );
-		$columns  = max( 1, (int) $atts['columns'] );
+		$limit    = min( max( 1, (int) $atts['limit'] ), 24 );
+		$columns  = min( max( 1, (int) $atts['columns'] ), 6 );
 		$category = sanitize_text_field( $atts['category'] );
 
 		if ( $category ) {
@@ -75,10 +75,11 @@ final class Shortcodes {
 		} else {
 			$recipes = RecipeRepository::get_all( $limit );
 		}
+		$recipe_cards = RecipeRepository::prepare_card_data( $recipes );
 
 		ob_start();
 		$this->loader->load_template( 'archive.php', [
-			'recipes'  => $recipes,
+			'recipe_cards' => $recipe_cards,
 			'columns'  => $columns,
 			'category' => $category,
 			'loader'   => $this->loader,
@@ -114,9 +115,14 @@ final class Shortcodes {
 			return '';
 		}
 
+		$recipe_cards = RecipeRepository::prepare_card_data( [ $recipe ] );
+		if ( empty( $recipe_cards ) ) {
+			return '';
+		}
+
 		ob_start();
 		$this->loader->load_template( 'card.php', [
-			'recipe' => $recipe,
+			'recipe' => $recipe_cards[0],
 			'loader' => $this->loader,
 		] );
 		return (string) ob_get_clean();

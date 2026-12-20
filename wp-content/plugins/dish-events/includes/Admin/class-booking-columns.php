@@ -147,7 +147,7 @@ final class BookingColumns {
 				break;
 
 			case 'dish_bk_status':
-				$post   = get_post( $post_id );
+				$post   = \Dish\Events\Data\PostRepository::get( $post_id );
 				$this->status_badge( $post ? $post->post_status : '' );
 				break;
 
@@ -315,7 +315,7 @@ final class BookingColumns {
 		$class_id = (int) BookingRepository::get_meta( $post_id, 'dish_class_id', 0 );
 		$link_id  = $class_id ? (int) ClassRepository::get_meta( $class_id, 'dish_private_booking_id', 0 ) : 0;
 		if ( $post_id === $link_id ) {
-			wp_update_post( [
+			\Dish\Events\Data\PostRepository::update( [
 				'ID'          => $class_id,
 				'post_status' => 'dish_cancelled',
 			] );
@@ -333,7 +333,7 @@ final class BookingColumns {
 		$class_id = (int) BookingRepository::get_meta( $post_id, 'dish_class_id', 0 );
 		$link_id  = $class_id ? (int) ClassRepository::get_meta( $class_id, 'dish_private_booking_id', 0 ) : 0;
 		if ( $post_id === $link_id && 'private_event' === (string) BookingRepository::get_meta( $post_id, 'dish_booking_source' ) ) {
-			wp_update_post( [
+			\Dish\Events\Data\PostRepository::update( [
 				'ID'          => $class_id,
 				'post_status' => 'publish',
 			] );

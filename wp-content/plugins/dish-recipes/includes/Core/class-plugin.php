@@ -68,6 +68,9 @@ final class Plugin {
 		// Extend post-thumbnail support to dish_recipe CPT.
 		$this->loader->add_action( 'after_setup_theme', $this, 'add_thumbnail_support', 11 );
 
+		$updater = new Updater();
+		$updater->register_hooks( $this->loader );
+
 		// Flush rewrite rules once after activation (when CPT + taxonomy are registered).
 		$this->loader->add_action( 'admin_init', $this, 'maybe_flush_rewrite_rules' );
 
@@ -76,7 +79,7 @@ final class Plugin {
 		// -------------------------------------------------------------------------
 
 		$recipe_post = new \Dish\Recipes\CPT\RecipePost();
-		$this->loader->add_action( 'init', $recipe_post, 'register' );
+		$recipe_post->register_hooks( $this->loader );
 
 		// -------------------------------------------------------------------------
 		// Frontend template loader
@@ -102,15 +105,16 @@ final class Plugin {
 			$category_meta = new \Dish\Recipes\Admin\CategoryMeta();
 			$category_meta->register_hooks( $this->loader );
 
-			\Dish\Recipes\Admin\RecipeDocs::init();
+			$recipe_docs = new \Dish\Recipes\Admin\RecipeDocs();
+			$recipe_docs->register_hooks( $this->loader );
 		}
 
 		// -------------------------------------------------------------------------
 		// SEO — Schema.org Recipe JSON-LD
 		// -------------------------------------------------------------------------
 
-		$schema = new \Dish\Recipes\SEO\RecipeSchema();
-		$this->loader->add_action( 'wp_head', $schema, 'output' );
+		$theme_integration = new ThemeIntegration( new \Dish\Recipes\SEO\RecipeSchema() );
+		$theme_integration->register_hooks( $this->loader );
 
 		$seo = new \Dish\Recipes\SEO\RecipeSeo();
 		$seo->register_hooks( $this->loader );

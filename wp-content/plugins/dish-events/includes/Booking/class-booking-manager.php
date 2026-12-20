@@ -55,7 +55,7 @@ final class BookingManager {
 	 */
 	public static function initiate( int $class_id, int $qty = 1 ): array|WP_Error {
 		// Validate class.
-		$class = get_post( $class_id );
+		$class = \Dish\Events\Data\PostRepository::get( $class_id );
 
 		if ( ! $class || 'dish_class' !== $class->post_type || 'publish' !== $class->post_status ) {
 			return new WP_Error(
@@ -65,7 +65,7 @@ final class BookingManager {
 		}
 
 		// Reject bookings for past class instances.
-		$start_ts = (int) get_post_meta( $class_id, 'dish_start_datetime', true );
+		$start_ts = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_start_datetime', true );
 		if ( \Dish\Events\Helpers\DateHelper::is_past( $start_ts ) ) {
 			return new WP_Error(
 				'class_in_past',
@@ -276,7 +276,7 @@ final class BookingManager {
 	 * @return array{price_cents:int, total_cents:int, ticket_type_id:int}
 	 */
 	private static function ticket_pricing( int $class_id, int $qty ): array {
-		$template_id    = (int) get_post_meta( $class_id, 'dish_template_id', true );
+		$template_id    = (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_template_id', true );
 		$ticket_type    = $template_id ? ClassTemplateRepository::get_ticket_type( $template_id ) : null;
 		$price_cents    = $ticket_type ? (int) $ticket_type->price_cents : 0;
 		$ticket_type_id = $ticket_type ? (int) $ticket_type->id : 0;

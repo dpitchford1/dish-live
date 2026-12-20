@@ -1,58 +1,37 @@
 # Shortcodes Reference
 
-All plugin shortcodes are prefixed `dish_`. They can be placed on any WordPress page or post. Each shortcode handles its own output — no wrapper markup is needed.
-
----
+Shortcodes are optional embeds. The canonical recipe archive remains the `dish_recipe` CPT archive at `/recipes/`.
 
 ## `[dish_recipes]`
 
-Renders the recipe archive grid with an optional category filter bar. This is the shortcode to place on the `/recipes/` page.
+Renders a bounded, title-ordered recipe grid.
 
-**Attributes:**
+| Attribute | Default | Accepted behavior |
+|---|---|---|
+| `limit` | `12` | Clamped to 1–24 published recipes |
+| `columns` | `3` | Clamped to 1–6 as a grid CSS-class hint |
+| `category` | empty | A single `dish_recipe_category` slug; empty means all categories |
 
-| Attribute | Default | Options | Description |
-|---|---|---|---|
-| `limit` | `-1` (all) | any integer | Max number of recipes to show |
-| `category` | *(all)* | term slug | Filter to a single category (e.g. `mains`) |
-| `orderby` | `title` | `title`, `date` | Sort recipes by title or publish date |
-| `order` | `ASC` | `ASC`, `DESC` | Sort direction |
+Ordering is always title ascending. The shortcode does not accept `orderby`, `order`, or pagination attributes.
 
-**Examples:**
-
-```
+```text
 [dish_recipes]
-```
-
-```
 [dish_recipes category="mains"]
+[dish_recipes limit="6" columns="4"]
 ```
 
-```
-[dish_recipes limit="6" orderby="date" order="DESC"]
-```
-
-> Place this shortcode on the page with the slug `recipes`. That page acts as the recipe archive and must exist for category filter links to resolve correctly.
-
----
+Because an embed has no archive heading, no pagination, and no category/tag browser of its own, put one only on a page that already has an appropriate semantic heading.
 
 ## `[dish_recipe id=""]`
 
-Embeds a single recipe inline on any page. Useful for featuring a recipe on the homepage, a class page, or a blog post.
-
-**Attributes:**
+Renders one published, publicly viewable recipe card. It returns no output for a missing, non-recipe, unpublished, or non-publicly-viewable ID.
 
 | Attribute | Required | Description |
 |---|---|---|
-| `id` | Yes | The post ID of the `dish_recipe` to embed |
+| `id` | Yes | Numeric `dish_recipe` post ID |
 
-**Example:**
-
-```
+```text
 [dish_recipe id="240"]
 ```
 
-**Finding a recipe's ID:**
-1. Go to **Recipes** in the admin
-2. Hover over the recipe title — the post ID appears in the URL at the bottom of the browser (`post=240`)
-
-> The embedded recipe renders using the same card template as the archive. It does not render the full single-recipe layout — for the full page, link to `/recipes/category/recipe-slug/` directly.
+The recipe ID appears in its admin edit URL as `post=240`. The shortcode renders a card, not the full recipe layout; link to the canonical recipe URL for ingredients and method.

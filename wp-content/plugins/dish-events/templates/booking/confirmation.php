@@ -49,14 +49,14 @@ if ( ! $booking ) {
 }
 
 // ── Booking meta ──────────────────────────────────────────────────────────────
-$customer_name  = (string) get_post_meta( $booking_id, 'dish_customer_name',      true );
-$customer_email = (string) get_post_meta( $booking_id, 'dish_customer_email',     true );
-$ticket_qty     = (int)    get_post_meta( $booking_id, 'dish_ticket_qty',         true );
-$total_cents    = (int)    get_post_meta( $booking_id, 'dish_ticket_total_cents', true );
-$class_id       = (int)    get_post_meta( $booking_id, 'dish_class_id',           true );
-$payment_gateway = (string) get_post_meta( $booking_id, 'dish_gateway',             true );
+$customer_name  = (string) \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_customer_name',      true );
+$customer_email = (string) \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_customer_email',     true );
+$ticket_qty     = (int)    \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_ticket_qty',         true );
+$total_cents    = (int)    \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_ticket_total_cents', true );
+$class_id       = (int)    \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_class_id',           true );
+$payment_gateway = (string) \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_gateway',             true );
 $paid_online      = $total_cents > 0 && 'manual' !== $payment_gateway;
-$wc_order_id      = (int) get_post_meta( $booking_id, 'dish_wc_order_id', true );
+$wc_order_id      = (int) \Dish\Events\Data\MetaRepository::get( $booking_id, 'dish_wc_order_id', true );
 $wc_order         = $wc_order_id && function_exists( 'wc_get_order' ) ? wc_get_order( $wc_order_id ) : null;
 $addon_items      = [];
 $pickup_label     = '';
@@ -88,13 +88,13 @@ if ( $wc_order instanceof \WC_Order ) {
 }
 
 // ── Class metadata ────────────────────────────────────────────────────────────
-$class       = $class_id ? get_post( $class_id ) : null;
-$template_id = $class ? (int) get_post_meta( $class_id, 'dish_template_id', true ) : 0;
-$template    = $template_id ? get_post( $template_id ) : null;
+$class       = $class_id ? \Dish\Events\Data\PostRepository::get( $class_id ) : null;
+$template_id = $class ? (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_template_id', true ) : 0;
+$template    = $template_id ? \Dish\Events\Data\PostRepository::get( $template_id ) : null;
 $class_title = $template ? $template->post_title : ( $class ? $class->post_title : '' );
 
-$start_epoch = $class_id ? (int) get_post_meta( $class_id, 'dish_start_datetime', true ) : 0;
-$end_epoch   = $class_id ? (int) get_post_meta( $class_id, 'dish_end_datetime',   true ) : 0;
+$start_epoch = $class_id ? (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_start_datetime', true ) : 0;
+$end_epoch   = $class_id ? (int) \Dish\Events\Data\MetaRepository::get( $class_id, 'dish_end_datetime',   true ) : 0;
 
 $dt_fmt = Settings::get( 'date_format' ) ?: get_option( 'date_format' );
 $tm_fmt = Settings::get( 'time_format' ) ?: get_option( 'time_format' );
@@ -116,7 +116,7 @@ if ( $start_epoch ) {
 $chefs = [];
 if ( $class_id ) {
 	foreach ( ClassRepository::get_chef_ids( $class_id ) as $cid ) {
-		$chef = get_post( $cid );
+		$chef = \Dish\Events\Data\PostRepository::get( $cid );
 		if ( $chef && 'dish_chef' === $chef->post_type && 'publish' === $chef->post_status ) {
 			$chefs[] = $chef;
 		}
@@ -130,8 +130,11 @@ if ( $start_epoch && $class_title ) {
 	$venue_address = (string) Settings::get( 'venue_address', '' );
 	$location      = $venue_name ? trim( $venue_name . ( $venue_address ? ', ' . $venue_address : '' ) ) : '';
 
-	$gcal_start = gmdate( 'Ymd\THis\Z', $start_epoch );
-	$gcal_end   = $end_epoch ? gmdate( 'Ymd\THis\Z', $end_epoch ) : gmdate( 'Ymd\THis\Z', $start_epoch + 2 * HOUR_IN_SECONDS );
+	$gcal_start = DateHelper::format_utc( $start_epoch, 'Ymd\THis\Z' );
+	$gcal_end   = DateHelper::format_utc(
+		$end_epoch ?: $start_epoch + 2 * HOUR_IN_SECONDS,
+		'Ymd\THis\Z'
+	);
 
 	$gcal_url = add_query_arg(
 		array_map( 'rawurlencode', [

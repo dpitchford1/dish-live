@@ -166,15 +166,16 @@ function dish_recipes_get_single_hero_image_id( int $recipe_id ): int {
  * @param int $limit      Number of recipes to show. Default 3.
  */
 function dish_recipes_more_recipes( int $recipe_id, int $limit = 3 ): void {
-	$recipes = \Dish\Recipes\Data\RecipeRepository::get_same_category( $recipe_id, $limit );
+	$recipes = \Dish\Recipes\Data\RecipeRepository::get_same_category( $recipe_id, min( max( 1, $limit ), 12 ) );
+	$recipe_cards = \Dish\Recipes\Data\RecipeRepository::prepare_card_data( $recipes );
 
-	if ( empty( $recipes ) ) {
+	if ( empty( $recipe_cards ) ) {
 		return;
 	}
 
 	$loader = new \Dish\Recipes\Frontend\TemplateLoader();
 	$loader->load_template( 'more-recipes.php', [
-		'recipes' => $recipes,
+		'recipes' => $recipe_cards,
 		'loader'  => $loader,
 	] );
 }
@@ -189,10 +190,24 @@ function dish_recipes_more_recipes( int $recipe_id, int $limit = 3 ): void {
  */
 function dish_recipes_complete_menu( int $recipe_id ): void {
 	$menu_items = \Dish\Recipes\Data\RecipeRepository::get_one_per_other_category( $recipe_id );
+	$recipes    = array_map( static fn( array $item ) => $item['recipe'], $menu_items );
+	$cards      = \Dish\Recipes\Data\RecipeRepository::prepare_card_data( $recipes );
 
-	if ( empty( $menu_items ) ) {
+	if ( empty( $cards ) ) {
 		return;
 	}
+
+	$card_by_id = [];
+	foreach ( $cards as $card ) {
+		$card_by_id[ $card['id'] ] = $card;
+	}
+	foreach ( $menu_items as &$menu_item ) {
+		$menu_item['category_name'] = $menu_item['term']->name;
+		$menu_item['recipe']        = $card_by_id[ $menu_item['recipe']->ID ] ?? null;
+		unset( $menu_item['term'] );
+	}
+	unset( $menu_item );
+	$menu_items = array_filter( $menu_items, static fn( array $item ): bool => ! empty( $item['recipe'] ) );
 
 	$loader = new \Dish\Recipes\Frontend\TemplateLoader();
 	$loader->load_template( 'complete-menu.php', [

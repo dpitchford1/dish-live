@@ -66,6 +66,92 @@ final class TicketTypeRepository {
 	}
 
 	/**
+	 * Return every ticket type, including inactive rows.
+	 *
+	 * @param string $order_column Safe repository-controlled order column.
+	 * @return object[]
+	 */
+	public static function get_all( string $order_column = 'name' ): array {
+		global $wpdb;
+
+		$order = 'format_id' === $order_column ? 'format_id ASC, name ASC' : 'name ASC';
+
+		return (array) $wpdb->get_results(
+			"SELECT * FROM {$wpdb->prefix}dish_ticket_types ORDER BY {$order}"
+		);
+	}
+
+	/**
+	 * Return active ticket types with their published format title.
+	 *
+	 * @return object[]
+	 */
+	public static function get_active_with_format(): array {
+		global $wpdb;
+
+		return (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT tt.*, COALESCE(p.post_title, '—') AS format_name
+				 FROM {$wpdb->prefix}dish_ticket_types tt
+				 LEFT JOIN {$wpdb->posts} p ON p.ID = tt.format_id AND p.post_status = %s
+				 WHERE tt.is_active = 1
+				 ORDER BY format_name ASC, tt.name ASC",
+				'publish'
+			)
+		);
+	}
+
+	/**
+	 * Return export rows as associative arrays.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function get_export_rows(): array {
+		global $wpdb;
+
+		return (array) $wpdb->get_results(
+			"SELECT * FROM {$wpdb->prefix}dish_ticket_types ORDER BY format_id ASC, name ASC",
+			ARRAY_A
+		);
+	}
+
+	/**
+	 * Check whether a ticket type already exists for a format and name.
+	 *
+	 * @param string $name      Ticket type name.
+	 * @param int    $format_id Format post ID.
+	 * @return bool
+	 */
+	public static function exists( string $name, int $format_id ): bool {
+		global $wpdb;
+
+		return (bool) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM {$wpdb->prefix}dish_ticket_types WHERE name = %s AND format_id = %d LIMIT 1",
+				$name,
+				$format_id
+			)
+		);
+	}
+
+	/**
+	 * Count ticket types assigned to a format.
+	 *
+	 * @param int $format_id Format post ID.
+	 * @return int
+	 */
+	public static function count_for_format( int $format_id ): int {
+		global $wpdb;
+
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->prefix}dish_ticket_types WHERE format_id = %d",
+				$format_id
+			)
+		);
+	}
+
+	/**
 	 * Return active ticket types for a specific format.
 	 *
 	 * @param int $format_id dish_format post ID.
@@ -155,6 +241,59 @@ final class TicketTypeRepository {
 		$result = $wpdb->insert( $wpdb->prefix . 'dish_ticket_types', $row, $formats );
 
 		return ( false !== $result ) ? (int) $wpdb->insert_id : null;
+	}
+
+	/**
+	 * Update prepared fields on a ticket type.
+	 *
+	 * @param int                  $id   Ticket type ID.
+	 * @param array<string, mixed> $data Prepared database fields.
+	 * @return bool
+	 */
+	public static function update( int $id, array $data ): bool {
+		global $wpdb;
+
+		return false !== $wpdb->update( $wpdb->prefix . 'dish_ticket_types', $data, [ 'id' => $id ] );
+	}
+
+	/**
+	 * Insert prepared ticket type fields.
+	 *
+	 * @param array<string, mixed> $data Prepared database fields.
+	 * @return int|null
+	 */
+	public static function insert( array $data ): ?int {
+		global $wpdb;
+
+		$result = $wpdb->insert( $wpdb->prefix . 'dish_ticket_types', $data );
+
+		return false !== $result ? (int) $wpdb->insert_id : null;
+	}
+
+	/**
+	 * Set ticket type activation state.
+	 *
+	 * @param int  $id        Ticket type ID.
+	 * @param bool $is_active New state.
+	 * @return bool
+	 */
+	public static function set_active( int $id, bool $is_active ): bool {
+		return self::update( $id, [
+			'is_active'  => (int) $is_active,
+			'updated_at' => current_time( 'mysql', true ),
+		] );
+	}
+
+	/**
+	 * Permanently delete an unused ticket type.
+	 *
+	 * @param int $id Ticket type ID.
+	 * @return bool
+	 */
+	public static function hard_delete( int $id ): bool {
+		global $wpdb;
+
+		return false !== $wpdb->delete( $wpdb->prefix . 'dish_ticket_types', [ 'id' => $id ], [ '%d' ] );
 	}
 
 	/**

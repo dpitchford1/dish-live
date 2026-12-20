@@ -70,7 +70,7 @@ final class ChefColumns {
 				break;
 
 			case 'dish_role':
-				$role = (string) get_post_meta( $post_id, 'dish_chef_role', true );
+				$role = (string) \Dish\Events\Data\MetaRepository::get( $post_id, 'dish_chef_role', true );
 				echo $role ? esc_html( $role ) : '<span style="color:#999">—</span>';
 				break;
 		}

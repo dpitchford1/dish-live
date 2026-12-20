@@ -29,9 +29,9 @@ use Dish\Events\Helpers\DateHelper;
 use Dish\Events\Helpers\MoneyHelper;
 
 // ── Meta ──────────────────────────────────────────────────────────────────────
-$template_id   = (int) get_post_meta( $class->ID, 'dish_template_id', true );
-$template_post = $template_id ? get_post( $template_id ) : null;
-$start         = (int) get_post_meta( $class->ID, 'dish_start_datetime', true );
+$template_id   = (int) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_template_id', true );
+$template_post = $template_id ? \Dish\Events\Data\PostRepository::get( $template_id ) : null;
+$start         = (int) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_start_datetime', true );
 
 // Card title/image → template page with ?class_id=N (shows class detail + instance panel).
 // "Book Now" button → checkout page with ?class_id=N.
@@ -67,15 +67,15 @@ $thumb_html = $thumb_id
 	? wp_get_attachment_image( (int) $thumb_id, 'basecamp-img-sm', false, [ 'class' => 'card__img', 'loading' => 'lazy' ] )
 	: '';
 
-$is_private   = (bool) get_post_meta( $class->ID, 'dish_is_private', true );
+$is_private   = (bool) \Dish\Events\Data\MetaRepository::get( $class->ID, 'dish_is_private', true );
 $is_past      = DateHelper::is_past( $start );
-$booking_type = $template_post ? ( (string) get_post_meta( $template_post->ID, 'dish_booking_type', true ) ?: 'online' ) : 'online';
+$booking_type = $template_post ? ( (string) \Dish\Events\Data\MetaRepository::get( $template_post->ID, 'dish_booking_type', true ) ?: 'online' ) : 'online';
 $is_enquiry   = ( $booking_type === 'enquiry' );
 
 // Format pill.
-$format_id    = $template_id ? (int) get_post_meta( $template_id, 'dish_format_id', true ) : 0;
-$format_post  = $format_id ? get_post( $format_id ) : null;
-$format_color = $format_post ? ( (string) get_post_meta( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
+$format_id    = $template_id ? (int) \Dish\Events\Data\MetaRepository::get( $template_id, 'dish_format_id', true ) : 0;
+$format_post  = $format_id ? \Dish\Events\Data\PostRepository::get( $format_id ) : null;
+$format_color = $format_post ? ( (string) \Dish\Events\Data\MetaRepository::get( $format_id, 'dish_format_color', true ) ?: '#c0392b' ) : '';
 
 // Spots label.
 $spots_class = '';

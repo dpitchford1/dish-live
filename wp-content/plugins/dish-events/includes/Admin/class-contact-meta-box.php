@@ -72,7 +72,7 @@ final class ContactMetaBox {
 	public function render( \WP_Post $post ): void {
 		wp_nonce_field( 'dish_contact_form_nonce', 'dish_contact_form_nonce' );
 
-		$shortcode = (string) get_post_meta( $post->ID, 'dish_cf7_shortcode', true );
+		$shortcode = (string) \Dish\Events\Data\MetaRepository::get( $post->ID, 'dish_cf7_shortcode', true );
 		?>
 		<p style="color:#787c82; font-size:12px; margin:0 0 10px;">
 			<?php esc_html_e( 'Paste the Contact Form 7 shortcode for this page. Leave blank to show no form.', 'dish-events' ); ?>
@@ -117,9 +117,9 @@ final class ContactMetaBox {
 		$shortcode = sanitize_text_field( wp_unslash( $_POST['dish_cf7_shortcode'] ?? '' ) );
 
 		if ( $shortcode !== '' ) {
-			update_post_meta( $post_id, 'dish_cf7_shortcode', $shortcode );
+			\Dish\Events\Data\MetaRepository::set( $post_id, 'dish_cf7_shortcode', $shortcode );
 		} else {
-			delete_post_meta( $post_id, 'dish_cf7_shortcode' );
+			\Dish\Events\Data\MetaRepository::delete( $post_id, 'dish_cf7_shortcode' );
 		}
 	}
 }

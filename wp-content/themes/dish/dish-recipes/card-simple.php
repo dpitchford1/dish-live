@@ -20,41 +20,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! isset( $recipe ) || ! $recipe instanceof \WP_Post ) {
+if ( ! isset( $recipe ) || ! is_array( $recipe ) || empty( $recipe['id'] ) ) {
 	return;
 }
-
-$difficulty       = get_post_meta( $recipe->ID, 'dish_recipe_difficulty', true );
-$yield            = get_post_meta( $recipe->ID, 'dish_recipe_yield',      true );
-$prep_time        = (int) get_post_meta( $recipe->ID, 'dish_recipe_prep_time', true );
-$cook_time        = (int) get_post_meta( $recipe->ID, 'dish_recipe_cook_time', true );
-$total_time       = (int) get_post_meta( $recipe->ID, 'dish_recipe_total_time', true );
-$computed_total   = $total_time ?: ( $prep_time + $cook_time );
-$difficulty_label = [ 'easy' => 'Easy', 'medium' => 'Medium', 'advanced' => 'Advanced' ][ $difficulty ] ?? '';
-
-$categories = get_the_terms( $recipe->ID, 'dish_recipe_category' );
-$cat_name   = ( is_array( $categories ) && ! empty( $categories ) ) ? $categories[0]->name : '';
-$tags       = get_the_terms( $recipe->ID, 'dish_recipe_tag' );
-$tags       = is_array( $tags ) ? $tags : [];
 ?>
 
 <article class="recipe-card">
-    <?php if ( $cat_name ) : ?>
-        <span class="card--category"><?php echo esc_html( $cat_name ); ?></span>
+    <?php if ( $recipe['category_name'] ) : ?>
+        <span class="card--category"><?php echo esc_html( $recipe['category_name'] ); ?></span>
     <?php endif; ?>
-	<a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>" class="recipe-card--link" tabindex="-1" aria-hidden="true">
-		<?php if ( has_post_thumbnail( $recipe->ID ) ) : ?>
-		<?php echo wp_get_attachment_image( get_post_thumbnail_id( $recipe->ID ), 'basecamp-img-sm', false, [ 'loading' => 'lazy', 'class' => 'card--img' ] ); ?>
+	<a href="<?php echo esc_url( $recipe['url'] ); ?>" class="recipe-card--link" tabindex="-1" aria-hidden="true">
+		<?php if ( $recipe['thumbnail_id'] ) : ?>
+		<?php echo wp_get_attachment_image( $recipe['thumbnail_id'], 'basecamp-img-sm', false, [ 'loading' => 'lazy', 'class' => 'card--img' ] ); ?>
 		<?php endif; ?>
 	</a>
 
 	<div class="recipe-card--body">
-		<h3 class="card-title sizes-sm"><a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>"><?php echo esc_html( $recipe->post_title ); ?></a></h3>
+		<h3 class="card-title sizes-sm"><a href="<?php echo esc_url( $recipe['url'] ); ?>"><?php echo esc_html( $recipe['title'] ); ?></a></h3>
 
-		<?php if ( ! empty( $tags ) ) : ?>
+		<?php if ( ! empty( $recipe['tags'] ) ) : ?>
 			<ul class="recipe-tags recipe-card--tags is--flex-list" aria-label="<?php esc_attr_e( 'Recipe tags', 'dish-recipes' ); ?>">
-				<?php foreach ( $tags as $tag ) : ?>
-					<li><a href="<?php echo esc_url( get_term_link( $tag ) ); ?>" class="recipe--tag">#<?php echo esc_html( $tag->name ); ?></a></li>
+				<?php foreach ( $recipe['tags'] as $tag ) : ?>
+					<li><a href="<?php echo esc_url( $tag['url'] ); ?>" class="recipe--tag">#<?php echo esc_html( $tag['name'] ); ?></a></li>
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
