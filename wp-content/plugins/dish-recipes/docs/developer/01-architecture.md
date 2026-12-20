@@ -37,7 +37,7 @@ dish-recipes/
 │   ├── usage/
 │   └── developer/
 ├── includes/
-│   ├── Admin/                   ← Admin UI (meta box, list table columns)
+│   ├── Admin/                   ← Admin UI, settings, documentation viewer
 │   ├── CPT/                     ← CPT and taxonomy registration
 │   ├── Core/                    ← Bootstrap, Loader, Activator, Deactivator
 │   ├── Data/                    ← Stateless repository class (all DB queries)

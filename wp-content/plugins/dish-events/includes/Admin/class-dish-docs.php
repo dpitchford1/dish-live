@@ -3,7 +3,7 @@
  * Dish Events — Documentation Viewer
  *
  * Renders Markdown files from the plugin's docs/ directory in a clean two-column
- * admin page. Three sections: Content Team, Usage (shortcodes/settings), Developer.
+ * admin page. Sections include Content Team, Usage, Developer, and Plugin Build.
  *
  * URL pattern: admin.php?page=dish-events-docs&section=content-team&doc=01-class-lifecycle
  *
@@ -34,6 +34,8 @@ final class DishDocs {
 		'content-team' => 'Content Team',
 		'usage'        => 'Usage',
 		'developer'    => 'Developer',
+		'planning'     => 'Planning',
+		'plugin-build' => 'Plugin Build',
 	];
 
 	// -------------------------------------------------------------------------

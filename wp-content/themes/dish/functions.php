@@ -14,7 +14,7 @@
 // Theme version + global object
 // ---------------------------------------------------------------------------
 
-$theme            = wp_get_theme( 'basecamp' );
+$theme            = wp_get_theme();
 $basecamp_version = $theme['Version'];
 
 $basecamp = (object) array(
@@ -54,49 +54,19 @@ function the_toast(): void {
 
 require_once __DIR__ . '/inc/frontend/basecamp-page-helpers.php';
 require_once __DIR__ . '/inc/frontend/basecamp-subnav.php';
-//require_once __DIR__ . '/inc/frontend/class-basecamp-video-carousel-metabox.php';
 $basecamp_frontend = new Basecamp_Frontend();
 
 // ---------------------------------------------------------------------------
 // Admin
 // ---------------------------------------------------------------------------
 
+require_once __DIR__ . '/inc/admin/class-basecamp-admin.php';
+
 if ( is_admin() ) {
-	require_once __DIR__ . '/inc/admin/class-basecamp-admin.php';
 	require_once __DIR__ . '/inc/admin/basecamp-admin-helpers.php';
 	require_once __DIR__ . '/inc/admin/class-basecamp-docs.php';
 	require_once __DIR__ . '/inc/admin/basecamp-media.php';
 }
-
-// Replace the WP logo on the login screen with the Dish logo.
-// login_enqueue_scripts fires outside is_admin(), so this must live outside that gate.
-add_action( 'login_enqueue_scripts', function () {
-	?>
-	<style>
-		#login h1 a, .login h1 a {
-			background-image: url(<?php echo esc_url( home_url( '/assets/img/logos/screenshot.png' ) ); ?>);
-			height: 150px;
-			width: 300px;
-			background-size: 300px auto;
-			background-repeat: no-repeat;
-		}
-	</style>
-	<?php
-} );
-// Note: login_enqueue_scripts fires outside is_admin(), so this must live outside that gate.
-add_action( 'login_enqueue_scripts', function () {
-	?>
-	<style>
-		#login h1 a, .login h1 a {
-			background-image: url(<?php echo esc_url( home_url( '/assets/img/logos/screenshot.png' ) ); ?>);
-			height: 150px;
-			width: 300px;
-			background-size: 300px auto;
-			background-repeat: no-repeat;
-		}
-	</style>
-	<?php
-} );
 
 // ---------------------------------------------------------------------------
 // SEO
@@ -108,18 +78,6 @@ require_once __DIR__ . '/inc/seo/class-basecamp-seo.php';
 // Theme Functions
 // ---------------------------------------------------------------------------
 
-// require_once __DIR__ . '/inc/theme-functions/basecamp-meta-link-list.php';
-
-/**
- * Global template tag for the link list — delegates to MetaLinkList::get().
- * Declared here (no namespace) so it resolves as a true global function.
- *
- * @param int|null $post_id
- * @return array
- */
-function basecamp_get_link_list( ?int $post_id = null ): array {
-	return \Basecamp\ThemeFunctions\MetaLinkList::get( $post_id );
-}
 require_once __DIR__ . '/inc/theme-functions/basecamp-analytics.php';
 require_once __DIR__ . '/inc/theme-functions/class-basecamp-gallery-page.php';
 

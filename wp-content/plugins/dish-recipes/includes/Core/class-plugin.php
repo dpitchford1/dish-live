@@ -101,6 +101,8 @@ final class Plugin {
 
 			$category_meta = new \Dish\Recipes\Admin\CategoryMeta();
 			$category_meta->register_hooks( $this->loader );
+
+			\Dish\Recipes\Admin\RecipeDocs::init();
 		}
 
 		// -------------------------------------------------------------------------

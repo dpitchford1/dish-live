@@ -31,10 +31,8 @@ final class Docs {
 	 * @var array<string, string>
 	 */
 	const SECTIONS = [
-        'content-team' => 'Content Team',
+		'content-team' => 'Content Team',
 		'developer'    => 'Developer',
-        'planning'    => 'Planning',
-        'plugin-audit'    => 'Plugin Audit',
 	];
 
 	// =========================================================================

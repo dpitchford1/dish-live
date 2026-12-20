@@ -40,7 +40,7 @@
 
 #/wp-content/plugins/dish-events/
 #/wp-content/themes/dish/dish-events/
-/wp-content/themes/dish/Docs/
+#/wp-content/themes/dish/Docs/
 
 /wp-content/themes/dish/inc/admin/assets/scss/
 

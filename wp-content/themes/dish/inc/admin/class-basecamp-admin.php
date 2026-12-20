@@ -26,10 +26,16 @@ final class Admin {
 		 * Register all admin hooks.
 		 */
 		public function __construct() {
-			// Dashboard and login tweaks
-			add_action( 'wp_dashboard_setup', [ $this, 'remove_dashboard_widgets' ] );
+			// Login branding runs on wp-login.php, where is_admin() is false.
 			add_action( 'login_enqueue_scripts', [ $this, 'login_css' ], 10 );
 			add_action( 'login_enqueue_scripts', [ $this, 'wpb_login_logo' ] );
+
+			if ( ! is_admin() ) {
+				return;
+			}
+
+			// Dashboard and admin tweaks.
+			add_action( 'wp_dashboard_setup', [ $this, 'remove_dashboard_widgets' ] );
 			add_action( 'admin_menu', [ $this, 'air_helper_wphidenag' ] );
 			add_action( 'admin_menu', [ $this, 'hide_unnecessary_wordpress_menus' ], 999 );
 
@@ -126,7 +132,7 @@ final class Admin {
 		 * @return void
 		 */
 		public function wpb_login_logo(): void {
-			$logo_url = apply_filters( 'basecamp_login_logo_url', get_template_directory_uri() . '/assets/img/logo.png' );
+			$logo_url = apply_filters( 'basecamp_login_logo_url', home_url( '/assets/img/logos/screenshot.png' ) );
 			?>
 			<style type="text/css">
 				#login h1 a, .login h1 a {
